@@ -170,9 +170,30 @@ model MemberDue {
   createdByLabel String
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
+  reminders      MemberDueReminder[]
 
   @@unique([memberId, year])
   @@index([year, status])
+}
+
+/// #674: Aidat hatırlatması (Zahlungserinnerung / Mahnung). Aidat satırı ve kademe başına tek kayıt: aynı kademe iki kez
+/// gönderilmez. E-posta toplu gönderim kampanyasıyla gider (yumuşak referans); kayıt kişisel veri değil, kimlik taşır.
+model MemberDueReminder {
+  id             String    @id @default(cuid())
+  dueId          String
+  due            MemberDue @relation(fields: [dueId], references: [id], onDelete: Cascade)
+  memberId       String
+  year           Int
+  /// 1 = Zahlungserinnerung, 2 = 1. Mahnung, 3 = letzte Mahnung
+  level          Int
+  sentAt         DateTime  @default(now())
+  /// mailings kampanyası (yumuşak referans)
+  campaignId     String?
+  createdById    String
+  createdByLabel String
+
+  @@unique([dueId, level])
+  @@index([memberId, year])
 }
 
 // Aidat ödemesi yöntemi (Faz 4, 4.6 — KARAR: aidat altyapısı Faz 3'te inşa

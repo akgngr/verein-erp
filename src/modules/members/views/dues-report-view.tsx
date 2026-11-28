@@ -21,6 +21,7 @@ import { berlinYear } from "../utils";
 import { DuesReportTable } from "../components/dues-report-table";
 import { DuesYearSelect } from "../components/dues-year-select";
 import { GenerateDuesModal } from "../components/generate-dues-modal";
+import { DuesReminderModal } from "../components/dues-reminder-modal";
 
 function StatCard({ label, value }: { label: string; value: string }) {
   return (
@@ -78,6 +79,7 @@ export async function DuesReportView({
   const t = await getTranslations("members.dues");
 
   const canCreate = can(user.role, memberPaymentsPermissions, "create");
+  const canRemind = can(user.role, memberPaymentsPermissions, "update");
 
   const statusFilterOptions = [
     { value: "OPEN", label: t("status.OPEN") },
@@ -102,6 +104,7 @@ export async function DuesReportView({
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {canCreate ? <GenerateDuesModal currentYear={currentYear} /> : null}
+            {canRemind ? <DuesReminderModal year={year} /> : null}
             <LinkButton
               href={`/api/members/dues/export?${exportQuery.toString()}`}
               download
