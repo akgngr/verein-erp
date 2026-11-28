@@ -69,3 +69,39 @@ describe("Meetings archive — #670 review fixes", () => {
     assert.match(view, /canUpdate=\{canUpdate && can\(user\.role, documentsPermissions, "create"\)\}/);
   });
 });
+
+describe("Meetings archive — #671 review fixes", () => {
+  it("a failed storage leaves a retry marker that is reused, claimable and never public", async () => {
+    const lib = await import("../../src/modules/meetings/lib/archive-minutes");
+    const now = new Date("2026-11-28T12:00:00Z");
+    const retry = lib.makeArchiveRetry("doc-9");
+    assert.equal(lib.retryDocumentIdOf(retry), "doc-9");
+    assert.equal(lib.isClaimableArchiveState(retry, now), true);
+    assert.equal(lib.publicArchivedDocumentId(retry), null);
+    assert.equal(lib.isFinalArchive(retry), false);
+    // The claim keeps the reused document, so a crash after claiming does not lose it either.
+    const claim = lib.makeArchiveClaim(now, "doc-9");
+    assert.equal(lib.retryDocumentIdOf(claim), "doc-9");
+    assert.equal(lib.isClaimableArchiveState(claim, now), false);
+    assert.equal(lib.isStaleArchiveClaim(claim, new Date(now.getTime() + lib.ARCHIVE_CLAIM_TTL_MS + 1)), true);
+    assert.equal(lib.retryDocumentIdOf(lib.makeArchiveClaim(now)), null);
+    assert.equal(lib.isClaimableArchiveState(null, now), true);
+    assert.equal(lib.isClaimableArchiveState("doc-1", now), false);
+    assert.equal(lib.isFinalArchive("doc-1"), true);
+  });
+
+  it("the action reuses the earlier register entry and keeps it on failure", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync("src/modules/meetings/actions/archive-minutes.ts", "utf8");
+    assert.match(src, /addFilesToDocument\(\{ documentId: retryDocumentId/);
+    assert.match(src, /releaseClaim\(created\.id\)/);
+  });
+
+  it("reopening approved minutes clears a finished archive link only", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync("src/modules/meetings/actions/change-status.ts", "utf8");
+    assert.match(src, /if \(isReopen\) \{\s*await tx\.meeting\.updateMany\(/);
+    assert.match(src, /startsWith: ARCHIVE_CLAIM_PREFIX/);
+    assert.match(src, /startsWith: ARCHIVE_RETRY_PREFIX/);
+  });
+});

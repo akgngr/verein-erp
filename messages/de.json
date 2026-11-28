@@ -7412,7 +7412,8 @@
       "organization": "Verwendet den Vereinsbriefkopf im Protokoll-PDF.",
       "mailings": "Öffnet den Kampagnen-Assistenten mit den Teilnehmenden als Zielgruppe.",
       "notifications": "Benachrichtigt Nutzer, die als Teilnehmende zu einer Sitzung hinzugefügt werden.",
-      "documents": "Archiviert freigegebene Sitzungsprotokolle als PDF im Dokumentenregister."
+      "documents": "Archiviert freigegebene Sitzungsprotokolle als PDF im Dokumentenregister.",
+      "system": "Prüft, ob das Dokumentenregister-Modul aktiv ist."
     },
     "ai": {
       "create": {

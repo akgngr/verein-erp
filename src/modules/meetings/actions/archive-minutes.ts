@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { ActionError, createAction } from "@/modules/auth/server";
 import { documentsPermissions } from "@/modules/documents";
-import { createDocumentWithFiles } from "@/modules/documents/server";
+import { addFilesToDocument, createDocumentWithFiles } from "@/modules/documents/server";
 import { getOrganizationProfile } from "@/modules/organization/server";
 import { listUsableModuleKeys } from "@/modules/system/automation";
 import { getDb } from "@/shared/db";
@@ -14,7 +14,7 @@ import { can } from "@/shared/permissions/define";
 import type { ActionResult } from "@/shared/types/action";
 
 import { renderMinutesPdfBuffer } from "../handlers/export-minutes-pdf";
-import { buildArchiveMinutesMetadata, isArchiveClaim, isStaleArchiveClaim, makeArchiveClaim } from "../lib/archive-minutes";
+import { buildArchiveMinutesMetadata, isClaimableArchiveState, isFinalArchive, makeArchiveClaim, makeArchiveRetry, retryDocumentIdOf } from "../lib/archive-minutes";
 import { meetingsPermissions } from "../permissions";
 
 const archiveMinutesSchema = z.object({
@@ -56,27 +56,34 @@ export async function archiveMinutesToDocumentsAction(
       if (meeting.status !== "APPROVED") {
         throw new ActionError("meetings.errors.archiveRequiresApproved");
       }
-      if (meeting.archivedDocumentId && !isArchiveClaim(meeting.archivedDocumentId)) {
+      if (isFinalArchive(meeting.archivedDocumentId)) {
         return { documentId: meeting.archivedDocumentId, alreadyArchived: true };
       }
 
       // #670 review (P2): claim the meeting atomically so concurrent clicks cannot register two documents.
       const now = new Date();
-      const claim = makeArchiveClaim(now);
-      const claimable = isStaleArchiveClaim(meeting.archivedDocumentId, now) ? meeting.archivedDocumentId : null;
+      // #671 review (P2): a register entry whose PDF could not be stored earlier is reused on retry.
+      const previous = meeting.archivedDocumentId;
+      const retryDocumentId = retryDocumentIdOf(previous);
+      const claim = makeArchiveClaim(now, retryDocumentId);
+      const claimable = isClaimableArchiveState(previous, now) ? previous : null;
       const claimed = await db.meeting.updateMany({
         where: { id: meeting.id, archivedDocumentId: claimable },
         data: { archivedDocumentId: claim },
       });
       if (claimed.count !== 1) {
         const current = await db.meeting.findUnique({ where: { id: meeting.id }, select: { archivedDocumentId: true } });
-        if (current?.archivedDocumentId && !isArchiveClaim(current.archivedDocumentId)) {
+        if (isFinalArchive(current?.archivedDocumentId)) {
           return { documentId: current.archivedDocumentId, alreadyArchived: true };
         }
         throw new ActionError("meetings.errors.archiveInProgress");
       }
-      const releaseClaim = () =>
-        db.meeting.updateMany({ where: { id: meeting.id, archivedDocumentId: claim }, data: { archivedDocumentId: null } });
+      // Releasing restores the retry marker, so the already registered entry is not forgotten.
+      const releaseClaim = (documentId: string | null = retryDocumentId) =>
+        db.meeting.updateMany({
+          where: { id: meeting.id, archivedDocumentId: claim },
+          data: { archivedDocumentId: documentId ? makeArchiveRetry(documentId) : null },
+        });
 
       let rendered: Awaited<ReturnType<typeof renderMinutesPdfBuffer>>;
       let org: Awaited<ReturnType<typeof getOrganizationProfile>>;
@@ -105,35 +112,31 @@ export async function archiveMinutesToDocumentsAction(
         organizationName: org.name,
       });
 
+      const files = [{ originalName: rendered.fileName, mimeType: "application/pdf", buffer: rendered.buffer }];
+      const actor = { id: user.id, label: user.name ?? user.email ?? user.id };
       let created: Awaited<ReturnType<typeof createDocumentWithFiles>>;
       try {
-        created = await createDocumentWithFiles({
-        direction: meta.direction,
-        status: meta.status,
-        documentDate: meta.documentDate,
-        counterparty: meta.counterparty,
-        subject: meta.subject,
-        summary: meta.summary,
-        referenceNumber: meta.referenceNumber,
-        files: [
-          {
-            originalName: rendered.fileName,
-            mimeType: "application/pdf",
-            buffer: rendered.buffer,
-          },
-        ],
-        actor: {
-          id: user.id,
-          label: user.name ?? user.email ?? user.id,
-        },
-        });
+        const reused = retryDocumentId ? await addFilesToDocument({ documentId: retryDocumentId, files, actor }) : null;
+        created =
+          reused ??
+          (await createDocumentWithFiles({
+            direction: meta.direction,
+            status: meta.status,
+            documentDate: meta.documentDate,
+            counterparty: meta.counterparty,
+            subject: meta.subject,
+            summary: meta.summary,
+            referenceNumber: meta.referenceNumber,
+            files,
+            actor,
+          }));
       } catch (error) {
         await releaseClaim();
         throw error;
       }
       // #670 review (P1): the meeting counts as archived only when the minutes PDF is actually stored.
       if (created.attachedCount !== 1) {
-        await releaseClaim();
+        await releaseClaim(created.id);
         await audit({
           action: "ARCHIVE_MINUTES_FAILED",
           entity: "Meeting",

@@ -560,7 +560,8 @@
     "organization": "Tutanak PDF'inde dernek antetini kullanır.",
     "mailings": "Katılımcılara duyuru için Kampanyalar sihirbazını hazır kaynakla açar.",
     "notifications": "Toplantıya katılımcı eklendiğinde ilgili kullanıcıya bildirim gönderir.",
-    "documents": "Onaylı toplantı tutanağı PDF'ini Evrak Kayıt modülüne arşivler."
+    "documents": "Onaylı toplantı tutanağı PDF'ini Evrak Kayıt modülüne arşivler.",
+    "system": "Evrak Kayıt modülünün açık olup olmadığını kontrol eder."
   },
   "ai": {
     "create": {

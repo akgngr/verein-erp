@@ -27,6 +27,7 @@ Yönetici, modülü açarken bu erişimleri onaylar (bkz. [Modül yönetimi](/yo
 | [Dernek Bilgileri](./organization) | okuma | Tutanak PDF'inde dernek antetini kullanır. |
 | [Toplu e-posta](./mailings) | okuma | Katılımcılara duyuru için Kampanyalar sihirbazını hazır kaynakla açar. |
 | [Evrak Kayıt](./documents) | yazma | Onaylı toplantı tutanağı PDF'ini Evrak Kayıt modülüne arşivler. |
+| [Modül Yönetimi](./system) | okuma | Evrak Kayıt modülünün açık olup olmadığını kontrol eder. |
 
 ## Varsayılan yetkiler
 
@@ -50,6 +51,7 @@ _2026-11-28_
 
 - **Yeni:** Onaylanmış (APPROVED) toplantıların ayrıntı başlığında 'Evrak'a Arşivle' düğmesi eklendi; tutanak PDF'i Evrak Kayıt modülüne arşivlenir ve toplantı üzerinden doğrudan bağlantısı gösterilir.
 - **Güvenlik:** Arşivleme için Evrak Kayıt oluşturma yetkisi de gerekir; aynı anda yapılan arşivlemeler tek belge üretir ve PDF saklanamazsa toplantı arşivlenmiş sayılmaz.
+- **Düzeltme:** PDF saklanamazsa açılan kayıt yeniden denemede kullanılır (yeni kayıt numarası alınmaz); yeniden açılan tutanağın arşiv bağlantısı kaldırılır, eski PDF geçmiş olarak Evrak Kayıt'ta kalır ve yeniden onaydan sonra tekrar arşivlenebilir.
 
 ### 1.6.0 — Vekâletle oy kullanma (Stimmrechtsübertragung) desteği (#589)
 
