@@ -102,6 +102,7 @@ export const DATA_POLICY = {
   CourseTeacherLink: { owner: "courses", category: "K1", reason: "Öğretmen-kurs ilişkisi", sensitiveFields: [] },
   CourseTeacherPayout: { owner: "courses", category: "K1", reason: "Öğretmen ödemeleri", sensitiveFields: [] },
   Donor: { owner: "donations", category: "K1", reason: "Bağışçı kişisel verisi", sensitiveFields: ["firstName", "lastName", "organizationName", "email", "phone", "street", "postalCode", "city"] },
+  EventPublicRegistration: { owner: "events", category: "K1", reason: "Herkese açık etkinlik kaydı ve bekleme listesi", sensitiveFields: ["email", "firstName", "lastName", "answer"] },
   EventAttendee: { owner: "events", category: "K1", reason: "Katılımcı adları", sensitiveFields: ["email", "firstName", "lastName", "phone"] },
   FeedbackItem: { owner: "feedback", category: "K1", reason: "Hata/öneri metni ve ekran görüntüsü", sensitiveFields: ["reporterLabel", "screenshotPath"] },
   FileGeneration: {owner:"exports",category:"K1",reason:"File request owner, purpose and execution metadata",sensitiveFields:[],personalOwnerField:"ownerId"},

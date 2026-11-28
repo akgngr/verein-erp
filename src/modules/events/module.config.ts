@@ -5,7 +5,8 @@ import { eventsPermissions } from "./permissions";
 export const moduleConfig: ModuleConfig = {
   key: "events",
   // Modül sürümü: releases.json en üstteki sürümle aynı olmalı (modülde her değişiklikte artırın).
-  version: "1.2.15",
+  version: "1.3.0",
+  dependencies: { qrcode: "^1.5.4" },
   label: "Etkinlikler",
   description:
     "Dernek etkinlikleri, seminerler, atölyeler ve katılımcı yönetimi.",
@@ -15,6 +16,7 @@ export const moduleConfig: ModuleConfig = {
   access: [
     { module: "members", operations: ["read"] },
     { module: "mailings", operations: ["read"] },
+    { module: "mail", operations: ["read", "write"] },
   ],
   nav: [
     {

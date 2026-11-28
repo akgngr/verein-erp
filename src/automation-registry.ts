@@ -13,6 +13,7 @@ import * as systemAutomationExports from "@/modules/system/automation";
 import * as aiAutomationExports from "@/modules/ai/automation";
 import * as calendarAutomationExports from "@/modules/calendar/automation";
 import * as crmAutomationExports from "@/modules/crm/automation";
+import * as eventsAutomationExports from "@/modules/events/automation";
 import * as exportsAutomationExports from "@/modules/exports/automation";
 import * as feedbackAutomationExports from "@/modules/feedback/automation";
 import * as mailAutomationExports from "@/modules/mail/automation";
@@ -50,6 +51,7 @@ export const moduleAutomationTasks: TaskDefinition[] = [
   ...tasksOf("ai", aiAutomationExports),
   ...tasksOf("calendar", calendarAutomationExports),
   ...tasksOf("crm", crmAutomationExports),
+  ...tasksOf("events", eventsAutomationExports),
   ...tasksOf("exports", exportsAutomationExports),
   ...tasksOf("feedback", feedbackAutomationExports),
   ...tasksOf("mail", mailAutomationExports),
@@ -76,6 +78,7 @@ export const moduleAutomationEvents: EventDefinition[] = [
   ...eventsOf("ai", aiAutomationExports),
   ...eventsOf("calendar", calendarAutomationExports),
   ...eventsOf("crm", crmAutomationExports),
+  ...eventsOf("events", eventsAutomationExports),
   ...eventsOf("exports", exportsAutomationExports),
   ...eventsOf("feedback", feedbackAutomationExports),
   ...eventsOf("mail", mailAutomationExports),

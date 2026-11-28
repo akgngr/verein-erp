@@ -75,6 +75,7 @@ export const mailMessageSchema = z.object({
   context: z.object({
     module: z.string().trim().min(1).max(100),
     reference: z.string().trim().max(200).optional(),
+    redactLog: z.boolean().optional(),
   }),
 });
 

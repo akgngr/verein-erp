@@ -1,0 +1,80 @@
+import "server-only";
+
+import { isMailConfigured, sendMail } from "@/modules/mail/server";
+import { getModuleAvailability } from "@/modules/system/automation";
+import { getDb } from "@/shared/db";
+import { getEnv } from "@/shared/env";
+
+import de from "../messages/de.json";
+import tr from "../messages/tr.json";
+import { createEventRegistrationToken } from "./public-registration-token";
+
+export async function canSendPublicRegistrationMail() {
+  return Boolean(getEnv().APP_URL) && (await getModuleAvailability("mail")) === "available" && await isMailConfigured();
+}
+
+export async function sendPublicRegistrationMail(id: string, now = new Date()): Promise<boolean> {
+  const { APP_URL: baseUrl, AUTH_SECRET: secret } = getEnv();
+  if (!baseUrl) return false;
+  const db = getDb();
+  const lease = new Date(now.getTime() + 5 * 60_000);
+  const claimed = await db.eventPublicRegistration.updateMany({
+    where: {
+      id, mailPending: true, expiresAt: { gt: now },
+      OR: [{ mailLeaseUntil: null }, { mailLeaseUntil: { lte: now } }],
+    },
+    data: { mailLeaseUntil: lease },
+  });
+  if (!claimed.count) return false;
+
+  let delivered = false;
+  try {
+    const row = await db.eventPublicRegistration.findFirst({
+      where: { id, mailLeaseUntil: lease, event: { deletedAt: null, status: "PUBLISHED", publicRegistrationEnabled: true } },
+      select: { email: true, locale: true, status: true, expiresAt: true, eventId: true },
+    });
+    if (!row) return false;
+    const locale = row.locale === "tr" ? tr : de;
+    const copy = locale.publicRegistration.mail[row.status];
+    const purpose = row.status === "PENDING" ? "confirm" : "manage";
+    const token = createEventRegistrationToken(secret, purpose, id, row.expiresAt);
+    const url = new URL(`/veranstaltung/${row.eventId}`, baseUrl);
+    url.searchParams.set(purpose, token);
+    const links = [url.toString()];
+    if (purpose === "confirm") {
+      const remove = new URL(url);
+      remove.search = "";
+      remove.searchParams.set("manage", createEventRegistrationToken(secret, "manage", id, row.expiresAt));
+      links.push(`${locale.publicRegistration.remove}: ${remove}`);
+    }
+    const result = await sendMail({
+      to: row.email,
+      subject: copy.subject,
+      text: `${copy.body}\n\n${links.join("\n\n")}`,
+      context: { module: "events", redactLog: true },
+    });
+    delivered = result.ok;
+    return delivered;
+  } catch {
+    return false;
+  } finally {
+    await db.eventPublicRegistration.updateMany({
+      where: { id, mailLeaseUntil: lease },
+      data: { mailPending: !delivered, mailLeaseUntil: delivered ? null : lease },
+    });
+  }
+}
+
+export async function retryPublicRegistrationMail(now = new Date()) {
+  const pending = await getDb().eventPublicRegistration.findMany({
+    where: {
+      mailPending: true, expiresAt: { gt: now },
+      OR: [{ mailLeaseUntil: null }, { mailLeaseUntil: { lte: now } }],
+      event: { deletedAt: null, status: "PUBLISHED", publicRegistrationEnabled: true },
+    },
+    orderBy: { createdAt: "asc" }, take: 25, select: { id: true },
+  });
+  let sent = 0;
+  for (const { id } of pending) if (await sendPublicRegistrationMail(id)) sent += 1;
+  return sent;
+}

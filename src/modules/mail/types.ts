@@ -31,7 +31,7 @@ export interface MailMessage {
    */
   headers?: Partial<Record<"List-Unsubscribe" | "List-Unsubscribe-Post", string>>;
   /** Logged with the attempt: which module sent it and for which record. */
-  context: { module: string; reference?: string };
+  context: { module: string; reference?: string; redactLog?: boolean };
 }
 
 export type MailSendResult =

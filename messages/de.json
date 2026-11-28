@@ -5636,10 +5636,57 @@
       }
     },
     "access": {
+      "mail": "Versendet Bestätigungs-, Wartelisten- und QR-Einlasslinks per E-Mail.",
       "members": "Um Kommunikationseinwilligungen mitgliedsverknüpfter Teilnehmender (Kampagnen) zu lesen.",
       "mailings": "Öffnet den Kampagnen-Assistenten mit den Teilnehmenden als Zielgruppe."
     },
-    "announce": "Teilnehmende benachrichtigen"
+    "announce": "Teilnehmende benachrichtigen",
+    "publicRegistration": {
+      "title": "Öffentliche Veranstaltungsanmeldung",
+      "firstName": "Vorname",
+      "lastName": "Nachname",
+      "email": "E-Mail",
+      "honeypot": "Dieses Feld leer lassen",
+      "privacy": "Ihre Daten dienen nur der Anmeldung und dem Einlass. Über den Link in der E-Mail können Sie Ihre Anmeldung und Daten löschen. Unbestätigte Anmeldungen werden innerhalb eines Tages gelöscht, übrige 90 Tage nach der Veranstaltung.",
+      "register": "Anmeldung anfordern",
+      "submitted": "Wenn eine Anmeldung möglich ist, erhalten Sie einen Bestätigungslink per E-Mail.",
+      "invalid": "Bitte prüfen Sie Ihre Angaben oder den Link.",
+      "rateLimited": "Zu viele Versuche. Bitte versuchen Sie es später erneut.",
+      "unavailable": "Die öffentliche Anmeldung ist derzeit nicht verfügbar.",
+      "confirm": "E-Mail-Adresse bestätigen",
+      "remove": "Anmeldung und Daten löschen",
+      "confirmed": "Ihre Anmeldung ist bestätigt. Sie erhalten Ihren Einlasslink per E-Mail.",
+      "waitlisted": "Sie stehen auf der Warteliste. Sobald ein Platz frei wird, erhalten Sie eine E-Mail.",
+      "removed": "Ihre Anmeldung und Anmeldedaten wurden gelöscht.",
+      "ticketHint": "Zeigen Sie diesen QR-Code beim Einlass. Er ist 15 Minuten gültig. Laden Sie die Seite für einen neuen Code neu.",
+      "ticketAlt": "QR-Code für den Veranstaltungseinlass",
+      "enabled": "Öffentliche Anmeldung aktivieren",
+      "questionTr": "Optionale Frage (TR)",
+      "questionDe": "Optionale Frage (DE)",
+      "save": "Einstellungen speichern",
+      "saved": "Die Anmeldeeinstellungen wurden gespeichert.",
+      "publicLink": "Anmeldeseite öffnen",
+      "waitlistCount": "Personen auf der Warteliste: {count}",
+      "code": "Einlasscode",
+      "checkIn": "Einchecken",
+      "invalidCode": "Dieser Einlasscode ist ungültig oder abgelaufen.",
+      "checkedIn": "Einlass wurde erfasst.",
+      "already": "Der Einlass wurde bereits erfasst.",
+      "mail": {
+        "PENDING": {
+          "subject": "Veranstaltungsanmeldung bestätigen",
+          "body": "Bestätigen Sie Ihre Anmeldung über den folgenden Link."
+        },
+        "WAITLISTED": {
+          "subject": "Warteliste für die Veranstaltung",
+          "body": "Sie stehen auf der Warteliste. Über den folgenden Link können Sie Ihre Anmeldung verwalten."
+        },
+        "CONFIRMED": {
+          "subject": "Ihre Veranstaltungsanmeldung ist bestätigt",
+          "body": "Öffnen Sie den QR-Code für den Einlass über den folgenden Link."
+        }
+      }
+    }
   },
   "exports": {
     "module": {
