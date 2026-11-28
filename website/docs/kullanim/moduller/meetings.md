@@ -13,7 +13,7 @@ Yönetim kurulu ve genel kurul toplantı takvimi, tutanaklar ve kararlar.
 |---|---|
 | Anahtar | `meetings` |
 | Tür | Resmî modül |
-| Sürüm | 1.6.0 |
+| Sürüm | 1.7.0 |
 | Sayfalar | `/toplantilar`, `/toplantilar/gorevler` |
 
 ## Diğer modüllere erişim
@@ -26,6 +26,7 @@ Yönetici, modülü açarken bu erişimleri onaylar (bkz. [Modül yönetimi](/yo
 | [Üyeler](./members) | okuma | Toplantıya katılımcı eklemek için üye listesini okur. Duyuru kampanyalarında üye katılımcıların iletişim bilgilerini ve izinlerini okur. |
 | [Dernek Bilgileri](./organization) | okuma | Tutanak PDF'inde dernek antetini kullanır. |
 | [Toplu e-posta](./mailings) | okuma | Katılımcılara duyuru için Kampanyalar sihirbazını hazır kaynakla açar. |
+| [Evrak Kayıt](./documents) | yazma | Onaylı toplantı tutanağı PDF'ini Evrak Kayıt modülüne arşivler. |
 
 ## Varsayılan yetkiler
 
@@ -42,6 +43,12 @@ Asistanın bu modülde kullanabildiği araçlar (bkz. [Yapay zekâ asistanı](/k
 `get_meeting` · `get_meeting_statistics` · `list_meetings` · `propose_delete_meeting` · `propose_meeting` · `propose_meeting_status`
 
 ## Sürüm notları
+
+### 1.7.0 — Onaylı tutanak PDF'ini tek tıkla Evrak Kayıt'a arşivleme (#589)
+
+_2026-11-28_
+
+- **Yeni:** Onaylanmış (APPROVED) toplantıların ayrıntı başlığında 'Evrak'a Arşivle' düğmesi eklendi; tutanak PDF'i Evrak Kayıt modülüne arşivlenir ve toplantı üzerinden doğrudan bağlantısı gösterilir.
 
 ### 1.6.0 — Vekâletle oy kullanma (Stimmrechtsübertragung) desteği (#589)
 
@@ -87,10 +94,4 @@ _2026-11-23_
 - **Yeni:** Toplantıda gizli oylama: giriş masasında katılan üyelere tek kullanımlık oy kodu verilir, oy /oy kabininde adsız atılır. Evet/Hayır/Çekimser veya aday listesi; evet/hayır oylamasında karar otomatik kaydedilir.
 - **Güvenlik:** Oy kaydında ad, zaman, sıra veya cihaz bilgisi yok; kapanışta kodlar silinir ve oy listesi karıştırılır. Seçimi göstermeyen makbuz kodu, oy listesi özeti ve en az oy sayısı koruması (varsayılan 5). Uygunluk kaydı ve oylar en geç 12 ay sonra silinir.
 
-### 1.3.16 — Merkezi bildirimler
-
-_2026-11-20_
-
-- **Yeni:** Toplantıya eklenen kullanıcılar bildirim alır.
-
-Daha eski 18 herkese açık sürüm notu.
+Daha eski 19 herkese açık sürüm notu.

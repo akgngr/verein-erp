@@ -2,6 +2,21 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security. appVersion: uygulama sürümü (isteğe bağlı).",
   "releases": [
     {
+      "version": "1.7.0",
+      "date": "2026-11-28",
+      "title": {
+        "tr": "Onaylı tutanak PDF'ini tek tıkla Evrak Kayıt'a arşivleme (#589)",
+        "de": "Ein-Klick-Archivierung freigegebener Protokolle im Dokumentenregister (#589)"
+      },
+      "changes": [
+        {
+          "type": "feature",
+          "tr": "Onaylanmış (APPROVED) toplantıların ayrıntı başlığında 'Evrak'a Arşivle' düğmesi eklendi; tutanak PDF'i Evrak Kayıt modülüne arşivlenir ve toplantı üzerinden doğrudan bağlantısı gösterilir.",
+          "de": "Bei freigegebenen Sitzungen (APPROVED) archiviert die Schaltfläche ‚Im Dokumentenregister archivieren‘ das Protokoll-PDF mit einem Klick im Dokumentenregister und verlinkt es direkt."
+        }
+      ]
+    },
+    {
       "version": "1.6.0",
       "date": "2026-11-28",
       "title": {

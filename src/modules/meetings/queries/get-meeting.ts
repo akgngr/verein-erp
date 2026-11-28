@@ -92,6 +92,7 @@ export async function getMeeting(id: string): Promise<MeetingDetail | null> {
     status: meeting.status,
     approvedAt: meeting.approvedAt,
     approvedByLabel: meeting.approvedByLabel,
+    archivedDocumentId: meeting.archivedDocumentId,
     createdById: meeting.createdById,
     createdByLabel: meeting.createdByLabel,
     createdAt: meeting.createdAt,

@@ -6995,7 +6995,11 @@
       "invitationPdf": "Davetiye & Gündem (PDF)",
       "statusButton": "Durum",
       "minutesPdfAria": "Tutanak PDF dili seçimi",
-      "invitationPdfAria": "Davetiye PDF dili seçimi"
+      "invitationPdfAria": "Davetiye PDF dili seçimi",
+      "archiveMinutes": "Evrak'a Arşivle",
+      "viewArchivedDocument": "Evrak'ta Görüntüle",
+      "archivedSuccess": "Onaylı tutanak Evrak Kayıt'a arşivlendi.",
+      "archivedSuccessNumber": "Tutanak {number} numarasıyla Evrak Kayıt'a arşivlendi."
     },
     "statusMenu": {
       "button": "Durum",
@@ -7319,6 +7323,8 @@
       "proxyTargetNoMember": "Vekâlet yalnızca dernek üyesi olan katılımcıya verilebilir.",
       "proxyTargetHasProxy": "Vekâlet alan katılımcı aynı anda başkasına vekâlet vermiş olamaz.",
       "proxyLockedByOpenVote": "Açık bir oylama için oy hakkı zaten ayrılmış katılımcının katılım veya vekâlet durumu değiştirilemez.",
+      "documentsOff": "Evrak Kayıt modülü kapalı.",
+      "archiveRequiresApproved": "Yalnızca onaylanmış toplantı tutanakları arşivlenebilir.",
       "meetingNotFound2": "Toplantı bulunamadı.",
       "notEditable": "Toplantı düzenlenemez.",
       "memberNotFound": "Seçilen üye bulunamadı veya üyeliği sona ermiş.",
@@ -7402,7 +7408,8 @@
       "members": "Toplantıya katılımcı eklemek için üye listesini okur. Duyuru kampanyalarında üye katılımcıların iletişim bilgilerini ve izinlerini okur.",
       "organization": "Tutanak PDF'inde dernek antetini kullanır.",
       "mailings": "Katılımcılara duyuru için Kampanyalar sihirbazını hazır kaynakla açar.",
-      "notifications": "Toplantıya katılımcı eklendiğinde ilgili kullanıcıya bildirim gönderir."
+      "notifications": "Toplantıya katılımcı eklendiğinde ilgili kullanıcıya bildirim gönderir.",
+      "documents": "Onaylı toplantı tutanağı PDF'ini Evrak Kayıt modülüne arşivler."
     },
     "ai": {
       "create": {

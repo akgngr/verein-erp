@@ -68,9 +68,10 @@ model Meeting {
   invitationSentAt DateTime? @db.Date
   status           MeetingStatus @default(PLANNED)
 
-  approvedAt      DateTime?
-  approvedById    String?
-  approvedByLabel String?
+  approvedAt         DateTime?
+  approvedById       String?
+  approvedByLabel    String?
+  archivedDocumentId String? // Evrak Kayıt'a arşivlenen onaylı tutanak belgesi (yumuşak referans)
 
   createdById    String
   createdByLabel String

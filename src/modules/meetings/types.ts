@@ -111,6 +111,7 @@ export type MeetingDetail = {
   status: MeetingStatus;
   approvedAt: Date | null;
   approvedByLabel: string | null;
+  archivedDocumentId: string | null;
   createdById: string;
   createdByLabel: string;
   createdAt: Date;

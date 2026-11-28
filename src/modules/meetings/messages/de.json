@@ -140,7 +140,11 @@
     "invitationPdf": "Einladung & TOP (PDF)",
     "statusButton": "Status",
     "minutesPdfAria": "PDF-Sprache für Protokoll wählen",
-    "invitationPdfAria": "PDF-Sprache für Einladung wählen"
+    "invitationPdfAria": "PDF-Sprache für Einladung wählen",
+    "archiveMinutes": "Im Dokumentenregister archivieren",
+    "viewArchivedDocument": "Im Dokumentenregister öffnen",
+    "archivedSuccess": "Freigegebenes Protokoll im Dokumentenregister archiviert.",
+    "archivedSuccessNumber": "Protokoll unter {number} im Dokumentenregister archiviert."
   },
   "statusMenu": {
     "button": "Status",
@@ -467,6 +471,8 @@
     "proxyTargetNoMember": "Das Stimmrecht kann nur an ein Vereinsmitglied übertragen werden.",
     "proxyTargetHasProxy": "Der Bevollmächtigte darf sein eigenes Stimmrecht nicht weiterübertragen haben.",
     "proxyLockedByOpenVote": "Für dieses Mitglied wurden bereits Stimmrechte in einer offenen Abstimmung reserviert; Anwesenheit oder Vollmacht können nicht mehr geändert werden.",
+    "documentsOff": "Das Dokumentenregister-Modul ist deaktiviert.",
+    "archiveRequiresApproved": "Nur freigegebene Sitzungsprotokolle können archiviert werden.",
     "meetingNotFound2": "Sitzung nicht gefunden.",
     "notEditable": "Die Sitzung kann nicht bearbeitet werden.",
     "memberNotFound": "Das ausgewählte Mitglied wurde nicht gefunden oder ist ausgetreten.",
@@ -550,7 +556,8 @@
     "members": "Liest die Mitgliederliste, um Teilnehmende hinzuzufügen. Liest für Ankündigungskampagnen Kontaktdaten und Einwilligungen teilnehmender Mitglieder.",
     "organization": "Verwendet den Vereinsbriefkopf im Protokoll-PDF.",
     "mailings": "Öffnet den Kampagnen-Assistenten mit den Teilnehmenden als Zielgruppe.",
-    "notifications": "Benachrichtigt Nutzer, die als Teilnehmende zu einer Sitzung hinzugefügt werden."
+    "notifications": "Benachrichtigt Nutzer, die als Teilnehmende zu einer Sitzung hinzugefügt werden.",
+    "documents": "Archiviert freigegebene Sitzungsprotokolle als PDF im Dokumentenregister."
   },
   "ai": {
     "create": {
