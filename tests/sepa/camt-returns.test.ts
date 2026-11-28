@@ -67,8 +67,8 @@ describe("SEPA CAMT returns (#677)", () => {
   it("ignores non-EUR amounts and DTD entities (no entity expansion)", () => {
     const foreign = CAMT054.replace('<Amt Ccy="EUR">60.00</Amt>\n     <Chrgs>', '<Amt Ccy="USD">60.00</Amt>\n     <Chrgs>');
     const rows = parseCamtReturns(foreign);
-    // The first entry falls back to the single-detail entry amount (EUR) only when the detail has no readable EUR amount.
-    assert.equal(rows[0].amountCents, 6000);
+    // A non-EUR detail amount is never replaced by the entry total.
+    assert.equal(rows.some((row) => row.endToEndId === "LS-2026-0004-1"), false);
     const xxe = `<?xml version="1.0"?><!DOCTYPE d [<!ENTITY x SYSTEM "file:///etc/passwd">]>` + CAMT054.replace("LS-2026-0004-2", "&x;");
     assert.ok(!JSON.stringify(parseCamtReturns(xxe)).includes("root:"));
   });
@@ -80,5 +80,12 @@ describe("SEPA CAMT returns (#677)", () => {
     assert.match(src, /item\.status !== "COLLECTED"/);
     const action = readFileSync("src/modules/sepa/actions/sepa-actions.ts", "utf8");
     assert.match(action, /importCamtReturnsAction[\s\S]*permission: \{ definition: sepaPermissions, action: "update" \}/);
+  });
+
+  it("#682 review: rejects non-EUR currencies in either quote style and sums several charge records", () => {
+    const singleQuoted = CAMT054.replace('<Amt Ccy="EUR">60.00</Amt>\n     <Chrgs>', "<Amt Ccy='USD'>60.00</Amt>\n     <Chrgs>").replace(/<Amt Ccy="EUR">60\.00<\/Amt><CdtDbtInd>/, "<Amt Ccy='USD'>60.00</Amt><CdtDbtInd>");
+    assert.equal(parseCamtReturns(singleQuoted).some((row) => row.endToEndId === "LS-2026-0004-1"), false, "USD return is not read as EUR");
+    const multiple = CAMT054.replace('<Chrgs><Rcrd><Amt Ccy="EUR">2.00</Amt></Rcrd></Chrgs>', "<Chrgs><Rcrd><Amt Ccy='EUR'>2.00</Amt></Rcrd><Rcrd><Amt Ccy=\"EUR\">1.25</Amt></Rcrd></Chrgs>");
+    assert.equal(parseCamtReturns(multiple).find((row) => row.endToEndId === "LS-2026-0004-3")?.feeCents, 325);
   });
 });

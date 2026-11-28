@@ -40,18 +40,47 @@ function decode(value: string): string {
   return value.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
 }
 
-/** "<Amt Ccy="EUR">12.50</Amt>" → 1250 (yalnız EUR kabul edilir). */
+const AMOUNT = (name: string) => new RegExp(`<${tag(name)}((?:\\s[^>]*)?)>\\s*([0-9]+(?:\\.[0-9]{1,2})?)\\s*</${tag(name)}>`, "g");
+
+/** Para birimi özniteliği tırnak türünden bağımsız okunur (Ccy="EUR" veya Ccy='EUR'); yoksa EUR varsayılır. */
+function currencyOf(attributes: string): string {
+  return /\bCcy\s*=\s*(["'])([A-Z]{3})\1/.exec(attributes)?.[2] ?? "EUR";
+}
+
+function toCents(value: string): number {
+  const [whole, fraction = ""] = value.split(".");
+  return Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
+}
+
+function scopeOf(xml: string, parts: string[]): string | null {
+  let scope: string | null = xml;
+  for (const part of parts) scope = scope === null ? null : (all(scope, part)[0] ?? null);
+  return scope;
+}
+
+/** "A/B/Amt" yolundaki ilk tutar (kuruş). EUR dışı bir para birimi null döner (#682 review: tırnaktan bağımsız). */
 function amountOf(xml: string, route: string): number | null {
   const parts = route.split("/");
   const last = parts.pop()!;
-  let parent: string | null = xml;
-  for (const part of parts) parent = parent === null ? null : (all(parent, part)[0] ?? null);
+  const parent = scopeOf(xml, parts);
   if (parent === null) return null;
-  const match = new RegExp(`<${tag(last)}(?:\\s+Ccy="([A-Z]{3})")?[^>]*>\\s*([0-9]+(?:\\.[0-9]{1,2})?)\\s*</${tag(last)}>`).exec(parent);
-  if (!match) return null;
-  if (match[1] && match[1] !== "EUR") return null;
-  const [whole, fraction = ""] = match[2].split(".");
-  return Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
+  const match = AMOUNT(last).exec(parent);
+  if (!match || currencyOf(match[1]) !== "EUR") return null;
+  return toCents(match[2]);
+}
+
+/** Bir kapsamdaki tüm `Rcrd/Amt` kayıtlarının toplamı (#682 review: birden çok ücret kaydı). EUR dışı varsa null. */
+function chargeRecordsSum(charges: string): number | null {
+  let total = 0;
+  let found = false;
+  for (const record of all(charges, "Rcrd")) {
+    const match = AMOUNT("Amt").exec(record);
+    if (!match) continue;
+    if (currencyOf(match[1]) !== "EUR") return null;
+    total += toCents(match[2]);
+    found = true;
+  }
+  return found ? total : null;
 }
 
 const ISO_CODE = /^[A-Z0-9]{4}$/;
@@ -73,11 +102,14 @@ export function parseCamtReturns(xml: string): CamtReturn[] {
       const code = path(tx, "RtrInf/Rsn/Cd");
       // Charges carry their own <Amt>; they must never be read as the returned amount.
       const withoutCharges = tx.replace(new RegExp(`<${tag("Chrgs")}[\\s>][\\s\\S]*?</${tag("Chrgs")}>`, "g"), "");
+      // Any non-EUR amount in the detail rules the entry out; it must not fall back to the entry total.
+      if ([...withoutCharges.matchAll(AMOUNT("Amt"))].some((match) => currencyOf(match[1]) !== "EUR")) continue;
       // Prefer the original transaction amount; a batch entry's Amt is the batch total.
       const amountCents =
         amountOf(withoutCharges, "AmtDtls/InstdAmt/Amt") ?? amountOf(withoutCharges, "AmtDtls/TxAmt/Amt") ?? amountOf(withoutCharges, "Amt") ?? (details.length === 1 ? amountOf(entry, "Amt") : null);
       if (amountCents === null) continue;
-      const feeCents = amountOf(tx, "Chrgs/TtlChrgsAndTaxAmt") ?? amountOf(tx, "Chrgs/Rcrd/Amt") ?? amountOf(tx, "Chrgs/Amt");
+      const charges = all(tx, "Chrgs")[0] ?? null;
+      const feeCents = charges === null ? null : (amountOf(charges, "TtlChrgsAndTaxAmt") ?? chargeRecordsSum(charges) ?? amountOf(charges, "Amt"));
       result.push({ endToEndId: endToEndId.slice(0, 35), reasonCode: code && ISO_CODE.test(code) ? code : null, amountCents, feeCents, bookingDate });
     }
   }
