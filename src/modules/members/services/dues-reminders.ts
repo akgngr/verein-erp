@@ -1,6 +1,6 @@
 import "server-only";
 
-import { isEmailChannelReady, listCampaignSummaries, sendBulkMail } from "@/modules/mailings/server";
+import { getApiDeliveryOutcomes, isEmailChannelReady, sendBulkMail } from "@/modules/mailings/server";
 import { getOrganizationProfile } from "@/modules/organization/server";
 import { listUsableModuleKeys } from "@/modules/system/automation";
 import { getDb } from "@/shared/db";
@@ -19,47 +19,68 @@ export type ReminderPreview = { ready: ReminderCandidate[]; noEmail: number; ski
 /** Kademe için gönderilebilir aidat satırları (e-postası olmayanlar ayrıca sayılır). IBAN okunmaz. */
 export async function previewDueReminders(options: ReminderOptions, now = new Date()): Promise<ReminderPreview> {
   const db = getDb();
-  const dues = await db.memberDue.findMany({
-    where: { year: options.year, status: { in: ["OPEN", "PARTIAL"] }, member: { deletedAt: null, status: { in: ["ACTIVE", "PASSIVE"] } } },
-    select: {
-      id: true, memberId: true, amountDue: true, status: true, dueDate: true,
-      member: { select: { firstName: true, lastName: true, membershipNumber: true, email: true, sepaMandateReference: true } },
-      reminders: { orderBy: { level: "desc" }, select: { id: true, level: true, sentAt: true, campaignId: true } },
-    },
-    orderBy: { member: { membershipNumber: "asc" } },
-    take: 5000,
-  });
-  const paid = await db.memberPayment.groupBy({ by: ["memberId"], where: { dueYear: options.year, voidedAt: null, memberId: { in: dues.map((due) => due.memberId) } }, _sum: { amount: true } });
-  const paidBy = new Map(paid.map((row) => [row.memberId, decimalToCents(row._sum.amount)]));
+  const pageSize = 500;
   const today = berlinDay(now);
-  // A reminder whose campaign failed or was cancelled as a whole does not count as sent.
-  const campaignIds = [...new Set(dues.flatMap((due) => due.reminders.map((row) => row.campaignId).filter((id): id is string => Boolean(id))))];
-  const failed = new Set(
-    campaignIds.length && (await listUsableModuleKeys()).includes("mailings")
-      ? (await listCampaignSummaries(campaignIds)).filter((row) => row.status === "FAILED" || row.status === "CANCELLED").map((row) => row.id)
-      : [],
-  );
+  const hasMailings = (await listUsableModuleKeys()).includes("mailings");
   const ready: ReminderCandidate[] = [];
   const skipped: Partial<Record<ReminderSkip, number>> = {};
   let noEmail = 0;
-  for (const due of dues) {
-    const openCents = decimalToCents(due.amountDue) - (paidBy.get(due.memberId) ?? 0);
-    const dueDate = due.dueDate.toISOString().slice(0, 10);
-    const effective = due.reminders.filter((row) => !(row.campaignId && failed.has(row.campaignId)));
-    const last = effective[0];
-    const failedSameLevel = due.reminders.find((row) => row.level === options.level && row.campaignId && failed.has(row.campaignId));
-    const skip = reminderEligibility(
-      { dueDate, openCents, status: due.status, lastLevel: last?.level ?? null, lastSentAt: last?.sentAt ?? null, hasSepaMandate: Boolean(due.member.sepaMandateReference) },
-      { level: options.level, days: options.days, today, includeSepa: options.includeSepa },
-    );
-    if (skip) {
-      skipped[skip] = (skipped[skip] ?? 0) + 1;
-      continue;
+  let afterId: string | undefined;
+
+  for (;;) {
+    const dues = await db.memberDue.findMany({
+      where: {
+        year: options.year,
+        status: { in: ["OPEN", "PARTIAL"] },
+        member: { deletedAt: null, status: { in: ["ACTIVE", "PASSIVE"] } },
+        ...(afterId ? { id: { gt: afterId } } : {}),
+      },
+      select: {
+        id: true, memberId: true, amountDue: true, status: true, dueDate: true,
+        member: { select: { firstName: true, lastName: true, membershipNumber: true, email: true, sepaMandateReference: true } },
+        reminders: { orderBy: { level: "desc" }, select: { id: true, level: true, sentAt: true, campaignId: true } },
+      },
+      orderBy: { id: "asc" },
+      take: pageSize,
+    });
+    if (!dues.length) break;
+    const [paid, outcomes] = await Promise.all([
+      db.memberPayment.groupBy({ by: ["memberId"], where: { dueYear: options.year, voidedAt: null, memberId: { in: dues.map((due) => due.memberId) } }, _sum: { amount: true } }),
+      hasMailings ? getApiDeliveryOutcomes("members", dues.flatMap((due) => due.reminders.flatMap((row) =>
+        row.campaignId ? [{ campaignId: row.campaignId, recipientId: due.memberId, email: due.member.email }] : [],
+      ))) : null,
+    ]);
+    const paidBy = new Map(paid.map((row) => [row.memberId, decimalToCents(row._sum.amount)]));
+
+    for (const due of dues) {
+      const openCents = decimalToCents(due.amountDue) - (paidBy.get(due.memberId) ?? 0);
+      const dueDate = due.dueDate.toISOString().slice(0, 10);
+      const reminders = due.reminders.map((row) => ({
+        ...row,
+        outcome: row.campaignId ? outcomes?.get(row.campaignId)?.get(due.memberId) : undefined,
+      }));
+      const last = reminders.find((row) => row.outcome?.status === "sent");
+      const lastSentAt = last?.outcome?.status === "sent" ? last.outcome.sentAt ?? last.sentAt : null;
+      const sameLevel = reminders.find((row) => row.level === options.level);
+      const failedSameLevel = sameLevel?.outcome?.status === "retry" ? sameLevel : undefined;
+      const skip = reminderEligibility(
+        { dueDate, openCents, status: due.status, lastLevel: last?.level ?? null, lastSentAt, hasSepaMandate: Boolean(due.member.sepaMandateReference) },
+        { level: options.level, days: options.days, today, includeSepa: options.includeSepa },
+      ) ?? (sameLevel && !failedSameLevel ? "wrongLevel" : null);
+      if (skip) {
+        skipped[skip] = (skipped[skip] ?? 0) + 1;
+        continue;
+      }
+      const email = due.member.email?.trim() || null;
+      if (!email) noEmail += 1;
+      ready.push({ dueId: due.id, memberId: due.memberId, name: `${due.member.firstName} ${due.member.lastName}`.trim(), membershipNumber: due.member.membershipNumber, email, openCents, dueDate, retry: failedSameLevel?.campaignId ? { id: failedSameLevel.id, campaignId: failedSameLevel.campaignId } : null });
     }
-    const email = due.member.email?.trim() || null;
-    if (!email) noEmail += 1;
-    ready.push({ dueId: due.id, memberId: due.memberId, name: `${due.member.firstName} ${due.member.lastName}`.trim(), membershipNumber: due.member.membershipNumber, email, openCents, dueDate, retry: failedSameLevel?.campaignId ? { id: failedSameLevel.id, campaignId: failedSameLevel.campaignId } : null });
+    if (dues.length < pageSize) break;
+    afterId = dues[dues.length - 1].id;
   }
+
+  // Preserve the report order and which member is first for a shared email address.
+  ready.sort((a, b) => a.membershipNumber.localeCompare(b.membershipNumber));
   return { ready, noEmail, skipped };
 }
 

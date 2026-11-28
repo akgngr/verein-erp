@@ -16,8 +16,8 @@
         },
         {
           "type": "improvement",
-          "tr": "Kampanyası bütünüyle başarısız olan hatırlatma yeniden gönderilebilir; e-postası olmayan üyeler mektup için sayılır.",
-          "de": "Eine Erinnerung, deren Kampagne vollständig fehlgeschlagen ist, kann erneut gesendet werden; Mitglieder ohne E-Mail werden für den Briefversand gezählt."
+          "tr": "Gönderimi başarısız olan üyeler için aynı kademe yeniden denenebilir. Önizleme tüm açık aidatları tarar ve e-postası olmayan üyeleri mektup için sayar.",
+          "de": "Bei fehlgeschlagenem Versand kann dieselbe Stufe für das betroffene Mitglied erneut gesendet werden. Die Vorschau erfasst alle offenen Beiträge und zählt Mitglieder ohne E-Mail für den Briefversand."
         },
         {
           "type": "security",
