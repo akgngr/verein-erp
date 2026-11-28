@@ -34,3 +34,13 @@ describe("SEPA IBAN fingerprint", () => {
     assert.notEqual(ibanFingerprint(iban), a);
   });
 });
+
+describe("SEPA amendment baseline (#669 review)", () => {
+  it("orders the previous mandate item by collection date, not creation date", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync("src/modules/sepa/services/runs.ts", "utf8");
+    const query = src.slice(src.indexOf("const previousMandateItems"), src.indexOf("const previousByMandate"));
+    assert.match(query, /orderBy:\s*\[\s*\{\s*run:\s*\{\s*collectedAt:\s*"desc"\s*\}\s*\}/);
+    assert.doesNotMatch(query, /orderBy:\s*\{\s*run:\s*\{\s*createdAt/);
+  });
+});

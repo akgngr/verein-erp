@@ -82,7 +82,9 @@ export async function previewRun(source: Source, param: string, labels: Paramete
   const previousMandateItems = mandateRefs.length
     ? await getDb().sepaDebitItem.findMany({
         where: { mandateReference: { in: mandateRefs }, run: { status: "COLLECTED" } },
-        orderBy: { run: { createdAt: "desc" } },
+        // #669 review: the baseline follows the actual collection history (collectedAt), not creation order;
+        // runs created earlier can be collected later. createdAt only breaks same-day ties.
+        orderBy: [{ run: { collectedAt: "desc" } }, { run: { createdAt: "desc" } }],
         distinct: ["mandateReference"],
         select: { mandateReference: true, ibanMasked: true, ibanHash: true },
       })
