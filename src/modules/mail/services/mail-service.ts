@@ -66,14 +66,15 @@ async function writeLog(
   details: { error?: string; messageId?: string } = {},
 ): Promise<string> {
   const db = getDb();
+  const redact = message.context.redactLog;
   const log = await db.mailLog.create({
     data: {
-      toAddress: message.to.trim().slice(0, 320),
-      toName: emptyToNull(message.toName),
-      subject: message.subject.trim().slice(0, 998),
+      toAddress: redact ? "" : message.to.trim().slice(0, 320),
+      toName: redact ? null : emptyToNull(message.toName),
+      subject: redact ? "" : message.subject.trim().slice(0, 998),
       status,
-      error: details.error ?? null,
-      messageId: details.messageId ?? null,
+      error: redact ? null : details.error ?? null,
+      messageId: redact ? null : details.messageId ?? null,
       module: message.context.module.trim().slice(0, 100) || "unknown",
       reference: emptyToNull(message.context.reference),
     },

@@ -18,6 +18,10 @@ model Event {
   deletedAt   DateTime?
   deletedById String?
 
+  publicRegistrationEnabled Boolean @default(false)
+  publicRegistrationQuestionTr String?
+  publicRegistrationQuestionDe String?
+  publicRegistrations EventPublicRegistration[]
   attendees EventAttendee[]
 
   @@index([status])
@@ -41,9 +45,41 @@ model EventAttendee {
   updatedAt    DateTime @updatedAt
 
   event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  publicRegistration EventPublicRegistration?
 
   @@index([eventId])
   @@index([memberId])
   @@index([status])
   @@map("events_attendees")
+}
+
+enum EventPublicRegistrationStatus {
+  PENDING
+  WAITLISTED
+  CONFIRMED
+}
+
+model EventPublicRegistration {
+  id              String                        @id @default(uuid())
+  eventId         String
+  event           Event                         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  attendeeId      String?                       @unique
+  attendee        EventAttendee?                @relation(fields: [attendeeId], references: [id], onDelete: SetNull)
+  firstName       String
+  lastName        String
+  email           String
+  answer          String?
+  locale          String
+  status          EventPublicRegistrationStatus @default(PENDING)
+  createdAt       DateTime                      @default(now())
+  confirmedAt     DateTime?
+  expiresAt       DateTime
+  mailPending     Boolean                       @default(true)
+  mailLeaseUntil  DateTime?
+
+  @@unique([eventId, email])
+  @@index([eventId, status, confirmedAt, id])
+  @@index([expiresAt])
+  @@index([mailPending, mailLeaseUntil])
+  @@map("events_public_registrations")
 }

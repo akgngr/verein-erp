@@ -98,6 +98,7 @@
     "pdf-lib": "1.17.1",
     "pg": "^8.23.1",
     "pg-boss": "12.38.2",
+    "qrcode": "^1.5.4",
     "react": "^19.0.0",
     "react-aria-components": "1.22.1",
     "react-dom": "^19.0.0",
@@ -117,6 +118,7 @@
     "@types/node": "^24.0.0",
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/sanitize-html": "^2.16.2",
@@ -171,6 +173,9 @@
     ],
     "@tesseract.js-data/eng": [
       "documents"
+    ],
+    "qrcode": [
+      "events"
     ],
     "docx": [
       "exports"

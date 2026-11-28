@@ -5654,10 +5654,58 @@
       }
     },
     "access": {
+      "system": "Herkese açık kayıtta Etkinlikler ve E-posta modüllerinin kullanılabilirliğini kontrol eder.",
+      "mail": "Kayıt onayı, bekleme listesi ve QR giriş bağlantıları için işlem e-postaları gönderir.",
       "members": "Üyeye bağlı katılımcıların iletişim izinlerini (kampanya duyuruları) okumak için.",
       "mailings": "Katılımcılara duyuru için Kampanyalar sihirbazını hazır kaynakla açar."
     },
-    "announce": "Katılımcılara duyur"
+    "announce": "Katılımcılara duyur",
+    "publicRegistration": {
+      "title": "Herkese açık etkinlik kaydı",
+      "firstName": "Ad",
+      "lastName": "Soyad",
+      "email": "E-posta",
+      "honeypot": "Bu alanı boş bırakın",
+      "privacy": "Bilgileriniz yalnızca etkinliğe kayıt ve giriş için kullanılır. E-postadaki bağlantıdan kaydınızı ve verilerinizi silebilirsiniz. Onaylanmamış kayıtlar bir gün içinde, diğer kayıtlar etkinlikten 90 gün sonra silinir.",
+      "register": "Kayıt isteği gönder",
+      "submitted": "Kayıt mümkünse onay bağlantısı e-postayla gönderilir.",
+      "invalid": "Bilgileri veya bağlantıyı kontrol edin.",
+      "rateLimited": "Çok fazla deneme. Biraz sonra tekrar deneyin.",
+      "unavailable": "Herkese açık kayıt şu anda kullanılamıyor.",
+      "confirm": "E-posta adresimi onayla",
+      "remove": "Kaydımı ve verilerimi sil",
+      "confirmed": "Kaydınız kesinleşti. Giriş bağlantısını e-postayla alacaksınız.",
+      "waitlisted": "Bekleme listesindesiniz. Yer açıldığında e-posta alacaksınız.",
+      "removed": "Kaydınız ve kayıt verileriniz silindi.",
+      "ticketHint": "Girişte bu QR kodunu gösterin. Kod 15 dakika geçerlidir. Yeni kod için sayfayı yenileyin.",
+      "ticketAlt": "Etkinlik giriş QR kodu",
+      "enabled": "Herkese açık kaydı etkinleştir",
+      "questionTr": "İsteğe bağlı soru (TR)",
+      "questionDe": "İsteğe bağlı soru (DE)",
+      "save": "Ayarları kaydet",
+      "saved": "Kayıt ayarları kaydedildi.",
+      "publicLink": "Kayıt sayfasını aç",
+      "waitlistCount": "Bekleme listesindeki kişi sayısı: {count}",
+      "code": "Giriş kodu",
+      "checkIn": "Giriş kaydı yap",
+      "invalidCode": "Bu giriş kodu geçersiz veya süresi doldu.",
+      "checkedIn": "Giriş kaydedildi.",
+      "already": "Giriş daha önce kaydedildi.",
+      "mail": {
+        "PENDING": {
+          "subject": "Etkinlik kaydınızı onaylayın",
+          "body": "Kayıt isteğinizi aşağıdaki bağlantıdan onaylayın."
+        },
+        "WAITLISTED": {
+          "subject": "Etkinlik bekleme listesi",
+          "body": "Bekleme listesindesiniz. Kaydınızı aşağıdaki bağlantıdan yönetebilirsiniz."
+        },
+        "CONFIRMED": {
+          "subject": "Etkinlik kaydınız onaylandı",
+          "body": "Girişte kullanacağınız QR kodunu aşağıdaki bağlantıdan açın."
+        }
+      }
+    }
   },
   "exports": {
     "module": {

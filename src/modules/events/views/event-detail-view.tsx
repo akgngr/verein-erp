@@ -17,6 +17,8 @@ import { AccessDenied } from "@/shared/components/ui/access-denied";
 import { can } from "@/shared/permissions/define";
 import { eventsPermissions } from "../permissions";
 import { campaignShortcutHref } from "@/modules/mailings/server";
+import { getDb } from "@/shared/db";
+import { PublicRegistrationAdmin } from "../components/public-registration-admin";
 import { getEventById } from "../queries/get-event";
 import { eventLabel } from "../recipients";
 import { AttendeeList, type AttendeeMemberOption } from "../components/attendee-list";
@@ -69,7 +71,14 @@ export async function EventDetailView({ eventId }: EventDetailViewProps) {
   const announceHref = await campaignShortcutHref(user.role, "events:attendees", {
     event: eventLabel(event),
   });
-  const memberOptions = await loadMemberOptions(canManage);
+  const [memberOptions, registrationSettings, waitlisted] = await Promise.all([
+    loadMemberOptions(canManage),
+    canManage ? getDb().event.findUnique({
+      where: { id: eventId },
+      select: { publicRegistrationEnabled: true, publicRegistrationQuestionTr: true, publicRegistrationQuestionDe: true },
+    }) : null,
+    canManage ? getDb().eventPublicRegistration.count({ where: { eventId, status: "WAITLISTED", expiresAt: { gt: new Date() } } }) : 0,
+  ]);
 
   const typeMeta = EVENT_TYPES.find((t) => t.value === event.type);
   const statusMeta = EVENT_STATUSES.find((s) => s.value === event.status);
@@ -150,6 +159,14 @@ export async function EventDetailView({ eventId }: EventDetailViewProps) {
           </span>
         )}
       </div>
+
+      {registrationSettings && <PublicRegistrationAdmin
+        eventId={eventId}
+        enabled={registrationSettings.publicRegistrationEnabled}
+        questionTr={registrationSettings.publicRegistrationQuestionTr}
+        questionDe={registrationSettings.publicRegistrationQuestionDe}
+        waitlisted={waitlisted}
+      />}
 
       {/* Bilgi Kartları */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
