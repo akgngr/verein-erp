@@ -5338,6 +5338,8 @@
       "feesOff": "Bestätigungen für Mitgliedsbeiträge deaktiviert (membershipFeesDeductible = false; § 10b Abs. 1 Satz 8 EStG)."
     },
     "access": {
+      "system": "Prüft vor dem Bestätigungsversand, ob das E-Mail-Modul verfügbar ist.",
+      "mail": "Zum Versand jährlicher Sammelbestätigungen als PDF-Anhang.",
       "accounting": "Bucht Spenden als Einnahmen und storniert sie.",
       "members": "Liest Mitgliedsanschrift und Beitragszahlungen für Zuwendungsbestätigungen.",
       "organization": "Verwendet Vereinsdaten in Zuwendungsbestätigungen."
@@ -5380,6 +5382,22 @@
           }
         }
       }
+    },
+    "bulkReceiptMail": {
+      "title": "Jährliche Sammelbestätigungen per E-Mail senden",
+      "year": "Spendenjahr",
+      "preview": "Vorschau",
+      "counts": "Bereit: {ready}. Bereits gesendet: {sent}. Ohne E-Mail, Briefversand nötig: {noEmail}. PDF nicht verfügbar: {unavailable}. Versandstatus ausstehend: {inProgress}.",
+      "send": "Senden",
+      "resend": "Bereits gesendete erneut senden",
+      "confirmSend": "{count} Bestätigungen per E-Mail senden?",
+      "confirmResend": "{count} bereits versandte Bestätigungen erneut senden?",
+      "confirm": "Bestätigen",
+      "cancel": "Abbrechen",
+      "result": "Gesendet: {sent}. Fehlgeschlagen: {failed}. Übersprungen: {skipped}.",
+      "unconfigured": "Richten Sie zuerst den E-Mail-Kanal ein.",
+      "mailSubject": "Ihre Sammelbestätigung für {year}",
+      "mailBody": "Ihre Sammelbestätigung für das Jahr {year} finden Sie im Anhang. Vielen Dank für Ihre Unterstützung."
     }
   },
   "events": {
@@ -7947,6 +7965,7 @@
       "form": {
         "title": "Neuer Mitgliedsbeitrag",
         "dueYear": "Beitragsjahr",
+        "duePurpose": "Beitragsart",
         "amount": "Betrag (€)",
         "method": "Zahlungsart",
         "paidAt": "Zahlungsdatum",
@@ -7986,9 +8005,14 @@
         "FAHRI": "Ehrenamtlich",
         "DESTEKCI": "Fördermitglied"
       },
+      "purpose": {
+        "ANNUAL": "Jahresbeitrag",
+        "ADMISSION": "Aufnahmegebühr"
+      },
       "colMemberNumber": "Mitgl.-Nr.",
       "colFullName": "Name",
       "colType": "Mitgliedsart",
+      "colPurpose": "Art",
       "colAmountDue": "Betrag",
       "colPaid": "Bezahlt",
       "colRemaining": "Offen",
@@ -8028,6 +8052,7 @@
         "addTitle": "Beitragszeile hinzufügen",
         "editTitle": "Beitrag {year} bearbeiten",
         "colYear": "Jahr",
+        "colPurpose": "Art",
         "colAmountDue": "Betrag",
         "colPaid": "Bezahlt",
         "colRemaining": "Offen",
@@ -8047,23 +8072,60 @@
         "toastAdded": "Beitragszeile hinzugefügt.",
         "toastUpdated": "Beitragszeile aktualisiert.",
         "toastDeleted": "Beitragszeile gelöscht."
+      },
+      "reminders": {
+        "open": "Erinnerung senden",
+        "title": "Beitragserinnerung {year}",
+        "description": "Für offene Beiträge wird eine Zahlungserinnerung oder Mahnung per E-Mail versendet. Die Stufen folgen aufeinander, dieselbe Stufe wird nie zweimal versendet. Mitglieder ohne E-Mail bitte per Brief benachrichtigen.",
+        "level": "Stufe",
+        "levels": {
+          "1": "Zahlungserinnerung",
+          "2": "1. Mahnung",
+          "3": "Letzte Mahnung"
+        },
+        "daysAfterDue": "Mindestens Tage nach Fälligkeit",
+        "daysAfterLast": "Mindestens Tage nach der vorigen Erinnerung",
+        "includeSepa": "Auch Mitglieder mit SEPA-Mandat einbeziehen",
+        "ready": "Zu versenden",
+        "noEmail": "{count} Mitglieder ohne E-Mail",
+        "skip": {
+          "notDue": "Frist noch nicht erreicht",
+          "tooSoon": "Vorige Erinnerung zu kurz her",
+          "wrongLevel": "Andere Stufe",
+          "sepa": "SEPA-Mandat vorhanden"
+        },
+        "letter": "Brief",
+        "check": "Prüfen",
+        "send": "Senden",
+        "cancel": "Abbrechen",
+        "confirm": "Erinnerung per E-Mail an {count} Mitglieder senden?",
+        "sentToast": "{sent} Erinnerungen in die Warteschlange gestellt.",
+        "noEmailToast": "{count} Mitglieder ohne E-Mail; bitte per Brief benachrichtigen."
       }
     },
     "types": {
       "title": "Mitgliedsarten",
-      "description": "Jährliche Beitragssätze und Verfügbarkeit. Arten können nicht hinzugefügt oder entfernt werden; eine inaktive Art wird nur bei neuen Mitgliedern ausgeblendet.",
+      "description": "Jährliche Beitragssätze, Pro-rata-Berechnung, Aufnahmegebühr und Verfügbarkeit. Arten können nicht hinzugefügt oder entfernt werden; eine inaktive Art wird nur bei neuen Mitgliedern ausgeblendet.",
       "backToMembers": "Zurück zu den Mitgliedern",
       "colType": "Art",
       "colAnnualDue": "Jahresbeitrag",
+      "colProRata": "Pro-rata",
+      "colAdmissionFee": "Aufnahmegebühr",
       "colMemberCount": "Mitglieder",
       "colStatus": "Status",
       "notSet": "Nicht festgelegt",
       "noDue": "Beitragsfrei",
+      "proRataOn": "Anteilig",
+      "proRataOff": "Volles Jahr",
+      "noAdmissionFee": "Keine",
       "active": "Aktiv",
       "passive": "Inaktiv",
       "edit": "Bearbeiten",
       "editTitle": "Mitgliedsart bearbeiten",
       "annualDueHint": "Leer = noch nicht festgelegt (wird bei der Beitragserstellung übersprungen); 0 = beitragsfrei. Eine Änderung wirkt sich nicht auf bestehende Beitragszeilen aus.",
+      "admissionFeeHint": "Leer oder 0 = keine Aufnahmegebühr. Beim Beitritt eines aktiven Mitglieds wird automatisch eine einmalige offene Beitragszeile angelegt; bestehende Mitglieder bleiben unverändert.",
+      "proRataLabel": "Anteilige Berechnung (Pro-rata)",
+      "proRataHint": "Ist diese Option aktiv, wird der Beitrag im Eintritts- und Austrittsjahr anteilig nach Monaten berechnet (Betrag × Monate / 12, kaufmännische Rundung).",
       "isActive": "Bei neuen Mitgliedern wählbar",
       "save": "Speichern",
       "cancel": "Abbrechen",
@@ -8137,7 +8199,12 @@
       "paymentNotFound2": "Zahlung nicht gefunden.",
       "datesInvalid": "Die Datumsangaben sind nicht stimmig; bitte markierte Felder prüfen.",
       "exitDateRequired": "Für ausgetretene oder verstorbene Mitglieder ist ein Austrittsdatum erforderlich.",
-      "paymentExceedsOpenDue": "Der Zahlungsbetrag darf den offenen Beitragsbetrag ({remaining} €) nicht überschreiten."
+      "paymentExceedsOpenDue": "Der Zahlungsbetrag darf den offenen Beitragsbetrag ({remaining} €) nicht überschreiten.",
+      "reminders": {
+        "unavailable": "Für Erinnerungen müssen die Module Kampagnen, E-Mail und Automatisierung aktiv sein.",
+        "channelNotConfigured": "Der E-Mail-Kanal ist nicht konfiguriert (Kampagnen → Kanäle); es wurde keine Erinnerung versendet.",
+        "nothingToSend": "Für diese Stufe gibt es keine Beiträge (mit E-Mail-Adresse) zum Versand."
+      }
     },
     "corrections": {
       "title": "Offene Änderungsvorschläge aus dem Mitgliederportal",
@@ -8203,6 +8270,7 @@
       "paymentExceedsOpenDue": "Der Zahlungsbetrag darf den offenen Beitrag nicht überschreiten.",
       "amountInvalid": "Bitte einen Betrag größer 0 eingeben (höchstens 2 Nachkommastellen).",
       "annualDueInvalid": "Bitte einen gültigen Betrag eingeben (höchstens 2 Nachkommastellen, nicht negativ).",
+      "admissionFeeInvalid": "Bitte eine gültige Aufnahmegebühr eingeben (höchstens 2 Nachkommastellen, nicht negativ).",
       "birthDateFuture": "Das Geburtsdatum darf nicht in der Zukunft liegen.",
       "dateTooOld": "Datumsangaben vor 1900 sind nicht zulässig.",
       "dueDateBeforeYear": "Die Fälligkeit muss im Beitragsjahr oder danach liegen.",
@@ -8217,7 +8285,8 @@
       "paymentDateFuture": "Das Zahlungsdatum darf nicht in der Zukunft liegen.",
       "waiveHasPayments": "Bitte zuerst die Zahlungen stornieren oder die Zeile nicht befreien.",
       "yearTooFarFuture": "Das Beitragsjahr darf nicht nach dem nächsten Jahr liegen.",
-      "yearTooOld": "Das Jahr darf nicht vor 2000 liegen."
+      "yearTooOld": "Das Jahr darf nicht vor 2000 liegen.",
+      "reminderLevel": "Ungültige Mahnstufe."
     },
     "module": {
       "label": "Mitglieder",
@@ -8228,6 +8297,7 @@
         "membershipNumber": "Mitgliedsnr.",
         "fullName": "Name",
         "type": "Mitgliedsart",
+        "purpose": "Art",
         "year": "Jahr",
         "amountDue": "Betrag",
         "paid": "Bezahlt",
@@ -8300,7 +8370,8 @@
       "organization": "Verwendet den Vereinsbriefkopf in Quittungen und Dokumenten.",
       "online-forms": "Um von der Mitgliederseite E-Signatur-/Online-Formular-Links zu senden, signierte Dokumente anzuzeigen und beim Löschen offene Einladungen zu stornieren.",
       "member-portal": "Widerruft aktive Mitgliederportal-Sitzungen, wenn ein Mitglied gelöscht wird.",
-      "system": "Lässt beim Löschen eines Mitglieds die anderen Module dessen personenbezogene Daten bereinigen (z. B. Inventar-Ausleihen anonymisieren)."
+      "system": "Lässt beim Löschen eines Mitglieds die anderen Module dessen personenbezogene Daten bereinigen (z. B. Inventar-Ausleihen anonymisieren).",
+      "mailings": "Versendet Zahlungserinnerungen und Mahnungen über den Massenversand und liest deren Versandstatus."
     },
     "permissions": {
       "memberPayments": {
@@ -8449,6 +8520,20 @@
     },
     "secretary": {
       "overdueDues": "{count, plural, one {# überfälliger Mitgliedsbeitrag} other {# überfällige Mitgliedsbeiträge}}"
+    },
+    "reminderMail": {
+      "level1": {
+        "subject": "Zahlungserinnerung: Mitgliedsbeitrag {year}",
+        "body": "Guten Tag {name},\n\nsicher ist es Ihrer Aufmerksamkeit entgangen: Ihr Mitgliedsbeitrag {year} (Mitgliedsnummer {membershipNumber}) war am {dueDate} fällig. Offen ist noch ein Betrag von {open}.\n\nBitte überweisen Sie den Betrag in den nächsten Tagen. Sollte sich Ihre Zahlung mit diesem Schreiben überschnitten haben, betrachten Sie es bitte als gegenstandslos.\n\nMit freundlichen Grüßen\n{organization}"
+      },
+      "level2": {
+        "subject": "1. Mahnung: Mitgliedsbeitrag {year}",
+        "body": "Guten Tag {name},\n\nleider konnten wir trotz unserer Zahlungserinnerung noch keinen Eingang Ihres Mitgliedsbeitrags {year} (Mitgliedsnummer {membershipNumber}, fällig am {dueDate}) feststellen. Offen ist ein Betrag von {open}.\n\nBitte begleichen Sie den Betrag innerhalb von 14 Tagen. Bei Fragen oder Zahlungsschwierigkeiten sprechen Sie uns gerne an.\n\nMit freundlichen Grüßen\n{organization}"
+      },
+      "level3": {
+        "subject": "Letzte Mahnung: Mitgliedsbeitrag {year}",
+        "body": "Guten Tag {name},\n\ntrotz zweifacher Erinnerung ist Ihr Mitgliedsbeitrag {year} (Mitgliedsnummer {membershipNumber}, fällig am {dueDate}) in Höhe von {open} weiterhin offen.\n\nBitte überweisen Sie den Betrag innerhalb von 14 Tagen. Andernfalls behält sich der Vorstand die in der Satzung vorgesehenen Maßnahmen vor.\n\nMit freundlichen Grüßen\n{organization}"
+      }
     }
   },
   "notifications": {
@@ -9651,6 +9736,7 @@
     "collectedOn": "Eingezogen am {date}",
     "remittance": {
       "dues": "Mitgliedsbeitrag {year}",
+      "admission": "Aufnahmegebuehr {year}",
       "course": "Kursgebuehr {code} {label}"
     },
     "errors": {

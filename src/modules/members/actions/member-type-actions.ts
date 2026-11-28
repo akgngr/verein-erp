@@ -19,7 +19,15 @@ import { memberTypeConfigUpdateSchema } from "../schemas/member-type";
  */
 export async function updateMembershipTypeConfigAction(
   input: unknown,
-): Promise<ActionResult<{ type: string; annualDueCents: number | null; isActive: boolean }>> {
+): Promise<
+  ActionResult<{
+    type: string;
+    annualDueCents: number | null;
+    proRata: boolean;
+    admissionFeeCents: number | null;
+    isActive: boolean;
+  }>
+> {
   const run = createAction({
     permission: { definition: memberTypesPermissions, action: "update" },
     schema: memberTypeConfigUpdateSchema,
@@ -42,6 +50,22 @@ export async function updateMembershipTypeConfigAction(
         annualDueCents = cents;
       }
 
+      let admissionFeeCents: number | null = null;
+      if (input.admissionFee !== null) {
+        const cents = toCents(input.admissionFee);
+        if (cents === null || cents < 0) {
+          throw new ActionError("members.errors.amountInvalid", {
+            admissionFee: ["members.validation.admissionFeeInvalid"],
+          });
+        }
+        if (cents > 999_999_999) {
+          throw new ActionError("members.errors.amountTooLarge", {
+            admissionFee: ["members.validation.amountTooLarge"],
+          });
+        }
+        admissionFeeCents = cents === 0 ? null : cents;
+      }
+
       const before = await db.membershipTypeConfig.findUnique({
         where: { type: input.type },
       });
@@ -50,11 +74,15 @@ export async function updateMembershipTypeConfigAction(
         where: { type: input.type },
         update: {
           annualDue: annualDueCents === null ? null : centsToDecimalString(annualDueCents),
+          proRata: input.proRata,
+          admissionFeeCents,
           isActive: input.isActive,
         },
         create: {
           type: input.type,
           annualDue: annualDueCents === null ? null : centsToDecimalString(annualDueCents),
+          proRata: input.proRata,
+          admissionFeeCents,
           isActive: input.isActive,
         },
       });
@@ -66,19 +94,36 @@ export async function updateMembershipTypeConfigAction(
         before: before
           ? {
               annualDueCents: before.annualDue === null ? null : Number(before.annualDue.mul(100).toFixed(0)),
+              proRata: before.proRata,
+              admissionFeeCents: before.admissionFeeCents,
               isActive: before.isActive,
             }
           : null,
-        after: { annualDueCents, isActive: input.isActive },
+        after: {
+          annualDueCents,
+          proRata: input.proRata,
+          admissionFeeCents,
+          isActive: input.isActive,
+        },
       });
 
-      return { type: row.type, annualDueCents, isActive: row.isActive };
+      return {
+        type: row.type,
+        annualDueCents,
+        proRata: row.proRata,
+        admissionFeeCents: row.admissionFeeCents,
+        isActive: row.isActive,
+      };
     },
   });
 
-  return run(input) as Promise<ActionResult<{
-    type: string;
-    annualDueCents: number | null;
-    isActive: boolean;
-  }>>;
+  return run(input) as Promise<
+    ActionResult<{
+      type: string;
+      annualDueCents: number | null;
+      proRata: boolean;
+      admissionFeeCents: number | null;
+      isActive: boolean;
+    }>
+  >;
 }

@@ -187,6 +187,8 @@ model ZuwendungConfirmation {
   pdfStoragePath String?
   pdfSha256      String?
   pdfSize        Int?
+  emailSentAt    DateTime?
+  emailClaimId   String?
 
   items ZuwendungConfirmationItem[]
 

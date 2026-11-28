@@ -5338,6 +5338,8 @@
       "feesOff": "Aidat bildirimleri kapalı (membershipFeesDeductible = false; § 10b Abs. 1 Satz 8 EStG)."
     },
     "access": {
+      "system": "Makbuzları göndermeden E-posta modülünün kullanılabilirliğini kontrol eder.",
+      "mail": "Yıllık bağış makbuzlarını PDF ekiyle göndermek için.",
       "accounting": "Bağışları gelir fişi olarak yazar ve iptal eder.",
       "members": "Bağış makbuzu için üye adresini ve aidat ödemelerini okur.",
       "organization": "Bağış makbuzunda dernek bilgilerini kullanır."
@@ -5380,6 +5382,22 @@
           }
         }
       }
+    },
+    "bulkReceiptMail": {
+      "title": "Yıllık bağış makbuzlarını e-postala",
+      "year": "Bağış dönemi yılı",
+      "preview": "Önizle",
+      "counts": "Hazır: {ready}. Gönderilmiş: {sent}. E-postası yok, mektup gerekli: {noEmail}. PDF kullanılamıyor: {unavailable}. Gönderim sonucu bekleniyor: {inProgress}.",
+      "send": "Gönder",
+      "resend": "Gönderilenleri yeniden gönder",
+      "confirmSend": "{count} makbuzu e-postayla göndermek istiyor musunuz?",
+      "confirmResend": "Daha önce gönderilen {count} makbuz yeniden gönderilsin mi?",
+      "confirm": "Onayla",
+      "cancel": "Vazgeç",
+      "result": "Gönderilen: {sent}. Başarısız: {failed}. Atlanan: {skipped}.",
+      "unconfigured": "Önce e-posta kanalını yapılandırın.",
+      "mailSubject": "{year} yılı bağış makbuzunuz",
+      "mailBody": "{year} yılına ait bağış makbuzunuz ektedir. Desteğiniz için teşekkür ederiz."
     }
   },
   "events": {
@@ -7947,6 +7965,7 @@
       "form": {
         "title": "Yeni aidat ödemesi (Mitgliedsbeitrag)",
         "dueYear": "Aidat yılı (Beitrag für das Jahr)",
+        "duePurpose": "Kalem türü",
         "amount": "Tutar (€)",
         "method": "Ödeme yöntemi",
         "paidAt": "Ödeme tarihi",
@@ -7986,9 +8005,14 @@
         "FAHRI": "Fahri",
         "DESTEKCI": "Destekçi"
       },
+      "purpose": {
+        "ANNUAL": "Yıllık aidat",
+        "ADMISSION": "Kayıt ücreti"
+      },
       "colMemberNumber": "Üye No",
       "colFullName": "Ad Soyad",
       "colType": "Üyelik Türü",
+      "colPurpose": "Kalem",
       "colAmountDue": "Tutar",
       "colPaid": "Ödenen",
       "colRemaining": "Kalan",
@@ -8028,6 +8052,7 @@
         "addTitle": "Aidat Satırı Ekle",
         "editTitle": "{year} aidatını düzenle",
         "colYear": "Yıl",
+        "colPurpose": "Kalem",
         "colAmountDue": "Tutar",
         "colPaid": "Ödenen",
         "colRemaining": "Kalan",
@@ -8047,23 +8072,60 @@
         "toastAdded": "Aidat satırı eklendi.",
         "toastUpdated": "Aidat satırı güncellendi.",
         "toastDeleted": "Aidat satırı silindi."
+      },
+      "reminders": {
+        "open": "Hatırlatma gönder",
+        "title": "Aidat hatırlatması {year}",
+        "description": "Açık aidatlar için ödeme hatırlatması veya ihtar e-postası gönderilir. Kademeler sırayla gider ve aynı kademe iki kez gönderilmez. E-postası olmayan üyelere mektupla bildirin.",
+        "level": "Kademe",
+        "levels": {
+          "1": "Ödeme hatırlatması",
+          "2": "1. ihtar",
+          "3": "Son ihtar"
+        },
+        "daysAfterDue": "Vadeden sonra en az (gün)",
+        "daysAfterLast": "Önceki hatırlatmadan sonra en az (gün)",
+        "includeSepa": "SEPA yetkisi olan üyeleri de dahil et",
+        "ready": "Gönderilecek",
+        "noEmail": "{count} üyenin e-postası yok",
+        "skip": {
+          "notDue": "Henüz süre dolmadı",
+          "tooSoon": "Önceki hatırlatma çok yeni",
+          "wrongLevel": "Başka kademede",
+          "sepa": "SEPA yetkisi var"
+        },
+        "letter": "mektup",
+        "check": "Kontrol et",
+        "send": "Gönder",
+        "cancel": "Vazgeç",
+        "confirm": "{count} üyeye hatırlatma e-postası gönderilsin mi?",
+        "sentToast": "{sent} hatırlatma kuyruğa alındı.",
+        "noEmailToast": "{count} üyenin e-postası yok; mektupla bildirin."
       }
     },
     "types": {
       "title": "Üyelik Türleri",
-      "description": "Yıllık aidat tutarları ve tür aktifliği. Tür ekleme/silme yapılmaz; pasif tür yalnız yeni üye kaydında gizlenir.",
+      "description": "Yıllık aidat tutarları, kıstelyevm (pro-rata), kayıt ücreti ve tür aktifliği. Tür ekleme/silme yapılmaz; pasif tür yalnız yeni üye kaydında gizlenir.",
       "backToMembers": "Üyelere dön",
       "colType": "Tür",
       "colAnnualDue": "Yıllık Aidat",
+      "colProRata": "Kıstelyevm",
+      "colAdmissionFee": "Kayıt Ücreti",
       "colMemberCount": "Üye Sayısı",
       "colStatus": "Durum",
       "notSet": "Belirlenmedi",
       "noDue": "Aidat yok",
+      "proRataOn": "Aylık oran",
+      "proRataOff": "Tam yıl",
+      "noAdmissionFee": "Yok",
       "active": "Aktif",
       "passive": "Pasif",
       "edit": "Düzenle",
       "editTitle": "Üyelik Türünü Düzenle",
       "annualDueHint": "Boş = henüz belirlenmedi (aidat üretimi bu türü atlar); 0 = aidat yok. Tutar değişikliği mevcut aidat satırlarını etkilemez.",
+      "admissionFeeHint": "Boş veya 0 = kayıt ücreti yok. Yeni aktif üye kaydında tek seferlik ayrı açık aidat satırı oluşturulur; mevcut üyeleri etkilemez.",
+      "proRataLabel": "Kıstelyevm (pro-rata) uygula",
+      "proRataHint": "Açıkken giriş ve ayrılış yılında aidat, aktif ay sayısına göre (tutar × ay / 12, ticari yuvarlama) hesaplanır.",
       "isActive": "Yeni üye kaydında seçilebilir",
       "save": "Kaydet",
       "cancel": "Vazgeç",
@@ -8137,7 +8199,12 @@
       "paymentNotFound2": "Ödeme bulunamadı.",
       "datesInvalid": "Tarihler tutarlı değil; işaretli alanları kontrol edin.",
       "exitDateRequired": "Ayrılan veya vefat eden üye için ayrılış tarihi girin.",
-      "paymentExceedsOpenDue": "Ödeme tutarı kalan açık aidat tutarını ({remaining} €) aşamaz."
+      "paymentExceedsOpenDue": "Ödeme tutarı kalan açık aidat tutarını ({remaining} €) aşamaz.",
+      "reminders": {
+        "unavailable": "Hatırlatma için Kampanyalar, E-posta ve Otomasyon modülleri açık olmalı.",
+        "channelNotConfigured": "E-posta kanalı yapılandırılmamış (Kampanyalar → Kanallar); hatırlatma gönderilmedi.",
+        "nothingToSend": "Bu kademe için gönderilecek (e-postası olan) aidat yok."
+      }
     },
     "corrections": {
       "title": "Bekleyen üye düzeltme talepleri",
@@ -8203,6 +8270,7 @@
       "paymentExceedsOpenDue": "Ödeme tutarı kalan açık aidatı aşamaz.",
       "amountInvalid": "0'dan büyük bir tutar girin (en fazla 2 ondalık).",
       "annualDueInvalid": "Geçerli bir tutar girin (en fazla 2 ondalık, negatif olamaz).",
+      "admissionFeeInvalid": "Geçerli bir kayıt ücreti girin (en fazla 2 ondalık, negatif olamaz).",
       "birthDateFuture": "Doğum tarihi bugünden sonra olamaz.",
       "dateTooOld": "1900'den önceki bir tarih girilemez.",
       "dueDateBeforeYear": "Son ödeme tarihi aidat yılı içinde veya sonrasında olmalıdır.",
@@ -8217,7 +8285,8 @@
       "paymentDateFuture": "Ödeme tarihi bugünden sonra olamaz.",
       "waiveHasPayments": "Önce ödemeleri iptal edin veya satırı muaf yapmayın.",
       "yearTooFarFuture": "Aidat yılı gelecek yıldan büyük olamaz.",
-      "yearTooOld": "Yıl 2000'den küçük olamaz."
+      "yearTooOld": "Yıl 2000'den küçük olamaz.",
+      "reminderLevel": "Geçersiz hatırlatma kademesi."
     },
     "module": {
       "label": "Üyeler",
@@ -8228,6 +8297,7 @@
         "membershipNumber": "Üye No",
         "fullName": "Ad Soyad",
         "type": "Üyelik Türü",
+        "purpose": "Kalem",
         "year": "Yıl",
         "amountDue": "Tutar",
         "paid": "Ödenen",
@@ -8300,7 +8370,8 @@
       "organization": "Makbuz ve belgelerde dernek antetini kullanır.",
       "online-forms": "Üye sayfasından e-imza/uzaktan form bağlantısı göndermek, imzalı belgeleri göstermek ve üye silindiğinde bekleyen davetleri iptal etmek için.",
       "member-portal": "Üye silindiğinde o üyeye ait aktif üye portalı oturumlarını iptal eder.",
-      "system": "Bir üye silindiğinde diğer modüllerin o üyeye ait kişisel verilerini temizlemesini sağlar (ör. envanter ödünç kayıtlarını anonimleştirme)."
+      "system": "Bir üye silindiğinde diğer modüllerin o üyeye ait kişisel verilerini temizlemesini sağlar (ör. envanter ödünç kayıtlarını anonimleştirme).",
+      "mailings": "Aidat hatırlatma ve ihtar e-postalarını toplu gönderim altyapısıyla gönderir ve gönderim durumunu okur."
     },
     "permissions": {
       "memberPayments": {
@@ -8449,6 +8520,20 @@
     },
     "secretary": {
       "overdueDues": "{count} aidatın vadesi geçti"
+    },
+    "reminderMail": {
+      "level1": {
+        "subject": "Zahlungserinnerung: Mitgliedsbeitrag {year}",
+        "body": "Guten Tag {name},\n\nsicher ist es Ihrer Aufmerksamkeit entgangen: Ihr Mitgliedsbeitrag {year} (Mitgliedsnummer {membershipNumber}) war am {dueDate} fällig. Offen ist noch ein Betrag von {open}.\n\nBitte überweisen Sie den Betrag in den nächsten Tagen. Sollte sich Ihre Zahlung mit diesem Schreiben überschnitten haben, betrachten Sie es bitte als gegenstandslos.\n\nMit freundlichen Grüßen\n{organization}"
+      },
+      "level2": {
+        "subject": "1. Mahnung: Mitgliedsbeitrag {year}",
+        "body": "Guten Tag {name},\n\nleider konnten wir trotz unserer Zahlungserinnerung noch keinen Eingang Ihres Mitgliedsbeitrags {year} (Mitgliedsnummer {membershipNumber}, fällig am {dueDate}) feststellen. Offen ist ein Betrag von {open}.\n\nBitte begleichen Sie den Betrag innerhalb von 14 Tagen. Bei Fragen oder Zahlungsschwierigkeiten sprechen Sie uns gerne an.\n\nMit freundlichen Grüßen\n{organization}"
+      },
+      "level3": {
+        "subject": "Letzte Mahnung: Mitgliedsbeitrag {year}",
+        "body": "Guten Tag {name},\n\ntrotz zweifacher Erinnerung ist Ihr Mitgliedsbeitrag {year} (Mitgliedsnummer {membershipNumber}, fällig am {dueDate}) in Höhe von {open} weiterhin offen.\n\nBitte überweisen Sie den Betrag innerhalb von 14 Tagen. Andernfalls behält sich der Vorstand die in der Satzung vorgesehenen Maßnahmen vor.\n\nMit freundlichen Grüßen\n{organization}"
+      }
     }
   },
   "notifications": {
@@ -9651,6 +9736,7 @@
     "collectedOn": "Tahsil tarihi: {date}",
     "remittance": {
       "dues": "Mitgliedsbeitrag {year}",
+      "admission": "Aufnahmegebuehr {year}",
       "course": "Kursgebuehr {code} {label}"
     },
     "errors": {

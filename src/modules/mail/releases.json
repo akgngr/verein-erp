@@ -2,6 +2,21 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security. appVersion: uygulama sürümü (isteğe bağlı).",
   "releases": [
     {
+      "version": "1.6.2",
+      "date": "2026-11-28",
+      "title": {
+        "tr": "Programatik e-postalar için PDF eki",
+        "de": "PDF-Anhang für programmatische E-Mails"
+      },
+      "changes": [
+        {
+          "type": "feature",
+          "tr": "Sunucu tarafı gönderim çağrıları doğrulanmış PDF eki kabul eder.",
+          "de": "Serverseitige Versandaufrufe akzeptieren einen validierten PDF-Anhang."
+        }
+      ]
+    },
+    {
       "version": "1.6.0",
       "date": "2026-11-27",
       "title": {

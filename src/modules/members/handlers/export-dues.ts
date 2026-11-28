@@ -71,6 +71,7 @@ export async function exportDuesHandler(request: Request): Promise<Response> {
     { header: tx("membershipNumber"), key: "membershipNumber", width: 16 },
     { header: tx("fullName"), key: "fullName", width: 26 },
     { header: tx("type"), key: "type", width: 16 },
+    { header: tx("purpose"), key: "purpose", width: 18 },
     { header: tx("year"), key: "year", width: 8 },
     { header: tx("amountDue"), key: "amountDue", width: 14 },
     { header: tx("paid"), key: "paid", width: 14 },
@@ -85,6 +86,7 @@ export async function exportDuesHandler(request: Request): Promise<Response> {
       membershipNumber: row.membershipNumber,
       fullName: row.fullName,
       type: tRoot(`members.type.${row.type}`),
+      purpose: tRoot(`members.dues.purpose.${row.purpose}`),
       year: row.year,
       amountDue: row.amountDueCents / 100,
       paid: row.paidCents / 100,
@@ -104,14 +106,14 @@ export async function exportDuesHandler(request: Request): Promise<Response> {
 
   sheet.getRow(1).font = { bold: true };
   sheet.views = [{ state: "frozen", ySplit: 1 }];
-  sheet.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: 10 } };
+  sheet.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: 11 } };
 
   if (truncated) {
     const note = sheet.addRow({
       membershipNumber: tRoot("common.export.truncated", { max: DUES_EXPORT_MAX_ROWS.toLocaleString(locale) }),
     });
     note.font = { italic: true, bold: true };
-    sheet.mergeCells(`A${note.number}:J${note.number}`);
+    sheet.mergeCells(`A${note.number}:K${note.number}`);
   }
 
   const buffer = await workbook.xlsx.writeBuffer();
