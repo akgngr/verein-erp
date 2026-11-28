@@ -7,6 +7,7 @@ import type { ActionResult } from "@/shared/types/action";
 import { ActionError, createAction } from "@/modules/auth/server";
 
 import { meetingsPermissions } from "../permissions";
+import { ARCHIVE_CLAIM_PREFIX, ARCHIVE_RETRY_PREFIX } from "../lib/archive-minutes";
 import { changeStatusSchema } from "../schemas/change-status";
 import { assertTransitionAllowed } from "../services/meeting-guards";
 
@@ -96,6 +97,15 @@ export async function changeMeetingStatusAction(
                   updatedByLabel: userLabel,
                 },
         });
+        // #671 review (P2): reopened minutes may change, so the archive link no longer describes them. The
+        // archived PDF stays in Evrak Kayıt as history; the next approval can be archived again. Pending
+        // claims and retry markers are left alone.
+        if (isReopen) {
+          await tx.meeting.updateMany({
+            where: { id: meeting.id, archivedDocumentId: { not: null }, NOT: [{ archivedDocumentId: { startsWith: ARCHIVE_CLAIM_PREFIX } }, { archivedDocumentId: { startsWith: ARCHIVE_RETRY_PREFIX } }] },
+            data: { archivedDocumentId: null },
+          });
+        }
       });
 
       await audit({

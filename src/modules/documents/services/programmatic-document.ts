@@ -140,13 +140,34 @@ export async function createDocumentWithFiles(
     },
   });
 
+  const attached = await storeDocumentFiles(
+    { id: created.id, year: created.year, registryNumber: created.registryNumber },
+    input.files ?? [],
+    input.actor,
+  );
+
+  return {
+    id: created.id,
+    registryNumber: created.registryNumber,
+    ...attached,
+  };
+}
+
+async function storeDocumentFiles(
+  document: { id: string; year: number; registryNumber: string },
+  files: ProgrammaticDocumentFileInput[],
+  actor: { id: string; label: string },
+  alreadyAttached = 0,
+): Promise<Pick<CreateDocumentWithFilesResult, "attachedCount" | "skippedFiles" | "attachedKeys">> {
+  const db = getDb();
   const maxBytes = getEnv().MAX_UPLOAD_MB * 1024 * 1024;
   const skippedFiles: string[] = [];
   const attachedKeys: string[] = [];
   let attachedCount = 0;
+  const capacity = MAX_FILES_PER_DOCUMENT - alreadyAttached;
 
-  for (const file of input.files ?? []) {
-    if (attachedCount >= MAX_FILES_PER_DOCUMENT) {
+  for (const file of files) {
+    if (attachedCount >= capacity) {
       skippedFiles.push(file.originalName);
       continue;
     }
@@ -167,20 +188,20 @@ export async function createDocumentWithFiles(
     }
 
     const storedName = makeStoredName(validation.file.extension);
-    const storagePath = path.posix.join(String(created.year), created.id, storedName);
+    const storagePath = path.posix.join(String(document.year), document.id, storedName);
     let saved;
     try {
       await saveFile(storagePath, buf);
       saved = await db.documentFile.create({
         data: {
-          documentId: created.id,
+          documentId: document.id,
           originalName: validation.file.originalName,
           storedName,
           storagePath,
           mimeType: validation.file.mimeType,
           size: validation.file.size,
-          uploadedById: input.actor.id,
-          uploadedByLabel: input.actor.label,
+          uploadedById: actor.id,
+          uploadedByLabel: actor.label,
         },
       });
     } catch (error) {
@@ -193,23 +214,36 @@ export async function createDocumentWithFiles(
     attachedCount += 1;
     if (file.key) attachedKeys.push(file.key);
     await writeAudit({
-      userId: input.actor.id,
-      userLabel: input.actor.label,
+      userId: actor.id,
+      userLabel: actor.label,
       action: "FILE_UPLOAD",
       entity: "DocumentFile",
       entityId: saved.id,
       after: {
-        registryNumber: created.registryNumber,
+        registryNumber: document.registryNumber,
         size: saved.size,
       },
     });
   }
 
-  return {
-    id: created.id,
-    registryNumber: created.registryNumber,
-    attachedCount,
-    skippedFiles,
-    attachedKeys,
-  };
+  return { attachedCount, skippedFiles, attachedKeys };
+}
+
+/**
+ * Attaches files to an existing, not deleted register entry (e.g. a retry after file storage failed in
+ * `createDocumentWithFiles`), so a retry reuses the registry number instead of allocating a new one.
+ * Returns null when the document no longer exists.
+ */
+export async function addFilesToDocument(input: {
+  documentId: string;
+  files: ProgrammaticDocumentFileInput[];
+  actor: { id: string; label: string };
+}): Promise<CreateDocumentWithFilesResult | null> {
+  const document = await getDb().document.findFirst({
+    where: { id: input.documentId, deletedAt: null },
+    select: { id: true, year: true, registryNumber: true, _count: { select: { files: { where: { deletedAt: null } } } } },
+  });
+  if (!document) return null;
+  const attached = await storeDocumentFiles(document, input.files, input.actor, document._count.files);
+  return { id: document.id, registryNumber: document.registryNumber, ...attached };
 }
