@@ -2,7 +2,7 @@ import "server-only";
 
 import { recordEgress } from "@/shared/egress/record-egress";
 
-import { createLocalFetch } from "./secure-fetch";
+import { createCloudGatewayFetch, createLocalFetch } from "./secure-fetch";
 import { anthropicAdapter } from "./anthropic";
 import { mistralAdapter } from "./mistral";
 import { openAiCompatibleAdapter } from "./openai-compatible";
@@ -25,9 +25,11 @@ export function adapterFor(settings: ProviderSettings): ProviderAdapter {
     case "gemini":
       inner = openAiCompatibleAdapter({ apiKey: settings.apiKey ?? "", baseURL: GEMINI_BASE_URL });
       break;
-    case "openrouter":
-      inner = openAiCompatibleAdapter({ apiKey: settings.apiKey ?? "", baseURL: settings.baseURL || OPENROUTER_BASE_URL });
+    case "openrouter": {
+      const baseURL = settings.baseURL || OPENROUTER_BASE_URL;
+      inner = openAiCompatibleAdapter({ apiKey: settings.apiKey ?? "", baseURL, fetch: createCloudGatewayFetch(baseURL) });
       break;
+    }
     case "local":
       inner = openAiCompatibleAdapter({
         apiKey: settings.apiKey || "local",

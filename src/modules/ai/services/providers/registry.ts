@@ -25,16 +25,7 @@ export const GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta
 /** "openrouter" için adres girilmezse kullanılan varsayılan ağ geçidi. */
 export const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
 
-/** Bulut ağ geçidi adresi: yalnız https ve özel ağ dışı (yerel uçlar "local" ile girilir). */
-export function isCloudGatewayUrl(value: string): boolean {
-  try {
-    return new URL(value).protocol === "https:" && !isPrivateEndpoint(value);
-  } catch {
-    return false;
-  }
-}
-
-export { isPrivateEndpoint } from "./secure-endpoint";
+export { isCloudGatewayUrl, isPrivateEndpoint } from "./secure-endpoint";
 import { isPrivateEndpoint } from "./secure-endpoint";
 
 /** Sağlayıcı kullanıma hazır mı (anahtar + model; yerelde özel ağ adresi, anahtar isteğe bağlı). */
