@@ -17,6 +17,7 @@ export const moduleConfig: ModuleConfig = {
     { module: "members", operations: ["read"] },
     { module: "mailings", operations: ["read"] },
     { module: "mail", operations: ["read", "write"] },
+    { module: "system", operations: ["read"] },
   ],
   nav: [
     {

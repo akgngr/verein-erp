@@ -5636,6 +5636,7 @@
       }
     },
     "access": {
+      "system": "Herkese açık kayıtta Etkinlikler ve E-posta modüllerinin kullanılabilirliğini kontrol eder.",
       "mail": "Kayıt onayı, bekleme listesi ve QR giriş bağlantıları için işlem e-postaları gönderir.",
       "members": "Üyeye bağlı katılımcıların iletişim izinlerini (kampanya duyuruları) okumak için.",
       "mailings": "Katılımcılara duyuru için Kampanyalar sihirbazını hazır kaynakla açar."

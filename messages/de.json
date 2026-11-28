@@ -5636,6 +5636,7 @@
       }
     },
     "access": {
+      "system": "Prüft für öffentliche Anmeldungen, ob Veranstaltungen und E-Mail verfügbar sind.",
       "mail": "Versendet Bestätigungs-, Wartelisten- und QR-Einlasslinks per E-Mail.",
       "members": "Um Kommunikationseinwilligungen mitgliedsverknüpfter Teilnehmender (Kampagnen) zu lesen.",
       "mailings": "Öffnet den Kampagnen-Assistenten mit den Teilnehmenden als Zielgruppe."

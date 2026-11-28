@@ -25,6 +25,7 @@ Yönetici, modülü açarken bu erişimleri onaylar (bkz. [Modül yönetimi](/yo
 | [Üyeler](./members) | okuma | Üyeye bağlı katılımcıların iletişim izinlerini (kampanya duyuruları) okumak için. |
 | [Toplu e-posta](./mailings) | okuma | Katılımcılara duyuru için Kampanyalar sihirbazını hazır kaynakla açar. |
 | [E-posta Altyapısı](./mail) | okuma, yazma | Kayıt onayı, bekleme listesi ve QR giriş bağlantıları için işlem e-postaları gönderir. |
+| [Modül Yönetimi](./system) | okuma | Herkese açık kayıtta Etkinlikler ve E-posta modüllerinin kullanılabilirliğini kontrol eder. |
 
 ## Varsayılan yetkiler
 

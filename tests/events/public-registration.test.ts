@@ -19,6 +19,11 @@ test("event capability tokens are signed, purpose-bound and expire", () => {
   assert.equal(readEventRegistrationToken("other-secret", token, "check-in", now), null);
   assert.equal(readEventRegistrationToken("test-secret", token, "check-in", expiry), null);
   assert.match(readFileSync("src/proxy.ts", "utf8"), /\|veranstaltung\//);
+  const actions = readFileSync("src/modules/events/actions/public-registration-actions.ts", "utf8");
+  assert.match(actions, /limitPublicAction\("register"\)/);
+  assert.match(actions, /limitPublicAction\("manage"\)/);
+  assert.match(actions, /data.get\("website"\)/);
+  assert.match(actions, /readEventRegistrationToken\(getEnv\(\).AUTH_SECRET, token, purpose.data\)/);
 });
 
 test("concurrent confirmation and cancellation preserve capacity, queue order and idempotent check-in", {
