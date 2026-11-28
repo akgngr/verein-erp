@@ -13,7 +13,7 @@ Aidat ve kurs ücretleri için SEPA-Lastschrift (pain.008) tahsilatı.
 |---|---|
 | Anahtar | `sepa` |
 | Tür | Resmî modül |
-| Sürüm | 1.4.0 |
+| Sürüm | 1.5.0 |
 | Gerektirir | [Muhasebe](./accounting) |
 | Önerir | [Üyeler](./members), [Kurslar](./courses), [e-Sign](./online-forms), [Toplu e-posta](./mailings) |
 
@@ -41,6 +41,13 @@ Roller ve izinler **Ayarlar → Roller** ekranından değiştirilebilir; tablo k
 | SEPA otomatik ödeme | görüntüleme, oluşturma, düzenleme, silme, onay | görüntüleme, oluşturma, düzenleme | — | görüntüleme, oluşturma, düzenleme, silme | görüntüleme | — | — | — |
 
 ## Sürüm notları
+
+### 1.5.0 — CAMT iade dosyasıyla otomatik Rücklastschrift
+
+_2026-11-28_
+
+- **Yeni:** Bankanın camt.053/054 dosyası yüklenince iade (Rücklastschrift) kayıtları EndToEndId ve tutarla tahsilat kalemlerine eşlenir; ödeme iptal edilir, borç yeniden açılır, iade kodu ve banka ücreti kaydedilir. Eşleşmeyenler elle kontrol için listelenir.
+- **Güvenlik:** Dosya yalnız iade bilgisi için okunur (ad ve IBAN alınmaz, DTD/varlık çözümlemesi yok); denetim kaydı yalnız sayıları tutar.
 
 ### 1.4.0 — SEPA ön bildirimi (Vorabankündigung)
 
@@ -90,10 +97,4 @@ _2026-11-23_
 - **Yeni:** İade koçu: iade kodları (AM04, MD06 …) Türkçe/Almanca açıklanır, sonraki adım önerilir ve iki dilli nazik bir hatırlatma taslağı kopyalanabilir; gönderim yapılmaz.
 - **İyileştirme:** İade kaydında iade kodu ve banka ücreti seçilir; 12 ayda belirlenen sayıda iadeden sonra veya 36 ay kullanılmayan yetkilerde tahsilat otomatik duraklatılır.
 
-### 1.0.6 — GoBD silme koruması
-
-_2026-11-23_
-
-- **Güvenlik:** SEPA tahsilat kalemi ilişkisi (SepaDebitItem.run) onDelete: Restrict olarak güncellendi.
-
-Daha eski 5 herkese açık sürüm notu.
+Daha eski 6 herkese açık sürüm notu.

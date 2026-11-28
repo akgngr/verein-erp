@@ -16,6 +16,8 @@ import { sepaPermissions } from "../permissions";
 import { DEFAULT_MAX_RETURNS, RETURN_CODE_LIST } from "../lib/mandate-health";
 import { isValidCollectionDate } from "../lib/pain008";
 import { mandateHealth } from "../services/health";
+import { CAMT_MAX_BYTES, CamtReturnParseError } from "../lib/camt-returns";
+import { importCamtReturns } from "../services/camt-returns";
 import { sendPreNotifications } from "../services/pre-notification";
 import { cancelRun, candidates, createRun, creditorProblems, markCollected, markReturned, previewRun } from "../services/runs";
 
@@ -101,6 +103,33 @@ export async function sendPreNotificationAction(input: unknown): Promise<ActionR
       await audit({ action: "UPDATE", entity: "SepaDebitRun", entityId: input.id, after: { preNotified: true, recipients: result.recipients, missing: result.missing } });
       revalidatePath(`/muhasebe/sepa/${input.id}`);
       return { recipients: result.recipients, missing: result.missing };
+    },
+  })(input);
+}
+
+const CAMT_ERRORS = { "sepa.errors.camt.tooLarge": "sepa.errors.camt.tooLarge", "sepa.errors.camt.format": "sepa.errors.camt.format" } as const;
+
+/**
+ * #677: camt.053/054 iade dosyası. İstemci dosyayı metin olarak gönderir; sunucu yalnız iade kayıtlarını okur ve
+ * EndToEndId + tutar eşleşen tahsil edilmiş kalemleri iade eder. Denetim kaydı yalnız sayıları tutar.
+ */
+export async function importCamtReturnsAction(input: unknown) {
+  return createAction({
+    permission: { definition: sepaPermissions, action: "update" },
+    schema: z.object({ xml: z.string().min(1).max(CAMT_MAX_BYTES, "sepa.errors.camt.tooLarge") }),
+    handler: async ({ input, user, audit }) => {
+      let rows: Awaited<ReturnType<typeof importCamtReturns>>;
+      try {
+        rows = await importCamtReturns(input.xml, actorOf(user));
+      } catch (error) {
+        if (error instanceof CamtReturnParseError) throw new ActionError(CAMT_ERRORS[error.message as keyof typeof CAMT_ERRORS] ?? "sepa.errors.camt.format");
+        throw error;
+      }
+      const count = (outcome: string) => rows.filter((row) => row.outcome === outcome).length;
+      await audit({ action: "IMPORT", entity: "SepaDebitItem", entityId: "camt-returns", after: { entries: rows.length, returned: count("returned"), alreadyReturned: count("alreadyReturned"), unmatched: rows.length - count("returned") - count("alreadyReturned") } });
+      for (const runId of new Set(rows.filter((row) => row.outcome === "returned" && row.runId).map((row) => row.runId!))) revalidatePath(`/muhasebe/sepa/${runId}`);
+      revalidatePath("/muhasebe/sepa");
+      return { rows };
     },
   })(input);
 }

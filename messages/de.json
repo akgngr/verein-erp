@@ -9707,6 +9707,10 @@
         "creditorId": "Gläubiger-ID fehlt (Buchhaltung → Rechnungen → Einstellungen).",
         "noRecipients": "Kein Zahler mit E-Mail-Adresse; bitte die Vorabankündigung per Brief versenden.",
         "channelNotConfigured": "Der E-Mail-Kanal ist nicht konfiguriert (Kampagnen → Kanäle); die Vorabankündigung wurde nicht versendet."
+      },
+      "camt": {
+        "tooLarge": "Die Datei ist zu groß (höchstens 950 KB). Bitte die Rückgabe-Benachrichtigung (camt.054) oder einen kürzeren Kontoauszug hochladen.",
+        "format": "Die Datei ist keine camt.053- oder camt.054-Nachricht."
       }
     },
     "access": {
@@ -9825,6 +9829,28 @@
       "subject": "SEPA-Lastschrift: Vorabankündigung ({runNumber})",
       "body": "Guten Tag {name},\n\nwir kündigen Ihnen hiermit den Einzug folgender Beträge per SEPA-Lastschrift an:\n\n{lines}\n\nGesamtbetrag: {total}\nFälligkeitstag: {collectionDate}\nGläubiger-ID: {creditorId}\n\nBitte sorgen Sie für ausreichende Deckung Ihres Kontos. Bei Fragen wenden Sie sich bitte an uns.\n\nMit freundlichen Grüßen\n{organization}",
       "line": "{amount} · Mandatsreferenz {mandateReference} · {remittance}"
+    },
+    "camtReturns": {
+      "title": "Rücklastschriften aus Bankdatei (CAMT)",
+      "hint": "Laden Sie den camt.053-Kontoauszug oder die camt.054-Benachrichtigung der Bank hoch. Rücklastschriften werden über EndToEndId und Betrag den Positionen zugeordnet; die Zahlung wird storniert und die Forderung wieder geöffnet.",
+      "file": "CAMT-Datei",
+      "upload": "Datei verarbeiten",
+      "none": "Die Datei enthält keine Rücklastschriften.",
+      "summary": "{returned} Positionen zurückgebucht · {already} bereits zurück · {manual} manuell prüfen",
+      "endToEndId": "EndToEndId",
+      "code": "Code",
+      "amount": "Betrag",
+      "fee": "Gebühr",
+      "run": "Lauf",
+      "outcome": "Ergebnis",
+      "outcomes": {
+        "returned": "Zurückgebucht",
+        "alreadyReturned": "Bereits zurück",
+        "notCollected": "Nicht eingezogen",
+        "amountMismatch": "Betrag abweichend",
+        "unknown": "Keine Zuordnung"
+      },
+      "tooLarge": "Die Datei ist zu groß (höchstens 950 KB). Bitte die Rückgabe-Benachrichtigung (camt.054) oder einen kürzeren Kontoauszug hochladen."
     }
   },
   "social-login": {

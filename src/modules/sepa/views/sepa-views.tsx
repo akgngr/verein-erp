@@ -8,6 +8,7 @@ import { LinkButton } from "@/shared/components/ui/link-button";
 import { PageHeader } from "@/shared/components/ui/page-header";
 import { can } from "@/shared/permissions/define";
 
+import { CamtReturnsPanel } from "../components/camt-returns";
 import { MandateHealthPanel } from "../components/mandate-health";
 import { SepaApp, SepaRunDetail } from "../components/sepa-app";
 import { earliestCollectionDate } from "../lib/pain008";
@@ -38,6 +39,7 @@ export async function SepaView() {
       <PageHeader title={t("title")} description={t("description")} />
       <div className="flex flex-col gap-6">
         <SepaApp runs={runs} sources={sources} problems={problems} canCreate={can(user.role, sepaPermissions, "create")} defaults={{ year: String(now.getUTCFullYear()), until: monthEnd, collectionDate: earliestCollectionDate(now, 2) }} />
+        {can(user.role, sepaPermissions, "update") ? <CamtReturnsPanel /> : null}
         <MandateHealthPanel sources={sources} defaults={{ year: String(now.getUTCFullYear()), until: monthEnd }} />
       </div>
     </div>
