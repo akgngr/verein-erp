@@ -20,6 +20,12 @@ export const memberTypeConfigUpdateSchema = z.object({
   annualDue: emptyToNull(
     z.string().trim().max(14, "members.validation.amountTooLarge").nullable(),
   ),
+  proRata: z.boolean().default(false),
+  admissionFee: emptyToNull(
+    z.string().trim().max(14, "members.validation.amountTooLarge").nullable(),
+  )
+    .optional()
+    .default(null),
   isActive: z.boolean(),
 });
 

@@ -2,6 +2,21 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security.",
   "releases": [
     {
+      "version": "1.6.0",
+      "date": "2026-11-28",
+      "title": {
+        "tr": "Üye kayıt ücreti (Aufnahmegebühr) SEPA tahsilatı",
+        "de": "SEPA-Einzug für Aufnahmegebühren"
+      },
+      "changes": [
+        {
+          "type": "feature",
+          "tr": "Üyelik girişinde oluşan kayıt ücreti (ADMISSION) aidatları yıllık aidatlarla çakışmadan SEPA adaylarında ayrı kalem olarak listelenir, tahsil edilir ve geri dönüşte (Rücklastschrift) yeniden açılır.",
+          "de": "Bei Beitritt angelegte Aufnahmegebühren (ADMISSION) erscheinen ohne Konflikt mit dem Jahresbeitrag als eigene Positionen in den SEPA-Kandidaten, werden eingezogen und bei Rücklastschrift wieder geöffnet."
+        }
+      ]
+    },
+    {
       "version": "1.5.0",
       "date": "2026-11-28",
       "title": {
