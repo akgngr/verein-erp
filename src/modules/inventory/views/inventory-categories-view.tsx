@@ -2,7 +2,10 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { PageHeader } from "@/shared/components/ui/page-header";
 import { AccessDenied } from "@/shared/components/ui/access-denied";
-import { INVENTORY_CATEGORY_LABEL_KEYS } from "../constants";
+import { ForbiddenError, requirePermission } from "@/modules/auth/server";
+import { CategoryEditor } from "../components/category-editor";
+import { inventoryPermissions } from "../permissions";
+import { listInventoryCategories } from "../queries/categories";
 import {
   buildCategoryFilterHref,
   formatNumber,
@@ -18,12 +21,18 @@ export async function InventoryCategoriesView() {
     return <AccessDenied />;
   }
 
-  const [t, locale, summary] = await Promise.all([
+  const [t, locale, categories, canManage] = await Promise.all([
     getTranslations("inventory"),
     getLocale(),
-    getInventoryCategorySummary(),
+    listInventoryCategories(),
+    requirePermission(inventoryPermissions, "approve").then(() => true).catch((error) => {
+      if (error instanceof ForbiddenError) return false;
+      throw error;
+    }),
   ]);
 
+  const summary = await getInventoryCategorySummary(categories.map(({ key }) => key));
+  const byKey = new Map(categories.map((category) => [category.key, category]));
   const totals = sumCategorySummaries(summary);
 
   return (
@@ -33,6 +42,7 @@ export async function InventoryCategoriesView() {
         description={t("categoriesPage.description")}
       />
 
+      {canManage && <CategoryEditor />}
       <div className="overflow-x-auto rounded-xl border border-ink-200/80 bg-surface shadow-xs">
         <table className="w-full text-sm">
           <thead>
@@ -52,13 +62,20 @@ export async function InventoryCategoriesView() {
             </tr>
           </thead>
           <tbody>
-            {summary.map((row) => (
+            {summary.map((row) => {
+              const category = byKey.get(row.category);
+              return (
               <tr
                 key={row.category}
                 className="border-b border-ink-100 transition-colors hover:bg-ink-50/70"
               >
                 <td className="px-4 py-3 font-medium text-foreground">
-                  {t(INVENTORY_CATEGORY_LABEL_KEYS[row.category])}
+                  {(locale === "tr" ? category?.nameTr : category?.nameDe) ?? row.category}
+                  {category && !category.isActive && <span className="ms-2 text-ink-500">{t("categoryEditor.inactive")}</span>}
+                  {canManage && category && <details className="mt-2">
+                    <summary className="cursor-pointer">{t("categoryEditor.edit")}</summary>
+                    <CategoryEditor category={category} />
+                  </details>}
                 </td>
                 <td className="px-4 py-3 text-right tabular-nums">
                   {formatNumber(row.itemCount, locale)}
@@ -75,7 +92,8 @@ export async function InventoryCategoriesView() {
                   </Link>
                 </td>
               </tr>
-            ))}
+            );
+            })}
           </tbody>
           <tfoot>
             <tr className="bg-ink-50/50 font-semibold text-foreground">

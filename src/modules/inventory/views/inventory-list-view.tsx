@@ -14,6 +14,7 @@ import {
   getInventoryStats,
   listInventoryItems,
 } from "../queries/list-inventory";
+import { listInventoryCategories } from "../queries/categories";
 import { getInventoryAbilities } from "../services/inventory-service";
 import { InventoryCreateModal } from "../components/inventory-create-modal";
 import { InventoryTable } from "../components/inventory-table";
@@ -33,7 +34,8 @@ export async function InventoryListView({
     return <AccessDenied />;
   }
 
-  const filters = parseInventoryFilters(params);
+  const categories = await listInventoryCategories();
+  const filters = parseInventoryFilters(params, categories.map(({ key }) => key));
   const [t, locale, result, stats] = await Promise.all([
     getTranslations("inventory"),
     getLocale(),
@@ -117,11 +119,12 @@ export async function InventoryListView({
           filters={filters}
           abilities={abilities}
           locale={locale}
+          categories={categories}
         />
       )}
 
       {abilities.canCreate ? (
-        <InventoryCreateModal isOpen={isCreateOpen} />
+        <InventoryCreateModal isOpen={isCreateOpen} categories={categories} />
       ) : null}
     </div>
   );

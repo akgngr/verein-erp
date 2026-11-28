@@ -230,6 +230,8 @@ export const DATA_POLICY = {
   DonationsCounter: { owner: "donations", category: "K2", reason: "Kişi içermeyen kurumsal/yapılandırma verisi", sensitiveFields: [] },
   DonationsSettings: { owner: "donations", category: "K2", reason: "Kişi içermeyen kurumsal/yapılandırma verisi", sensitiveFields: [] },
   Event: { owner: "events", category: "K2", reason: "Kişi içermeyen kurumsal/yapılandırma verisi", sensitiveFields: [] },
+  InventoryCategory: { owner: "inventory", category: "K2", reason: "Envanter kategori ayarları", sensitiveFields: [] },
+  InventoryPhoto: { owner: "inventory", category: "K1", reason: "Envanter fotoğrafı", sensitiveFields: ["storagePath"] },
   InventoryItem: { owner: "inventory", category: "K2", reason: "Kişi içermeyen kurumsal/yapılandırma verisi", sensitiveFields: [] },
   InventoryLoan: { owner: "inventory", category: "K1", reason: "Ödünç kayıtları: ödünç alanın adı ve üye bağlantısı (kişisel veri; üye silinince iade edilmiş kayıtlarda anonimleşir)", sensitiveFields: ["borrowerName", "borrowerMemberId"] },
   InventoryMaintenance: { owner: "inventory", category: "K1", reason: "Bakım ve muayene kayıtları (denetçi adı kişisel veridir)", sensitiveFields: ["inspector"] },
