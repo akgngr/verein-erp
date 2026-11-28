@@ -114,6 +114,7 @@ async function deliver(
       subject: valid.subject,
       text: valid.text,
       html: valid.html,
+      attachments: valid.attachments,
       ...(valid.headers ? { headers: valid.headers } : {}),
     });
     const messageId = info.messageId;

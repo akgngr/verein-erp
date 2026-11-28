@@ -24,6 +24,7 @@ export interface MailMessage {
   text: string;
   /** Optional HTML body. */
   html?: string;
+  attachments?: { filename: string; content: Buffer; contentType: "application/pdf" }[];
   replyTo?: string;
   /**
    * #581: Ek başlıklar. Yalnız izinli adlar (List-Unsubscribe, List-Unsubscribe-Post) kabul edilir;

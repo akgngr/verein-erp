@@ -511,6 +511,7 @@
     "feesOff": "Aidat bildirimleri kapalı (membershipFeesDeductible = false; § 10b Abs. 1 Satz 8 EStG)."
   },
   "access": {
+    "mail": "Yıllık bağış makbuzlarını PDF ekiyle göndermek için.",
     "accounting": "Bağışları gelir fişi olarak yazar ve iptal eder.",
     "members": "Bağış makbuzu için üye adresini ve aidat ödemelerini okur.",
     "organization": "Bağış makbuzunda dernek bilgilerini kullanır."
@@ -553,5 +554,21 @@
         }
       }
     }
+  },
+  "bulkReceiptMail": {
+    "title": "Yıllık bağış makbuzlarını e-postala",
+    "year": "Bağış dönemi yılı",
+    "preview": "Önizle",
+    "counts": "Hazır: {ready}. Gönderilmiş: {sent}. E-postası yok, mektup gerekli: {noEmail}. PDF kullanılamıyor: {unavailable}. Gönderim sonucu bekleniyor: {inProgress}.",
+    "send": "Gönder",
+    "resend": "Gönderilenleri yeniden gönder",
+    "confirmSend": "{count} makbuzu e-postayla göndermek istiyor musunuz?",
+    "confirmResend": "Daha önce gönderilen {count} makbuz yeniden gönderilsin mi?",
+    "confirm": "Onayla",
+    "cancel": "Vazgeç",
+    "result": "Gönderilen: {sent}. Başarısız: {failed}. Atlanan: {skipped}.",
+    "unconfigured": "Önce e-posta kanalını yapılandırın.",
+    "mailSubject": "{year} yılı bağış makbuzunuz",
+    "mailBody": "{year} yılına ait bağış makbuzunuz ektedir. Desteğiniz için teşekkür ederiz."
   }
 }
