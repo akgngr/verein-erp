@@ -49,6 +49,7 @@ model SepaDebitItem {
   sourceKey        String
   debtorName       String
   ibanMasked       String
+  ibanHash         String?
   mandateReference String
   amountCents      Int
   /// EndToEndId (ödeme kaydında referans olarak da kullanılır)
