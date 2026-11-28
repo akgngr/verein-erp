@@ -45,15 +45,54 @@ export async function creditorProblems(): Promise<string[]> {
   return problems;
 }
 
-export async function candidates(source: Source, param: string, labels: { dues: (year: number) => string; course: (code: string, label: string) => string }): Promise<Candidate[]> {
+/** Parses member-due SEPA sourceKey: `<memberId>:<year>` (ANNUAL) or `<memberId>:<year>:ADMISSION`. */
+export function parseMemberDueSourceKey(sourceKey: string): {
+  memberId: string;
+  year: number;
+  purpose: "ANNUAL" | "ADMISSION";
+} {
+  const [memberId, yearStr, purposeRaw] = sourceKey.split(":");
+  return {
+    memberId,
+    year: Number(yearStr),
+    purpose: purposeRaw === "ADMISSION" ? "ADMISSION" : "ANNUAL",
+  };
+}
+
+export async function candidates(
+  source: Source,
+  param: string,
+  labels: {
+    dues: (year: number) => string;
+    admission?: (year: number) => string;
+    course: (code: string, label: string) => string;
+  },
+): Promise<Candidate[]> {
   const usable = new Set(await listUsableModuleKeys());
   if (source === "MEMBER_DUES") {
     if (!usable.has("members")) return [];
     const year = Number(param);
-    return (await listDebitableDues(year)).map((due) => ({
-      subject: { kind: "MEMBER" as const, subjectId: due.memberId }, sourceKey: `${due.memberId}:${year}`, debtorName: due.accountHolder ?? due.name, label: `${due.membershipNumber} ${due.name}`, amountCents: due.openCents,
-      iban: due.iban, bic: due.bic, holder: due.accountHolder, mandateReference: due.mandateReference, mandateDate: due.mandateDate, remittance: `${labels.dues(year)} ${due.membershipNumber}`,
-    }));
+    return (await listDebitableDues(year)).map((due) => {
+      const isAdmission = due.purpose === "ADMISSION";
+      const remittanceBase = isAdmission
+        ? (labels.admission ? labels.admission(year) : `${labels.dues(year)} (Aufnahme)`) // i18n-ignore: SEPA fallback
+        : labels.dues(year);
+      return {
+        subject: { kind: "MEMBER" as const, subjectId: due.memberId },
+        sourceKey: isAdmission ? `${due.memberId}:${year}:ADMISSION` : `${due.memberId}:${year}`,
+        debtorName: due.accountHolder ?? due.name,
+        label: isAdmission
+          ? `${due.membershipNumber} ${due.name} · ${remittanceBase}`
+          : `${due.membershipNumber} ${due.name}`,
+        amountCents: due.openCents,
+        iban: due.iban,
+        bic: due.bic,
+        holder: due.accountHolder,
+        mandateReference: due.mandateReference,
+        mandateDate: due.mandateDate,
+        remittance: `${remittanceBase} ${due.membershipNumber}`,
+      };
+    });
   }
   if (!usable.has("courses") || !usable.has("students")) return [];
   const charges = await listDebitableCharges(new Date(`${param}T23:59:59Z`));
@@ -264,8 +303,8 @@ export async function markCollected(id: string, collectedAt: string, actor: Acto
         run.source === "MEMBER_DUES"
           ? await recordSepaDuePayments(
               run.items.map((item) => {
-                const [memberId, year] = item.sourceKey.split(":");
-                return { memberId, year: Number(year), amountCents: item.amountCents, reference: item.endToEndId };
+                const { memberId, year, purpose } = parseMemberDueSourceKey(item.sourceKey);
+                return { memberId, year, purpose, amountCents: item.amountCents, reference: item.endToEndId };
               }),
               paidAt,
               actor,
@@ -320,8 +359,8 @@ export async function markReturned(
     if (claimed.count !== 1) return false;
 
     if (item.run.source === "MEMBER_DUES") {
-      const [memberId, year] = item.sourceKey.split(":");
-      await voidSepaDuePayment(memberId, Number(year), item.endToEndId, reason, actor, tx);
+      const { memberId, year, purpose } = parseMemberDueSourceKey(item.sourceKey);
+      await voidSepaDuePayment(memberId, year, item.endToEndId, reason, actor, tx, purpose);
     } else {
       await voidSepaChargePayment(item.sourceKey, item.endToEndId, reason, actor, tx);
     }

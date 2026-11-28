@@ -75,6 +75,7 @@ export function buildDuesWhere(
 const DUES_SELECT = {
   id: true,
   year: true,
+  purpose: true,
   amountDue: true,
   status: true,
   dueDate: true,
@@ -91,15 +92,15 @@ const DUES_SELECT = {
 
 type DueRowDb = Prisma.MemberDueGetPayload<{ select: typeof DUES_SELECT }>;
 
-/** Sayfa satırlarının ödeme toplamları: (memberId, dueYear) üzerinden. */
+/** Sayfa satırlarının ödeme toplamları: (memberId, dueYear, duePurpose) üzerinden. */
 async function loadPaymentSums(
   rows: DueRowDb[],
   year: number,
-): Promise<{ paidByMember: Map<string, number>; lastPaymentByMember: Map<string, string> }> {
+): Promise<{ paidByKey: Map<string, number>; lastPaymentByKey: Map<string, string> }> {
   const memberIds = [...new Set(rows.map((row) => row.member.id))];
-  const paidByMember = new Map<string, number>();
-  const lastPaymentByMember = new Map<string, string>();
-  if (memberIds.length === 0) return { paidByMember, lastPaymentByMember };
+  const paidByKey = new Map<string, number>();
+  const lastPaymentByKey = new Map<string, string>();
+  if (memberIds.length === 0) return { paidByKey, lastPaymentByKey };
 
   const payments = await getDb().memberPayment.findMany({
     where: {
@@ -107,18 +108,19 @@ async function loadPaymentSums(
       voidedAt: null,
       memberId: { in: memberIds },
     },
-    select: { memberId: true, amount: true, paidAt: true },
+    select: { memberId: true, duePurpose: true, amount: true, paidAt: true },
   });
 
   for (const payment of payments) {
+    const key = `${payment.memberId}:${payment.duePurpose}`;
     const cents = decimalToCents(payment.amount);
-    paidByMember.set(payment.memberId, (paidByMember.get(payment.memberId) ?? 0) + cents);
+    paidByKey.set(key, (paidByKey.get(key) ?? 0) + cents);
     const iso = payment.paidAt.toISOString().slice(0, 10);
-    const prev = lastPaymentByMember.get(payment.memberId);
-    if (!prev || iso > prev) lastPaymentByMember.set(payment.memberId, iso);
+    const prev = lastPaymentByKey.get(key);
+    if (!prev || iso > prev) lastPaymentByKey.set(key, iso);
   }
 
-  return { paidByMember, lastPaymentByMember };
+  return { paidByKey, lastPaymentByKey };
 }
 
 function toReportRow(
@@ -135,6 +137,7 @@ function toReportRow(
     fullName: `${row.member.firstName} ${row.member.lastName}`,
     type: row.member.type,
     year: row.year,
+    purpose: row.purpose,
     amountDueCents,
     paidCents,
     remainingCents: Math.max(0, amountDueCents - paidCents),
@@ -167,13 +170,14 @@ export async function listDues(
     db.memberDue.count({ where }),
   ]);
 
-  const { paidByMember, lastPaymentByMember } = await loadPaymentSums(rows, year);
+  const { paidByKey, lastPaymentByKey } = await loadPaymentSums(rows, year);
   const today = berlinToday();
 
   return {
-    rows: rows.map((row) =>
-      toReportRow(row, paidByMember.get(row.member.id) ?? 0, lastPaymentByMember.get(row.member.id) ?? null, today),
-    ),
+    rows: rows.map((row) => {
+      const key = `${row.member.id}:${row.purpose}`;
+      return toReportRow(row, paidByKey.get(key) ?? 0, lastPaymentByKey.get(key) ?? null, today);
+    }),
     total,
     page: params.page,
     pageSize: params.pageSize,
@@ -193,11 +197,12 @@ export async function listDuesForExport(
     orderBy: buildOrderBy(params),
     take: maxRows,
   });
-  const { paidByMember, lastPaymentByMember } = await loadPaymentSums(rows, year);
+  const { paidByKey, lastPaymentByKey } = await loadPaymentSums(rows, year);
   const today = berlinToday();
-  return rows.map((row) =>
-    toReportRow(row, paidByMember.get(row.member.id) ?? 0, lastPaymentByMember.get(row.member.id) ?? null, today),
-  );
+  return rows.map((row) => {
+    const key = `${row.member.id}:${row.purpose}`;
+    return toReportRow(row, paidByKey.get(key) ?? 0, lastPaymentByKey.get(key) ?? null, today);
+  });
 }
 
 function buildOrderBy(
@@ -224,9 +229,9 @@ export async function* iterateDuesForDataset(params:ListParams<DuesListFilterKey
       await tx.$executeRaw`SET LOCAL statement_timeout = '5000ms'`;
       const rows=await tx.memberDue.findMany({where:after?{AND:[where,{id:{gt:after}}]}:where,select:DUES_SELECT,orderBy:{id:"asc"},take:500});
       const ids=rows.map(row=>row.member.id);
-      const payments=ids.length?await tx.memberPayment.groupBy({by:["memberId"],where:{dueYear:year,voidedAt:null,memberId:{in:ids}},_sum:{amount:true},_max:{paidAt:true}}):[];
-      const sums=new Map(payments.map(p=>[p.memberId,p]));
-      return rows.map(row=>{const p=sums.get(row.member.id);return toReportRow(row,p?decimalToCents(p._sum.amount):0,p?._max.paidAt?.toISOString().slice(0,10)??null,today);});
+      const payments=ids.length?await tx.memberPayment.groupBy({by:["memberId","duePurpose"],where:{dueYear:year,voidedAt:null,memberId:{in:ids}},_sum:{amount:true},_max:{paidAt:true}}):[];
+      const sums=new Map(payments.map(p=>[`${p.memberId}:${p.duePurpose}`,p]));
+      return rows.map(row=>{const p=sums.get(`${row.member.id}:${row.purpose}`);return toReportRow(row,p?decimalToCents(p._sum.amount):0,p?._max.paidAt?.toISOString().slice(0,10)??null,today);});
     },{isolationLevel:"RepeatableRead",maxWait:5000,timeout:12000});
     options.signal.throwIfAborted();await options.beforeBatch?.();
     if(!batch.length)return;

@@ -71,7 +71,13 @@ export async function exportReceiptPdfHandler(
     getOrganizationProfile(),
     getOrganizationLogoDataUri(),
     db.memberDue.findUnique({
-      where: { memberId_year: { memberId: payment.memberId, year: payment.dueYear } },
+      where: {
+        memberId_year_purpose: {
+          memberId: payment.memberId,
+          year: payment.dueYear,
+          purpose: payment.duePurpose,
+        },
+      },
       select: { amountDue: true },
     }),
   ]);
@@ -96,6 +102,7 @@ export async function exportReceiptPdfHandler(
     memberName: `${payment.member.firstName} ${payment.member.lastName}`,
     memberNumber: payment.member.membershipNumber,
     dueYear: payment.dueYear,
+    duePurpose: payment.duePurpose,
     amountLabel: formatPdfMoney(Number(payment.amount.mul(100).toFixed(0)), lang),
     dueAmountLabel: due ? formatPdfMoney(Number(due.amountDue.mul(100).toFixed(0)), lang) : null,
     paidAtLabel: formatPdfDate(payment.paidAt, lang),

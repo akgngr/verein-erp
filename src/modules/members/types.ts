@@ -1,4 +1,5 @@
 import type {
+  MemberDuePurpose,
   MemberDueStatus,
   MemberStatus,
   MembershipType,
@@ -92,6 +93,7 @@ export type PaymentRow = {
   id: string;
   receiptNumber: string;
   dueYear: number;
+  duePurpose: MemberDuePurpose;
   amountCents: number;
   method: PaymentMethod;
   /** YYYY-MM-DD */
@@ -116,6 +118,7 @@ export type MemberStats = {
 export type DueRow = {
   id: string;
   year: number;
+  purpose: MemberDuePurpose;
   amountDueCents: number;
   paidCents: number;
   remainingCents: number;
@@ -135,6 +138,7 @@ export type DuesReportRow = {
   fullName: string;
   type: MembershipType;
   year: number;
+  purpose: MemberDuePurpose;
   amountDueCents: number;
   paidCents: number;
   remainingCents: number;
@@ -166,6 +170,10 @@ export type MemberTypeConfigRow = {
   type: MembershipType;
   /** null = henüz belirlenmedi (aidat üretimi bu türü atlar). */
   annualDueCents: number | null;
+  /** Yıl ortası giriş/çıkışta aylık kıstelyevm (pro-rata) hesaplama. */
+  proRata: boolean;
+  /** Bir kerelik kayıt ücreti (Aufnahmegebühr, cent; null/0 = yok). */
+  admissionFeeCents: number | null;
   isActive: boolean;
   memberCount: number;
 };

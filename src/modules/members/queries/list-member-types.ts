@@ -16,7 +16,13 @@ import type { MemberTypeConfigRow } from "../types";
 export async function listMemberTypeConfigs(): Promise<MemberTypeConfigRow[]> {
   const db = getDb();
 
-  let configs: Array<{ type: MembershipType; annualDue: Prisma.Decimal | null; isActive: boolean }> = [];
+  let configs: Array<{
+    type: MembershipType;
+    annualDue: Prisma.Decimal | null;
+    proRata: boolean;
+    admissionFeeCents: number | null;
+    isActive: boolean;
+  }> = [];
   let counts: Array<{ type: MembershipType; _count: { _all: number } }> = [];
 
   try {
@@ -42,6 +48,8 @@ export async function listMemberTypeConfigs(): Promise<MemberTypeConfigRow[]> {
       type: value,
       annualDueCents:
         config && config.annualDue !== null ? decimalToCents(config.annualDue) : null,
+      proRata: config?.proRata ?? false,
+      admissionFeeCents: config?.admissionFeeCents ?? null,
       isActive: config?.isActive ?? true,
       memberCount: countByType.get(value) ?? 0,
     };

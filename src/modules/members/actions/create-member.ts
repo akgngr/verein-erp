@@ -1,6 +1,7 @@
 "use server";
 
 import { getDb } from "@/shared/db";
+import { centsToDecimalString } from "@/shared/money";
 import { buildUserLabel } from "@/shared/utils";
 import type { ActionResult } from "@/shared/types/action";
 import { emitAutomationEvent } from "@/shared/automation/emit";
@@ -15,6 +16,7 @@ import {
   membershipNumberYear,
   runWithMembershipNumberRetry,
 } from "../services/membership-number";
+import { resolveAdmissionFeeCents } from "../services/pro-rata";
 import { parseDateOnly, berlinToday } from "../utils";
 import { checkMemberDates, hasProblems } from "../services/date-rules";
 
@@ -93,6 +95,31 @@ export async function createMemberAction(
               updatedByLabel: createdByLabel,
             },
           });
+
+          // #675: Üyelik türünde kayıt ücreti (Aufnahmegebühr) tanımlıysa tek seferlik ayrı açık aidat satırı açılır.
+          const typeConfig = await tx.membershipTypeConfig.findUnique({
+            where: { type: input.type },
+            select: { admissionFeeCents: true },
+          });
+          const admissionFeeCents = resolveAdmissionFeeCents({
+            status,
+            admissionFeeCents: typeConfig?.admissionFeeCents,
+          });
+          if (admissionFeeCents !== null) {
+            await tx.memberDue.create({
+              data: {
+                memberId: member.id,
+                year,
+                purpose: "ADMISSION",
+                amountDue: centsToDecimalString(admissionFeeCents),
+                dueDate: joinDate,
+                status: "OPEN",
+                createdById: user.id,
+                createdByLabel,
+              },
+            });
+          }
+
           await emitAutomationEvent(memberCreatedEvent, { memberId: member.id, type: member.type, status: member.status }, tx);
           return member;
         }),

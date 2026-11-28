@@ -2,6 +2,26 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security. appVersion: uygulama sürümü (isteğe bağlı).",
   "releases": [
     {
+      "version": "1.19.0",
+      "date": "2026-11-28",
+      "title": {
+        "tr": "Üyelik türüne göre kıstelyevm (pro-rata) aidat ve kayıt ücreti",
+        "de": "Anteilige Beiträge (Pro-rata) und Aufnahmegebühr je Mitgliedsart"
+      },
+      "changes": [
+        {
+          "type": "feature",
+          "tr": "Üyelik türlerinde kıstelyevm (pro-rata) açıldığında giriş ve ayrılış yılında aidatlar kalan/aktif ay sayısına göre ticari yuvarlama ile hesaplanır.",
+          "de": "Ist Pro-rata für eine Mitgliedsart aktiviert, werden Beiträge im Eintritts- und Austrittsjahr anteilig nach Monaten mit kaufmännischer Rundung berechnet."
+        },
+        {
+          "type": "feature",
+          "tr": "Üyelik türünde kayıt ücreti (Aufnahmegebühr) tanımlıysa yeni aktif üye kaydında tek seferlik ayrı açık aidat satırı oluşturulur; üye aidatları, SEPA adayları ve banka eşleştirmede görünür.",
+          "de": "Ist für eine Mitgliedsart eine Aufnahmegebühr hinterlegt, wird beim Beitritt eines aktiven Mitglieds automatisch eine separate offene Beitragszeile angelegt, die in Beiträgen, SEPA-Kandidaten und im Bankabgleich erscheint."
+        }
+      ]
+    },
+    {
       "version": "1.18.0",
       "date": "2026-11-28",
       "title": {

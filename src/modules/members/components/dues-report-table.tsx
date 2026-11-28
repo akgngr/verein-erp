@@ -14,7 +14,7 @@ import { formatDate } from "@/shared/utils";
 import type { DuesReportRow } from "../types";
 import { DuesStatusBadge } from "./dues-status-badge";
 import { TypeBadge } from "./type-badge";
-import { TextLink } from "@/shared/components/kit";
+import { StatusChip, TextLink } from "@/shared/components/kit";
 
 /**
  * Aidat raporu tablosu. KARAR: "Ödenen" sıralanabilir değildir — ödenen tutar
@@ -83,6 +83,17 @@ export function DuesReportTable({
       label: t("colType"),
       width: 110,
       render: (row: DuesReportRow) => <TypeBadge type={row.type} />,
+    },
+    {
+      key: "purpose",
+      label: t("colPurpose"),
+      width: 130,
+      render: (row: DuesReportRow) =>
+        row.purpose === "ADMISSION" ? (
+          <StatusChip tone="secondary">{t(`purpose.${row.purpose}`)}</StatusChip>
+        ) : (
+          <span className="text-ink-600">{t(`purpose.${row.purpose}`)}</span>
+        ),
     },
     {
       key: "amountDue",

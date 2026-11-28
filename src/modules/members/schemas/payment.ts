@@ -29,6 +29,7 @@ const dueYearSchema = z.coerce
 export const paymentCreateSchema = z.object({
   memberId: z.string().min(1),
   dueYear: dueYearSchema,
+  duePurpose: z.enum(["ANNUAL", "ADMISSION"]).default("ANNUAL"),
   /** Formda "12,50" / "12.50" string; sunucuda toCents ile doğrulanır. */
   amount: z
     .string()
