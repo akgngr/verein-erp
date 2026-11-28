@@ -13,7 +13,7 @@ slug: /kullanim/moduller/mailings
 |---|---|
 | Anahtar | `mailings` |
 | Tür | Resmî modül |
-| Sürüm | 2.7.3 |
+| Sürüm | 2.8.0 |
 | Sayfalar | `/toplu-eposta`, `/toplu-eposta/ayarlar` |
 | Gerektirir | [E-posta Altyapısı](./mail), [Otomasyon](./automation) |
 
@@ -43,6 +43,12 @@ Asistanın bu modülde kullanabildiği araçlar (bkz. [Yapay zekâ asistanı](/k
 `get_campaign_statistics` · `list_campaign_audiences` · `list_campaigns` · `propose_campaign_draft` · `propose_dues_reminder_draft`
 
 ## Sürüm notları
+
+### 2.8.0 — Programatik gönderim için kanal hazırlık kontrolü
+
+_2026-11-28_
+
+- **Yeni:** Diğer modüller için isEmailChannelReady: e-posta kanalı yapılandırılmamışsa kampanya kuyruğa alınmadan önce anlaşılır.
 
 ### 2.7.3 — Ortak adrese tek gönderim
 
@@ -88,11 +94,4 @@ _2026-11-23_
 
 - **Yeni:** Asistan, aidatı açık olan aktif üyeler için nazik bir hatırlatma kampanyasını taslak olarak önerebilir. Alıcıları ve tutarları görmez; taslağı siz onaylarsınız, gönderimi ayrıca Kampanyalar'dan başlatırsınız.
 
-### 2.5.0 — Gizlilik dostu e-posta izleme
-
-_2026-11-23_
-
-- **Güvenlik:** Yeni kampanyalarda açılma/tıklama izleme artık varsayılan olarak kapalı; gerekirse kampanya sihirbazında açılabilir. Mevcut kampanyalar değişmedi.
-- **Güvenlik:** Tarayıcısı Global Privacy Control (Sec-GPC) gönderen alıcıların açılma ve tıklamaları kaydedilmez; bağlantılar yine çalışır.
-
-Daha eski 23 herkese açık sürüm notu.
+Daha eski 24 herkese açık sürüm notu.

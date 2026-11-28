@@ -7,14 +7,14 @@ import type { ModuleConfig } from "@/shared/types/module";
 export const moduleConfig: ModuleConfig = {
   key: "sepa",
   // Modül sürümü: releases.json en üstteki sürümle aynı olmalı (modülde her değişiklikte artırın).
-  version: "1.3.0",
+  version: "1.4.0",
   label: "SEPA otomatik ödeme",
   description:
     "Aidat ve kurs ücretleri için SEPA-Lastschrift (pain.008) tahsilatı.",
   category: "OFFICIAL",
   hasSchema: true,
   requires: [{ module: "accounting" }],
-  recommends: ["members", "courses", "online-forms"],
+  recommends: ["members", "courses", "online-forms", "mailings"],
   basePath: "/muhasebe/sepa",
   access: [
     { module: "accounting", operations: ["read"] },
@@ -23,6 +23,8 @@ export const moduleConfig: ModuleConfig = {
     { module: "students", operations: ["read"] },
     // e-imza ile yetki yenileme bağlantısı (#521); kurulu değilse düğme gizlenir.
     { module: "online-forms", operations: ["read", "write"] },
+    // #672: SEPA ön bildirimi (Vorabankündigung) e-postası; kurulu değilse düğme hata verir.
+    { module: "mailings", operations: ["read", "write"] },
     { module: "organization", operations: ["read"] },
     { module: "system", operations: ["read"] },
   ],

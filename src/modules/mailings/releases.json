@@ -2,6 +2,21 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security.",
   "releases": [
     {
+      "version": "2.8.0",
+      "date": "2026-11-28",
+      "title": {
+        "tr": "Programatik gönderim için kanal hazırlık kontrolü",
+        "de": "Kanalprüfung für programmatischen Versand"
+      },
+      "changes": [
+        {
+          "type": "feature",
+          "tr": "Diğer modüller için isEmailChannelReady: e-posta kanalı yapılandırılmamışsa kampanya kuyruğa alınmadan önce anlaşılır.",
+          "de": "isEmailChannelReady für andere Module: Ein nicht konfigurierter E-Mail-Kanal wird erkannt, bevor eine Kampagne eingereiht wird."
+        }
+      ]
+    },
+    {
       "version": "2.7.3",
       "date": "2026-11-28",
       "title": {
