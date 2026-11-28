@@ -53,7 +53,7 @@ Asistanın bu modülde kullanabildiği araçlar (bkz. [Yapay zekâ asistanı](/k
 _2026-11-28_
 
 - **Yeni:** Aidat raporunda 'Hatırlatma gönder': açık aidatlara ödeme hatırlatması, 1. ihtar ve son ihtar e-postası. Önizleme gösterilir; kademeler sırayla gider, aynı kademe iki kez gönderilmez, SEPA yetkisi olan üyeler varsayılan olarak atlanır.
-- **İyileştirme:** Kampanyası bütünüyle başarısız olan hatırlatma yeniden gönderilebilir; e-postası olmayan üyeler mektup için sayılır.
+- **İyileştirme:** Gönderimi başarısız olan üyeler için aynı kademe yeniden denenebilir. Önizleme tüm açık aidatları tarar ve e-postası olmayan üyeleri mektup için sayar.
 - **Güvenlik:** E-postada IBAN yok; e-posta adresleri istemciye gönderilmez; denetim kaydı yalnız sayıları tutar.
 
 ### 1.17.0 — SEPA ön bildirimi için iletişim bilgisi

@@ -13,7 +13,7 @@ slug: /kullanim/moduller/mailings
 |---|---|
 | Anahtar | `mailings` |
 | Tür | Resmî modül |
-| Sürüm | 2.8.0 |
+| Sürüm | 2.9.0 |
 | Sayfalar | `/toplu-eposta`, `/toplu-eposta/ayarlar` |
 | Gerektirir | [E-posta Altyapısı](./mail), [Otomasyon](./automation) |
 
@@ -43,6 +43,12 @@ Asistanın bu modülde kullanabildiği araçlar (bkz. [Yapay zekâ asistanı](/k
 `get_campaign_statistics` · `list_campaign_audiences` · `list_campaigns` · `propose_campaign_draft` · `propose_dues_reminder_draft`
 
 ## Sürüm notları
+
+### 2.9.0 — Alıcı bazında gönderim sonucu
+
+_2026-11-28_
+
+- **Yeni:** Programatik kampanyalarda çağıran modül, her alıcının gönderim sonucunu sorgulayabilir.
 
 ### 2.8.0 — Programatik gönderim için kanal hazırlık kontrolü
 
@@ -88,10 +94,4 @@ _2026-11-23_
 
 - **Güvenlik:** TAX_ADVISOR sistem rolü için varsayılan kapalı (erişimsiz) izin kaydı eklendi.
 
-### 2.6.0 — Asistandan aidat hatırlatma taslağı
-
-_2026-11-23_
-
-- **Yeni:** Asistan, aidatı açık olan aktif üyeler için nazik bir hatırlatma kampanyasını taslak olarak önerebilir. Alıcıları ve tutarları görmez; taslağı siz onaylarsınız, gönderimi ayrıca Kampanyalar'dan başlatırsınız.
-
-Daha eski 24 herkese açık sürüm notu.
+Daha eski 25 herkese açık sürüm notu.
