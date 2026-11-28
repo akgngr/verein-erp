@@ -2,6 +2,31 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security. appVersion: uygulama sürümü (isteğe bağlı).",
   "releases": [
     {
+      "version": "1.18.0",
+      "date": "2026-11-28",
+      "title": {
+        "tr": "Aidat hatırlatma ve ihtar",
+        "de": "Zahlungserinnerung und Mahnung für Beiträge"
+      },
+      "changes": [
+        {
+          "type": "feature",
+          "tr": "Aidat raporunda 'Hatırlatma gönder': açık aidatlara ödeme hatırlatması, 1. ihtar ve son ihtar e-postası. Önizleme gösterilir; kademeler sırayla gider, aynı kademe iki kez gönderilmez, SEPA yetkisi olan üyeler varsayılan olarak atlanır.",
+          "de": "Im Beitragsbericht 'Erinnerung senden': Zahlungserinnerung, 1. Mahnung und letzte Mahnung per E-Mail für offene Beiträge. Mit Vorschau; die Stufen folgen aufeinander, keine Stufe wird zweimal versendet, Mitglieder mit SEPA-Mandat werden standardmäßig ausgelassen."
+        },
+        {
+          "type": "improvement",
+          "tr": "Kampanyası bütünüyle başarısız olan hatırlatma yeniden gönderilebilir; e-postası olmayan üyeler mektup için sayılır.",
+          "de": "Eine Erinnerung, deren Kampagne vollständig fehlgeschlagen ist, kann erneut gesendet werden; Mitglieder ohne E-Mail werden für den Briefversand gezählt."
+        },
+        {
+          "type": "security",
+          "tr": "E-postada IBAN yok; e-posta adresleri istemciye gönderilmez; denetim kaydı yalnız sayıları tutar.",
+          "de": "Keine IBAN in der E-Mail; E-Mail-Adressen werden nicht an den Browser übertragen; das Audit-Protokoll enthält nur Anzahlen."
+        }
+      ]
+    },
+    {
       "version": "1.17.0",
       "date": "2026-11-28",
       "title": {

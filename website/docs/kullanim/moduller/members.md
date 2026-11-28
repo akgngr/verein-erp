@@ -13,7 +13,7 @@ slug: /kullanim/moduller/members
 |---|---|
 | Anahtar | `members` |
 | Tür | Resmî modül |
-| Sürüm | 1.17.0 |
+| Sürüm | 1.18.0 |
 | Sayfalar | `/uyeler`, `/uyeler/aidat`, `/uyeler/turler`, `/toplu-eposta?kaynak=members:members`, `/uyeler/ice-aktar` |
 | Önerir | [e-Sign](./online-forms) |
 
@@ -27,6 +27,7 @@ Yönetici, modülü açarken bu erişimleri onaylar (bkz. [Modül yönetimi](/yo
 | [e-Sign](./online-forms) | okuma, yazma | Üye sayfasından e-imza/uzaktan form bağlantısı göndermek, imzalı belgeleri göstermek ve üye silindiğinde bekleyen davetleri iptal etmek için. |
 | [Üye Portalı](./member-portal) | okuma, yazma | Üye silindiğinde o üyeye ait aktif üye portalı oturumlarını iptal eder. |
 | [Modül Yönetimi](./system) | yazma | Bir üye silindiğinde diğer modüllerin o üyeye ait kişisel verilerini temizlemesini sağlar (ör. envanter ödünç kayıtlarını anonimleştirme). |
+| [Toplu e-posta](./mailings) | okuma, yazma | Aidat hatırlatma ve ihtar e-postalarını toplu gönderim altyapısıyla gönderir ve gönderim durumunu okur. |
 
 ## Varsayılan yetkiler
 
@@ -46,6 +47,14 @@ Asistanın bu modülde kullanabildiği araçlar (bkz. [Yapay zekâ asistanı](/k
 `create_dataset` · `create_dues_dataset` · `get_member_profile` · `get_member_statistics` · `list_dues_by_person` · `query_dataset`
 
 ## Sürüm notları
+
+### 1.18.0 — Aidat hatırlatma ve ihtar
+
+_2026-11-28_
+
+- **Yeni:** Aidat raporunda 'Hatırlatma gönder': açık aidatlara ödeme hatırlatması, 1. ihtar ve son ihtar e-postası. Önizleme gösterilir; kademeler sırayla gider, aynı kademe iki kez gönderilmez, SEPA yetkisi olan üyeler varsayılan olarak atlanır.
+- **İyileştirme:** Kampanyası bütünüyle başarısız olan hatırlatma yeniden gönderilebilir; e-postası olmayan üyeler mektup için sayılır.
+- **Güvenlik:** E-postada IBAN yok; e-posta adresleri istemciye gönderilmez; denetim kaydı yalnız sayıları tutar.
 
 ### 1.17.0 — SEPA ön bildirimi için iletişim bilgisi
 
@@ -92,10 +101,4 @@ _2026-11-25_
 
 - **Düzeltme:** Aidat ödemeleri başlığı Türkçe arayüzde büyük harfe çevrilmez ("MİTGLİEDSBEİTRÄGE" hatası).
 
-### 1.15.9 — Portal ve form için SEPA API'si
-
-_2026-11-25_
-
-- **İyileştirme:** Maskeli IBAN ve SEPA yetkisi kaydı üye portalı ve çevrimiçi formlar için public API'den sunulur.
-
-Daha eski 41 herkese açık sürüm notu.
+Daha eski 42 herkese açık sürüm notu.
