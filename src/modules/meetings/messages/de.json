@@ -478,7 +478,10 @@
     "memberNotFound": "Das ausgewählte Mitglied wurde nicht gefunden oder ist ausgetreten.",
     "membersAlreadyAdded": "Die ausgewählten Mitglieder sind bereits in dieser Sitzung.",
     "assigneeNotAttendee": "Die ausgewählte verantwortliche Person nimmt nicht an dieser Sitzung teil.",
-    "approveHasOpenVotes": "Das Protokoll kann nicht freigegeben werden, solange geheime Abstimmungen offen sind; bitte zuerst alle Abstimmungen schließen."
+    "approveHasOpenVotes": "Das Protokoll kann nicht freigegeben werden, solange geheime Abstimmungen offen sind; bitte zuerst alle Abstimmungen schließen.",
+    "archiveInProgress": "Dieses Protokoll wird gerade archiviert. Bitte versuchen Sie es gleich erneut.",
+    "archiveFailed": "Das Protokoll-PDF konnte nicht gespeichert werden; die Sitzung gilt nicht als archiviert. Bitte erneut versuchen.",
+    "archiveTooLarge": "Das Protokoll-PDF überschreitet das Upload-Limit und kann nicht archiviert werden."
   },
   "validation": {
     "taskMin": "Die Aufgabenbeschreibung muss mindestens 3 Zeichen lang sein.",

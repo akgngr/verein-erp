@@ -8,6 +8,7 @@ import {
   listActiveUserOptions,
   requirePermission,
 } from "@/modules/auth/server";
+import { documentsPermissions } from "@/modules/documents";
 import { membersPermissions } from "@/modules/members";
 import { campaignShortcutHref } from "@/modules/mailings/server";
 import { listMemberOptions } from "@/modules/members/server";
@@ -214,7 +215,7 @@ export async function MeetingDetailView({
               <ArchiveMinutesButton
                 meetingId={meeting.id}
                 archivedDocumentId={meeting.archivedDocumentId}
-                canUpdate={canUpdate}
+                canUpdate={canUpdate && can(user.role, documentsPermissions, "create")}
               />
             ) : null}
             {canDelete && meeting.status !== "APPROVED" ? (

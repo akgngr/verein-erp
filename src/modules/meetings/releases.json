@@ -13,6 +13,11 @@
           "type": "feature",
           "tr": "Onaylanmış (APPROVED) toplantıların ayrıntı başlığında 'Evrak'a Arşivle' düğmesi eklendi; tutanak PDF'i Evrak Kayıt modülüne arşivlenir ve toplantı üzerinden doğrudan bağlantısı gösterilir.",
           "de": "Bei freigegebenen Sitzungen (APPROVED) archiviert die Schaltfläche ‚Im Dokumentenregister archivieren‘ das Protokoll-PDF mit einem Klick im Dokumentenregister und verlinkt es direkt."
+        },
+        {
+          "type": "security",
+          "tr": "Arşivleme için Evrak Kayıt oluşturma yetkisi de gerekir; aynı anda yapılan arşivlemeler tek belge üretir ve PDF saklanamazsa toplantı arşivlenmiş sayılmaz.",
+          "de": "Für die Archivierung ist zusätzlich das Recht zum Anlegen von Schriftgut nötig; gleichzeitige Archivierungen erzeugen nur einen Eintrag, und ohne gespeichertes PDF gilt die Sitzung nicht als archiviert."
         }
       ]
     },

@@ -49,6 +49,7 @@ Asistanın bu modülde kullanabildiği araçlar (bkz. [Yapay zekâ asistanı](/k
 _2026-11-28_
 
 - **Yeni:** Onaylanmış (APPROVED) toplantıların ayrıntı başlığında 'Evrak'a Arşivle' düğmesi eklendi; tutanak PDF'i Evrak Kayıt modülüne arşivlenir ve toplantı üzerinden doğrudan bağlantısı gösterilir.
+- **Güvenlik:** Arşivleme için Evrak Kayıt oluşturma yetkisi de gerekir; aynı anda yapılan arşivlemeler tek belge üretir ve PDF saklanamazsa toplantı arşivlenmiş sayılmaz.
 
 ### 1.6.0 — Vekâletle oy kullanma (Stimmrechtsübertragung) desteği (#589)
 

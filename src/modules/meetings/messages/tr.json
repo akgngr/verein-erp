@@ -478,7 +478,10 @@
     "memberNotFound": "Seçilen üye bulunamadı veya üyeliği sona ermiş.",
     "membersAlreadyAdded": "Seçilen üyeler bu toplantıda zaten mevcut.",
     "assigneeNotAttendee": "Seçilen sorumlu bu toplantının katılımcısı değil.",
-    "approveHasOpenVotes": "Açık gizli oylama varken toplantı tutanağı onaylanamaz; önce tüm oylamaları kapatın."
+    "approveHasOpenVotes": "Açık gizli oylama varken toplantı tutanağı onaylanamaz; önce tüm oylamaları kapatın.",
+    "archiveInProgress": "Bu tutanak şu anda arşivleniyor. Lütfen biraz sonra tekrar deneyin.",
+    "archiveFailed": "Tutanak PDF'i saklanamadı; toplantı arşivlenmiş sayılmadı. Lütfen tekrar deneyin.",
+    "archiveTooLarge": "Tutanak PDF'i yükleme sınırını aşıyor; arşivlenemedi."
   },
   "validation": {
     "taskMin": "Görev açıklaması en az 3 karakter olmalıdır.",

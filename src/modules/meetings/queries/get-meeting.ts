@@ -2,6 +2,7 @@ import "server-only";
 
 import { getDb } from "@/shared/db";
 
+import { publicArchivedDocumentId } from "../lib/archive-minutes";
 import { computeQuorum } from "../services/quorum";
 import type { MeetingDetail } from "../types";
 
@@ -92,7 +93,7 @@ export async function getMeeting(id: string): Promise<MeetingDetail | null> {
     status: meeting.status,
     approvedAt: meeting.approvedAt,
     approvedByLabel: meeting.approvedByLabel,
-    archivedDocumentId: meeting.archivedDocumentId,
+    archivedDocumentId: publicArchivedDocumentId(meeting.archivedDocumentId),
     createdById: meeting.createdById,
     createdByLabel: meeting.createdByLabel,
     createdAt: meeting.createdAt,

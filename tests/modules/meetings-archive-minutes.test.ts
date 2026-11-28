@@ -41,3 +41,31 @@ describe("Meetings — Archive Approved Minutes to Documents (#589)", () => {
     assert.equal(meta.summary, "TOP-2026-013");
   });
 });
+
+describe("Meetings archive — #670 review fixes", () => {
+  it("claims are recognised, expire after the TTL and are never exposed as archived", async () => {
+    const lib = await import("../../src/modules/meetings/lib/archive-minutes");
+    const now = new Date("2026-11-28T12:00:00Z");
+    const claim = lib.makeArchiveClaim(now);
+    assert.ok(lib.isArchiveClaim(claim));
+    assert.equal(lib.isArchiveClaim("doc-123"), false);
+    assert.equal(lib.isStaleArchiveClaim(claim, now), false);
+    assert.equal(lib.isStaleArchiveClaim(claim, new Date(now.getTime() + lib.ARCHIVE_CLAIM_TTL_MS + 1)), true);
+    assert.equal(lib.publicArchivedDocumentId(claim), null);
+    assert.equal(lib.publicArchivedDocumentId("doc-123"), "doc-123");
+    assert.equal(lib.publicArchivedDocumentId(null), null);
+  });
+
+  it("the action checks documents:create, claims atomically and requires the stored PDF", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync("src/modules/meetings/actions/archive-minutes.ts", "utf8");
+    const perm = src.indexOf('can(user.role, documentsPermissions, "create")');
+    const claim = src.indexOf("archivedDocumentId: claimable");
+    const create = src.indexOf("createDocumentWithFiles({");
+    assert.ok(perm > 0 && claim > perm && create > claim, "permission check → atomic claim → document creation");
+    assert.match(src, /created\.attachedCount !== 1/);
+    assert.doesNotMatch(src, /onDocumentCreated/, "the meeting must not be linked before the PDF is stored");
+    const view = readFileSync("src/modules/meetings/views/meeting-detail-view.tsx", "utf8");
+    assert.match(view, /canUpdate=\{canUpdate && can\(user\.role, documentsPermissions, "create"\)\}/);
+  });
+});
