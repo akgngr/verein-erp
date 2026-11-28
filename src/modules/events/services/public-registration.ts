@@ -47,6 +47,30 @@ export async function requestPublicRegistration(input: {
   });
 }
 
+function registrationRetentionDate(event: Pick<Event, "startDate" | "endDate">) {
+  return new Date((event.endDate ?? event.startDate).getTime() + RETENTION_DAYS * DAY);
+}
+
+export async function reconcilePublicRegistrationDates(
+  tx: Prisma.TransactionClient,
+  event: Pick<Event, "id" | "startDate" | "endDate">,
+) {
+  await tx.eventPublicRegistration.updateMany({
+    where: { eventId: event.id, status: { in: ["CONFIRMED", "WAITLISTED"] } },
+    data: { expiresAt: registrationRetentionDate(event), mailPending: true, mailLeaseUntil: null },
+  });
+  const pending = await tx.eventPublicRegistration.findMany({
+    where: { eventId: event.id, status: "PENDING" }, select: { id: true, createdAt: true, expiresAt: true },
+  });
+  for (const row of pending) {
+    const expiresAt = new Date(Math.min(row.createdAt.getTime() + DAY, event.startDate.getTime()));
+    if (expiresAt.getTime() === row.expiresAt.getTime()) continue;
+    await tx.eventPublicRegistration.update({
+      where: { id: row.id }, data: { expiresAt, mailPending: true, mailLeaseUntil: null },
+    });
+  }
+}
+
 async function assignSeat(tx: Prisma.TransactionClient, row: EventPublicRegistration) {
   const attendee = await tx.eventAttendee.create({
     data: { eventId: row.eventId, firstName: row.firstName, lastName: row.lastName, email: row.email, notes: row.answer },
@@ -90,7 +114,7 @@ export async function confirmPublicRegistration(id: string, now = new Date()) {
       where: { id },
       data: {
         status: "WAITLISTED", confirmedAt: now, mailPending: true, mailLeaseUntil: null,
-        expiresAt: new Date((event.endDate ?? event.startDate).getTime() + RETENTION_DAYS * DAY),
+        expiresAt: registrationRetentionDate(event),
       },
     });
     await fillPublicRegistrationSeats(tx, event, now);
@@ -98,14 +122,14 @@ export async function confirmPublicRegistration(id: string, now = new Date()) {
   });
 }
 
-export async function erasePublicRegistration(id: string, now = new Date()): Promise<boolean> {
+export async function erasePublicRegistration(id: string, now = new Date(), expiredOnly = false): Promise<boolean> {
   const db = getDb();
   const initial = await db.eventPublicRegistration.findUnique({ where: { id }, select: { eventId: true } });
   if (!initial) return false;
   return db.$transaction(async (tx) => {
     await lockEvent(tx, initial.eventId);
     const row = await tx.eventPublicRegistration.findUnique({ where: { id }, include: { event: true } });
-    if (!row) return false;
+    if (!row || (expiredOnly && row.expiresAt > now)) return false;
     await tx.eventPublicRegistration.delete({ where: { id } });
     if (row.attendeeId) await tx.eventAttendee.deleteMany({ where: { id: row.attendeeId } });
     await fillPublicRegistrationSeats(tx, row.event, now);
@@ -118,7 +142,7 @@ export async function purgeExpiredPublicRegistrations(now = new Date()) {
     where: { expiresAt: { lte: now } }, orderBy: { expiresAt: "asc" }, take: 250, select: { id: true },
   });
   let removed = 0;
-  for (const row of rows) if (await erasePublicRegistration(row.id, now)) removed += 1;
+  for (const row of rows) if (await erasePublicRegistration(row.id, now, true)) removed += 1;
   return removed;
 }
 

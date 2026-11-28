@@ -6,7 +6,7 @@ import test from "node:test";
 import { getDb } from "@/shared/db";
 import { createEventRegistrationToken, readEventRegistrationToken } from "@/modules/events/services/public-registration-token";
 import {
-  checkInPublicRegistration, confirmPublicRegistration, erasePublicRegistration, loadPublicRegistrationEvent, requestPublicRegistration,
+  checkInPublicRegistration, confirmPublicRegistration, erasePublicRegistration, loadPublicRegistrationEvent, reconcilePublicRegistrationDates, requestPublicRegistration,
 } from "@/modules/events/services/public-registration";
 
 test("event capability tokens are signed, purpose-bound and expire", () => {
@@ -51,6 +51,13 @@ test("concurrent confirmation and cancellation preserve capacity, queue order an
     assert.equal(await db.eventAttendee.count({ where: { eventId: event.id } }), 1);
     assert.equal(await checkInPublicRegistration(event.id, promoted.id, now), "checkedIn");
     assert.equal(await checkInPublicRegistration(event.id, promoted.id, now), "already");
+    const postponed = await db.event.update({ where: { id: event.id }, data: { startDate: new Date("2096-12-01T13:00:00Z") } });
+    await db.$transaction((tx) => reconcilePublicRegistrationDates(tx, postponed));
+    const oldExpiry = new Date("2096-08-01T13:00:00Z");
+    assert.equal(await erasePublicRegistration(promoted.id, oldExpiry, true), false);
+    const renewed = await db.eventPublicRegistration.findUniqueOrThrow({ where: { id: promoted.id } });
+    assert.ok(renewed.expiresAt > postponed.startDate);
+    assert.equal(renewed.mailPending, true);
   } finally {
     await db.event.delete({ where: { id: event.id } });
     await db.$disconnect();

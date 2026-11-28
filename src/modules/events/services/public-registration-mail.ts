@@ -72,7 +72,7 @@ export async function retryPublicRegistrationMail(now = new Date()) {
       OR: [{ mailLeaseUntil: null }, { mailLeaseUntil: { lte: now } }],
       event: { deletedAt: null, status: "PUBLISHED", publicRegistrationEnabled: true },
     },
-    orderBy: { createdAt: "asc" }, take: 25, select: { id: true },
+    orderBy: [{ mailLeaseUntil: { sort: "asc", nulls: "first" } }, { createdAt: "asc" }, { id: "asc" }], take: 25, select: { id: true },
   });
   let sent = 0;
   for (const { id } of pending) if (await sendPublicRegistrationMail(id)) sent += 1;

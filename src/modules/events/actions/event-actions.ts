@@ -18,7 +18,7 @@ import {
   isEndBeforeStart,
 } from "../schemas/event-schema"
 import { changeAttendeeStatus, lockEvent, registerAttendee, type RegistrationFailure } from "../services/attendee-registration"
-import { fillPublicRegistrationSeats } from "../services/public-registration"
+import { fillPublicRegistrationSeats, reconcilePublicRegistrationDates } from "../services/public-registration"
 
 /**
  * #584: Tüm yazma işlemleri createAction ile çalışır: yetki, Zod doğrulaması ve denetim kaydı (A-*).
@@ -106,7 +106,12 @@ export async function updateEventAction(rawInput: unknown): Promise<ActionResult
 
       const after = await db.$transaction(async (tx) => {
         await lockEvent(tx, id)
+        const current = await tx.event.findFirst({ where: { id, deletedAt: null }, select: { startDate: true, endDate: true } })
+        if (!current) throw new ActionError("events.errors.notFound")
         const updated = await tx.event.update({ where: { id, deletedAt: null }, data })
+        if (current.startDate.getTime() !== updated.startDate.getTime() || current.endDate?.getTime() !== updated.endDate?.getTime()) {
+          await reconcilePublicRegistrationDates(tx, updated)
+        }
         await fillPublicRegistrationSeats(tx, updated)
         const { title, type, status, startDate, endDate, capacity, location, isOnline } = updated
         return { title, type, status, startDate, endDate, capacity, location, isOnline }
