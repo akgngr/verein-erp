@@ -173,6 +173,9 @@
     "@tesseract.js-data/eng": [
       "documents"
     ],
+    "qrcode": [
+      "events"
+    ],
     "docx": [
       "exports"
     ],
