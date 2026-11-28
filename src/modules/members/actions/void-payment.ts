@@ -46,7 +46,7 @@ export async function voidPaymentAction(input: unknown): Promise<ActionResult> {
             voidReason: input.reason,
           },
         });
-        await recalculateDueStatus(tx, payment.memberId, payment.dueYear);
+        await recalculateDueStatus(tx, payment.memberId, payment.dueYear, payment.duePurpose);
         return row;
       });
 

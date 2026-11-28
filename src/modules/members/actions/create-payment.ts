@@ -71,14 +71,25 @@ export async function createPaymentAction(
 
       const created = await runWithReceiptNumberRetry(() =>
         db.$transaction(async (tx) => {
-          // Fazla ödeme koruması (#578): yıllık aidat satırı varsa ödeme kalan açık tutarı aşamaz.
+          // Fazla ödeme koruması (#578, #675): ilgili (yıl, amaç) aidat satırı varsa ödeme kalan açık tutarı aşamaz.
           const due = await tx.memberDue.findUnique({
-            where: { memberId_year: { memberId: member.id, year: input.dueYear } },
+            where: {
+              memberId_year_purpose: {
+                memberId: member.id,
+                year: input.dueYear,
+                purpose: input.duePurpose,
+              },
+            },
             select: { amountDue: true },
           });
           if (due) {
             const paidAgg = await tx.memberPayment.aggregate({
-              where: { memberId: member.id, dueYear: input.dueYear, voidedAt: null },
+              where: {
+                memberId: member.id,
+                dueYear: input.dueYear,
+                duePurpose: input.duePurpose,
+                voidedAt: null,
+              },
               _sum: { amount: true },
             });
             const check = checkDueOverpayment(
@@ -104,6 +115,7 @@ export async function createPaymentAction(
               receiptNumber,
               memberId: member.id,
               dueYear: input.dueYear,
+              duePurpose: input.duePurpose,
               amount: centsToDecimalString(cents),
               method: input.method,
               paidAt,
@@ -112,9 +124,9 @@ export async function createPaymentAction(
               createdByLabel,
             },
           });
-          // Faz 3 eklemeleri: ilgili yıllık aidat satırının durumu aynı
+          // Faz 3 eklemeleri: ilgili aidat satırının durumu aynı
           // transaction içinde yeniden hesaplanır (satır yoksa işlem yok).
-          await recalculateDueStatus(tx, member.id, input.dueYear);
+          await recalculateDueStatus(tx, member.id, input.dueYear, input.duePurpose);
           return payment;
         }),
       );
@@ -128,6 +140,7 @@ export async function createPaymentAction(
           receiptNumber: created.receiptNumber,
           memberNumber: member.membershipNumber,
           dueYear: created.dueYear,
+          duePurpose: created.duePurpose,
           amountCents: cents,
           method: created.method,
           paidAt: created.paidAt.toISOString().slice(0, 10),

@@ -77,6 +77,7 @@
   "collectedOn": "Eingezogen am {date}",
   "remittance": {
     "dues": "Mitgliedsbeitrag {year}",
+    "admission": "Aufnahmegebuehr {year}",
     "course": "Kursgebuehr {code} {label}"
   },
   "errors": {

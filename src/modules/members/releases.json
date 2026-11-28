@@ -2,6 +2,51 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security. appVersion: uygulama sürümü (isteğe bağlı).",
   "releases": [
     {
+      "version": "1.19.0",
+      "date": "2026-11-28",
+      "title": {
+        "tr": "Üyelik türüne göre kıstelyevm (pro-rata) aidat ve kayıt ücreti",
+        "de": "Anteilige Beiträge (Pro-rata) und Aufnahmegebühr je Mitgliedsart"
+      },
+      "changes": [
+        {
+          "type": "feature",
+          "tr": "Üyelik türlerinde kıstelyevm (pro-rata) açıldığında giriş ve ayrılış yılında aidatlar kalan/aktif ay sayısına göre ticari yuvarlama ile hesaplanır.",
+          "de": "Ist Pro-rata für eine Mitgliedsart aktiviert, werden Beiträge im Eintritts- und Austrittsjahr anteilig nach Monaten mit kaufmännischer Rundung berechnet."
+        },
+        {
+          "type": "feature",
+          "tr": "Üyelik türünde kayıt ücreti (Aufnahmegebühr) tanımlıysa yeni aktif üye kaydında tek seferlik ayrı açık aidat satırı oluşturulur; üye aidatları, SEPA adayları ve banka eşleştirmede görünür.",
+          "de": "Ist für eine Mitgliedsart eine Aufnahmegebühr hinterlegt, wird beim Beitritt eines aktiven Mitglieds automatisch eine separate offene Beitragszeile angelegt, die in Beiträgen, SEPA-Kandidaten und im Bankabgleich erscheint."
+        }
+      ]
+    },
+    {
+      "version": "1.18.0",
+      "date": "2026-11-28",
+      "title": {
+        "tr": "Aidat hatırlatma ve ihtar",
+        "de": "Zahlungserinnerung und Mahnung für Beiträge"
+      },
+      "changes": [
+        {
+          "type": "feature",
+          "tr": "Aidat raporunda 'Hatırlatma gönder': açık aidatlara ödeme hatırlatması, 1. ihtar ve son ihtar e-postası. Önizleme gösterilir; kademeler sırayla gider, aynı kademe iki kez gönderilmez, SEPA yetkisi olan üyeler varsayılan olarak atlanır.",
+          "de": "Im Beitragsbericht 'Erinnerung senden': Zahlungserinnerung, 1. Mahnung und letzte Mahnung per E-Mail für offene Beiträge. Mit Vorschau; die Stufen folgen aufeinander, keine Stufe wird zweimal versendet, Mitglieder mit SEPA-Mandat werden standardmäßig ausgelassen."
+        },
+        {
+          "type": "improvement",
+          "tr": "Gönderimi başarısız olan üyeler için aynı kademe yeniden denenebilir. Önizleme tüm açık aidatları tarar ve e-postası olmayan üyeleri mektup için sayar.",
+          "de": "Bei fehlgeschlagenem Versand kann dieselbe Stufe für das betroffene Mitglied erneut gesendet werden. Die Vorschau erfasst alle offenen Beiträge und zählt Mitglieder ohne E-Mail für den Briefversand."
+        },
+        {
+          "type": "security",
+          "tr": "E-postada IBAN yok; e-posta adresleri istemciye gönderilmez; denetim kaydı yalnız sayıları tutar.",
+          "de": "Keine IBAN in der E-Mail; E-Mail-Adressen werden nicht an den Browser übertragen; das Audit-Protokoll enthält nur Anzahlen."
+        }
+      ]
+    },
+    {
       "version": "1.17.0",
       "date": "2026-11-28",
       "title": {

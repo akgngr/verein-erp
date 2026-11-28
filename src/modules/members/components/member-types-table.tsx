@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 
+import { describeActionError } from "@/shared/components/forms/action-result";
 import { formatMoney } from "@/shared/money";
 
 import { updateMembershipTypeConfigAction } from "../actions/member-type-actions";
@@ -19,9 +20,10 @@ import { TypeBadge } from "./type-badge";
 import type { MemberTypeConfigRow } from "../types";
 
 /**
- * Üyelik türleri tablosu (Faz 3 eklemeleri). KARAR: Yalnızca 4 sabit tür
- * (enum) olduğundan DataTable yerine basit HeroUI Table kullanılır; tür
- * ekleme/silme yoktur, yalnız aidat tutarı + aktiflik düzenlenir.
+ * Üyelik türleri tablosu (Faz 3 eklemeleri, #675 pro-rata & kayıt ücreti).
+ * KARAR: Yalnızca 4 sabit tür (enum) olduğundan DataTable yerine basit Kit Table
+ * kullanılır; tür ekleme/silme yoktur, yalnız aidat tutarı + kıstelyevm + kayıt
+ * ücreti + aktiflik düzenlenir.
  */
 export function MemberTypesTable({
   rows,
@@ -37,6 +39,8 @@ export function MemberTypesTable({
     null,
   );
   const [annualDue, setAnnualDue] = useState("");
+  const [proRata, setProRata] = useState(false);
+  const [admissionFee, setAdmissionFee] = useState("");
   const [isActive, setIsActive] = useState(true);
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -47,6 +51,12 @@ export function MemberTypesTable({
       row.annualDueCents === null
         ? ""
         : (row.annualDueCents / 100).toFixed(2).replace(".", ","),
+    );
+    setProRata(row.proRata);
+    setAdmissionFee(
+      row.admissionFeeCents === null || row.admissionFeeCents === 0
+        ? ""
+        : (row.admissionFeeCents / 100).toFixed(2).replace(".", ","),
     );
     setIsActive(row.isActive);
     setFormError(null);
@@ -60,10 +70,12 @@ export function MemberTypesTable({
       const result = await updateMembershipTypeConfigAction({
         type: editTarget.type,
         annualDue,
+        proRata,
+        admissionFee,
         isActive,
       });
       if (!result.ok) {
-        setFormError(result.error);
+        setFormError(describeActionError(result));
         return;
       }
       notify.success(t("toastSaved"));
@@ -84,9 +96,11 @@ export function MemberTypesTable({
                 {t("colType")}
               </Table.Column>
               <Table.Column id={"column-1"}>{t("colAnnualDue")}</Table.Column>
-              <Table.Column id={"column-2"}>{t("colMemberCount")}</Table.Column>
-              <Table.Column id={"column-3"}>{t("colStatus")}</Table.Column>
-              <Table.Column aria-label=" " id={"column-4"}>
+              <Table.Column id={"column-2"}>{t("colProRata")}</Table.Column>
+              <Table.Column id={"column-3"}>{t("colAdmissionFee")}</Table.Column>
+              <Table.Column id={"column-4"}>{t("colMemberCount")}</Table.Column>
+              <Table.Column id={"column-5"}>{t("colStatus")}</Table.Column>
+              <Table.Column aria-label=" " id={"column-6"}>
                 {" "}
               </Table.Column>
             </Table.Header>
@@ -105,6 +119,20 @@ export function MemberTypesTable({
                       <span className="text-ink-500">{t("noDue")}</span>
                     ) : (
                       formatMoney(row.annualDueCents)
+                    )}
+                  </Table.Cell>
+                  <Table.Cell>
+                    {row.proRata ? (
+                      <StatusChip tone="primary">{t("proRataOn")}</StatusChip>
+                    ) : (
+                      <span className="text-ink-400">{t("proRataOff")}</span>
+                    )}
+                  </Table.Cell>
+                  <Table.Cell>
+                    {row.admissionFeeCents && row.admissionFeeCents > 0 ? (
+                      formatMoney(row.admissionFeeCents)
+                    ) : (
+                      <span className="text-ink-400">{t("noAdmissionFee")}</span>
                     )}
                   </Table.Cell>
                   <Table.Cell>{row.memberCount}</Table.Cell>
@@ -153,25 +181,46 @@ export function MemberTypesTable({
                     </Dialog.Heading>
                   </Dialog.Header>
                   <Dialog.Body>
-                    <TextField
-                      value={annualDue}
-                      onChange={setAnnualDue}
-                      className={["w-full"].filter(Boolean).join(" ")}
-                    >
-                      <Label>{t("colAnnualDue")}</Label>
-                      <Input placeholder="0,00" />
-                      <Description>{t("annualDueHint")}</Description>
-                    </TextField>
-                    <Switch
-                      isSelected={isActive}
-                      onChange={setIsActive}
-                      size={"sm"}
-                    >
+                    <div className="flex flex-col gap-4">
+                      <TextField
+                        value={annualDue}
+                        onChange={setAnnualDue}
+                        className={["w-full"].filter(Boolean).join(" ")}
+                      >
+                        <Label>{t("colAnnualDue")}</Label>
+                        <Input placeholder="0,00" />
+                        <Description>{t("annualDueHint")}</Description>
+                      </TextField>
+                      <TextField
+                        value={admissionFee}
+                        onChange={setAdmissionFee}
+                        className={["w-full"].filter(Boolean).join(" ")}
+                      >
+                        <Label>{t("colAdmissionFee")}</Label>
+                        <Input placeholder="0,00" />
+                        <Description>{t("admissionFeeHint")}</Description>
+                      </TextField>
+                      <div className="flex flex-col gap-1">
+                        <Switch
+                          isSelected={proRata}
+                          onChange={setProRata}
+                          size={"sm"}
+                        >
+                          <Label>{t("proRataLabel")}</Label>
+                        </Switch>
+                        <p className="text-xs text-ink-500">{t("proRataHint")}</p>
+                      </div>
+                      <Switch
+                        isSelected={isActive}
+                        onChange={setIsActive}
+                        size={"sm"}
+                      >
                         <Label>{t("isActive")}</Label>
-                    </Switch>
-                    {formError ? (
-                      <p className="text-sm text-danger">{formError}</p>
-                    ) : null}
+                      </Switch>
+                      {formError ? (
+                        <p className="text-sm text-danger">{formError}</p>
+                      ) : null}
+                    </div>
                   </Dialog.Body>
                   <Dialog.Footer>
                     <Button
