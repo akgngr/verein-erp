@@ -69,14 +69,19 @@ describe("SEPA pain.008", () => {
       ],
     });
     assert.match(xml, /<AmdmntInd>true<\/AmdmntInd><AmdmntInfDtls><OrgnlDbtrAcct><Id><IBAN>DE89370400440532013000<\/IBAN><\/Id><\/OrgnlDbtrAcct><\/AmdmntInfDtls>/);
-    assert.match(xml, /<AmdmntInd>true<\/AmdmntInd><AmdmntInfDtls><OrgnlDbtrAgt><FinInstnId><Othr><Id>SMNDA<\/Id><\/Othr><\/FinInstnId><\/OrgnlDbtrAgt><\/AmdmntInfDtls>/);
+    assert.match(xml, /<AmdmntInd>true<\/AmdmntInd><AmdmntInfDtls><OrgnlDbtrAcct><Id><Othr><Id>SMNDA<\/Id><\/Othr><\/Id><\/OrgnlDbtrAcct><\/AmdmntInfDtls>/);
   });
 
-  test("detectMandateIbanChange flags only changed IBANs for existing mandates", () => {
-    const prev = new Map([["M-1", "DE89 •••• 3000"]]);
-    assert.equal(detectMandateIbanChange("DE89 •••• 3000", prev, "M-1"), false);
-    assert.equal(detectMandateIbanChange("DE02 •••• 2051", prev, "M-1"), true);
-    assert.equal(detectMandateIbanChange("DE02 •••• 2051", prev, "M-NEW"), false);
+  test("detectMandateIbanChange compares full IBAN hashes even when masked IBANs collide", () => {
+    const prev = new Map([
+      ["M-1", { ibanHash: "hash-a", ibanMasked: "DE89 •••• 3000" }],
+      ["M-LEGACY", { ibanHash: null, ibanMasked: "DE89 •••• 3000" }],
+    ]);
+    assert.equal(detectMandateIbanChange({ ibanHash: "hash-a", ibanMasked: "DE89 •••• 3000" }, prev, "M-1"), false);
+    assert.equal(detectMandateIbanChange({ ibanHash: "hash-b", ibanMasked: "DE89 •••• 3000" }, prev, "M-1"), true);
+    assert.equal(detectMandateIbanChange({ ibanHash: "hash-b", ibanMasked: "DE89 •••• 3000" }, prev, "M-LEGACY"), false);
+    assert.equal(detectMandateIbanChange({ ibanHash: "hash-b", ibanMasked: "DE02 •••• 2051" }, prev, "M-LEGACY"), true);
+    assert.equal(detectMandateIbanChange({ ibanHash: "hash-b", ibanMasked: "DE02 •••• 2051" }, prev, "M-NEW"), false);
   });
 
   test("earliest collection date skips weekends", () => {

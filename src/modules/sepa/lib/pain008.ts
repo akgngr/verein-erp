@@ -18,16 +18,18 @@ export type DebitTransaction = {
 };
 
 /**
- * Checks whether the current masked IBAN differs from the most recent non-cancelled run's
- * masked IBAN for the same mandate reference.
+ * Checks whether the current account fingerprint (or masked IBAN for legacy rows) differs from
+ * the most recent confirmed (COLLECTED) run for the same mandate reference.
  */
 export function detectMandateIbanChange(
-  currentMaskedIban: string,
-  previousByMandate: ReadonlyMap<string, string>,
+  current: { ibanHash: string; ibanMasked: string },
+  previousByMandate: ReadonlyMap<string, { ibanHash: string | null; ibanMasked: string }>,
   mandateReference: string,
 ): boolean {
-  const prevMasked = previousByMandate.get(mandateReference);
-  return Boolean(prevMasked && prevMasked !== currentMaskedIban);
+  const prev = previousByMandate.get(mandateReference);
+  if (!prev) return false;
+  if (prev.ibanHash) return prev.ibanHash !== current.ibanHash;
+  return prev.ibanMasked !== current.ibanMasked;
 }
 export type DebitBatch = { messageId: string; createdAt: Date; collectionDate: string; creditor: { name: string; iban: string; bic: string | null; creditorId: string }; transactions: DebitTransaction[] };
 
@@ -95,11 +97,11 @@ export function buildPain008(batch: DebitBatch): string {
       if (!debtorName) throw new Error("sepa.errors.invalidName");
       const remittance = sepaText(tx.remittance, 140) || "SEPA Lastschrift"; // i18n-ignore: Verwendungszweck
       const amendmentXml = tx.amendment
-        ? `<AmdmntInd>true</AmdmntInd><AmdmntInfDtls>${
+        ? `<AmdmntInd>true</AmdmntInd><AmdmntInfDtls><OrgnlDbtrAcct><Id>${
             tx.amendment.originalIban
-              ? `<OrgnlDbtrAcct><Id><IBAN>${iban(tx.amendment.originalIban)}</IBAN></Id></OrgnlDbtrAcct>`
-              : "<OrgnlDbtrAgt><FinInstnId><Othr><Id>SMNDA</Id></Othr></FinInstnId></OrgnlDbtrAgt>"
-          }</AmdmntInfDtls>`
+              ? `<IBAN>${iban(tx.amendment.originalIban)}</IBAN>`
+              : "<Othr><Id>SMNDA</Id></Othr>"
+          }</Id></OrgnlDbtrAcct></AmdmntInfDtls>`
         : "";
       return (
         `<DrctDbtTxInf><PmtId><EndToEndId>${esc(sepaRef(tx.endToEndId))}</EndToEndId></PmtId><InstdAmt Ccy="EUR">${amount(tx.amountCents)}</InstdAmt>` +

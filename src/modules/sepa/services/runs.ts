@@ -1,5 +1,7 @@
 import "server-only";
 
+import { createHash } from "node:crypto";
+
 import { Prisma } from "@prisma/client";
 
 import { getSepaCreditorSettings } from "@/modules/accounting/server";
@@ -32,6 +34,8 @@ const HEALTH_SKIPS: readonly HealthIssue[] = ["futureSignatureDate", "dormant", 
 export type Candidate = { subject: { kind: "MEMBER" | "GUARDIAN"; subjectId: string } | null; sourceKey: string; debtorName: string; label: string; amountCents: number; iban: string | null; bic: string | null; holder: string | null; mandateReference: string | null; mandateDate: string | null; remittance: string };
 
 export const mask = (iban: string) => `${iban.slice(0, 4)} •••• ${iban.slice(-4)}`;
+export const ibanFingerprint = (rawIban: string) =>
+  createHash("sha256").update(rawIban.replace(/\s/g, "").toUpperCase()).digest("hex");
 
 /** Gläubiger bilgileri eksikse hangi ayarın eksik olduğunu döner. */
 export async function creditorProblems(): Promise<string[]> {
@@ -80,13 +84,18 @@ export async function previewRun(source: Source, param: string, labels: Paramete
   const mandateRefs = [...new Set(list.map((item) => item.mandateReference).filter((ref): ref is string => Boolean(ref)))];
   const previousMandateItems = mandateRefs.length
     ? await getDb().sepaDebitItem.findMany({
-        where: { mandateReference: { in: mandateRefs }, run: { status: { not: "CANCELLED" } } },
+        where: { mandateReference: { in: mandateRefs }, run: { status: "COLLECTED" } },
         orderBy: { run: { createdAt: "desc" } },
         distinct: ["mandateReference"],
-        select: { mandateReference: true, ibanMasked: true },
+        select: { mandateReference: true, ibanMasked: true, ibanHash: true },
       })
     : [];
-  const previousByMandate = new Map(previousMandateItems.map((row) => [row.mandateReference, row.ibanMasked]));
+  const previousByMandate = new Map(
+    previousMandateItems.map((row) => [
+      row.mandateReference,
+      { ibanMasked: row.ibanMasked, ibanHash: row.ibanHash },
+    ]),
+  );
   const pending = new Set((await getDb().sepaDebitItem.findMany({ where: { sourceKey: { in: list.map((item) => item.sourceKey) }, status: "PENDING", run: { status: "CREATED" } }, select: { sourceKey: true } })).map((row) => row.sourceKey));
   const ready: (Omit<Candidate, "iban" | "bic" | "subject"> & { ibanMasked: string; ibanAmended: boolean })[] = [];
   const skipped: { label: string; amountCents: number; reason: SkipReason }[] = [];
@@ -100,7 +109,12 @@ export async function previewRun(source: Source, param: string, labels: Paramete
     else {
       const { iban, bic: _bic, subject: _subject, ...rest } = item;
       const ibanMasked = mask(iban);
-      const ibanAmended = detectMandateIbanChange(ibanMasked, previousByMandate, item.mandateReference);
+      const ibanHash = ibanFingerprint(iban);
+      const ibanAmended = detectMandateIbanChange(
+        { ibanHash, ibanMasked },
+        previousByMandate,
+        item.mandateReference,
+      );
       ready.push({ ...rest, ibanMasked, ibanAmended });
     }
   }
@@ -174,6 +188,7 @@ export async function createRun(source: Source, param: string, collectionDate: s
                 sourceKey: item.sourceKey,
                 debtorName: item.label,
                 ibanMasked: mask(item.iban!),
+                ibanHash: ibanFingerprint(item.iban!),
                 mandateReference: item.mandateReference!,
                 amountCents: item.amountCents,
                 endToEndId: transactions[index].endToEndId,
