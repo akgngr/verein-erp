@@ -28,7 +28,7 @@ Yönetici, modülü açarken bu erişimleri onaylar (bkz. [Modül yönetimi](/yo
 | [Kurslar](./courses) | okuma, yazma | Vadesi gelmiş kurs ücretlerini okur; tahsil edilenleri ödeme olarak kaydeder (muhasebe fişiyle), geri dönenleri ters çevirir. |
 | [Öğrenciler](./students) | okuma | Kurs ücretinin ödeyicisi olan velinin SEPA yetkisini okur. |
 | [e-Sign](./online-forms) | okuma, yazma | Yeni SEPA yetkisi gereken borçlulara mevcut çevrimiçi form üzerinden e-imza bağlantısı göndermek ve bağlantının durumunu göstermek için. |
-| [Toplu e-posta](./mailings) | yazma | Tahsilattan önce borçlulara yasal SEPA ön bildirimi (Vorabankündigung) e-postası gönderir. |
+| [Toplu e-posta](./mailings) | okuma, yazma | Tahsilattan önce borçlulara yasal SEPA ön bildirimi (Vorabankündigung) e-postası gönderir ve gönderimin teslim durumunu okur. |
 | [Dernek Bilgileri](./organization) | okuma | Dosyada derneğin adını kullanır. |
 | [Modül Yönetimi](./system) | okuma | Kaynak modüllerin açık olup olmadığını kontrol eder. |
 
@@ -48,6 +48,7 @@ _2026-11-28_
 
 - **Yeni:** Oluşturulmuş tahsilatta borçlulara ön bildirim e-postası gönderilir: tutar, vade, yetki referansı ve alacaklı kimliği. Aynı ödeyicinin kalemleri tek e-postada toplanır; her tahsilat için bir kez gönderilir.
 - **İyileştirme:** Vade, ön bildirimden 14 günden kısa sonraysa uyarı gösterilir; e-postası olmayan ödeyiciler sayılır (mektupla bildirilmeli).
+- **İyileştirme:** Gönderim öncesi e-posta kanalı denetlenir; teslim durumu (iletilen/hatalı) gösterilir ve kampanya bütünüyle başarısız olduysa ön bildirim yeniden gönderilebilir. Kuyruğa alınmış bir gönderim asla ikinci kez gönderilmez.
 - **Güvenlik:** Ön bildirim e-postasına ve saklanan e-posta değişkenlerine IBAN yazılmaz.
 
 ### 1.3.0 — IBAN değişikliğinde SEPA yetki değişikliği (AmdmntInd) desteği (#588)

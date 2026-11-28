@@ -15,6 +15,7 @@ import { checkMandate, DEFAULT_MAX_RETURNS, isReturnCode, type HealthIssue } fro
 import { buildPain008, detectMandateIbanChange, isValidCreditorId, isValidIban, sepaText, type DebitTransaction } from "../lib/pain008";
 import { ibanFingerprint } from "../lib/iban-fingerprint";
 import { preNotificationLeadDays } from "../lib/pre-notification";
+import { preNotificationDelivery } from "./pre-notification";
 import { loadMandateHistory } from "./history";
 
 const XML_PURPOSE = "sepa-debit-xml";
@@ -235,6 +236,7 @@ export async function getRun(id: string) {
     preNotifiedAt: row.preNotifiedAt?.toISOString() ?? null,
     // Lead time of the sent pre-notification, or the lead time if it were sent today (server time, not render time).
     preNotificationLeadDays: preNotificationLeadDays(row.preNotifiedAt ?? new Date(), row.collectionDate.toISOString().slice(0, 10)),
+    preNotificationDelivery: await preNotificationDelivery(row.preNotificationCampaignId),
     items: items.map((item) => ({ id: item.id, debtorName: item.debtorName, ibanMasked: item.ibanMasked, mandateReference: item.mandateReference, amountCents: item.amountCents, endToEndId: item.endToEndId, status: item.status, receipt: item.receipt, returnReason: item.returnReason, returnCode: item.returnCode, returnFeeCents: item.returnFeeCents })),
   };
 }

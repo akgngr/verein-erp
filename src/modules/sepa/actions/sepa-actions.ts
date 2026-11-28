@@ -76,6 +76,7 @@ const PRE_NOTIFICATION_ERRORS = {
   notOpen: "sepa.errors.preNotification.notOpen",
   alreadySent: "sepa.errors.preNotification.alreadySent",
   unavailable: "sepa.errors.preNotification.unavailable",
+  channelNotConfigured: "sepa.errors.preNotification.channelNotConfigured",
   creditorId: "sepa.errors.preNotification.creditorId",
   noRecipients: "sepa.errors.preNotification.noRecipients",
 } as const;

@@ -599,4 +599,14 @@ export async function listCampaignSummaries(campaignIds: string[]) {
   });
 }
 
+/**
+ * #673: Programatik gönderim öncesi: e-posta kanalı kullanılabilir ve yapılandırılmış mı? (Worker'ın gönderim anında
+ * yaptığı kontrolün aynısı; böylece çağıran modül, baştan başarısız olacak bir kampanyayı kuyruğa almaz.)
+ */
+export async function isEmailChannelReady(): Promise<boolean> {
+  const channel = await findChannel("email");
+  if (!channel) return false;
+  return channel.isConfigured(await getChannelConfig(channel.key));
+}
+
 export { isMailConfigured };

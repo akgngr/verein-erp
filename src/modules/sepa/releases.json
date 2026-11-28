@@ -20,6 +20,11 @@
           "de": "Liegt die Fälligkeit weniger als 14 Tage nach der Vorabankündigung, erscheint ein Hinweis; Zahler ohne E-Mail werden gezählt (per Brief zu benachrichtigen)."
         },
         {
+          "type": "improvement",
+          "tr": "Gönderim öncesi e-posta kanalı denetlenir; teslim durumu (iletilen/hatalı) gösterilir ve kampanya bütünüyle başarısız olduysa ön bildirim yeniden gönderilebilir. Kuyruğa alınmış bir gönderim asla ikinci kez gönderilmez.",
+          "de": "Vor dem Versand wird der E-Mail-Kanal geprüft; der Zustellstatus (zugestellt/fehlgeschlagen) wird angezeigt, und bei vollständig fehlgeschlagener Kampagne kann erneut gesendet werden. Ein eingereihter Versand wird nie ein zweites Mal ausgelöst."
+        },
+        {
           "type": "security",
           "tr": "Ön bildirim e-postasına ve saklanan e-posta değişkenlerine IBAN yazılmaz.",
           "de": "In die Vorabankündigung und die gespeicherten E-Mail-Variablen wird keine IBAN geschrieben."

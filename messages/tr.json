@@ -9655,7 +9655,8 @@
         "alreadySent": "Bu tahsilat için ön bildirim zaten gönderildi.",
         "unavailable": "Ön bildirim için Kampanyalar, E-posta ve Otomasyon modülleri açık olmalı.",
         "creditorId": "Gläubiger-ID eksik (Muhasebe → Faturalar → Ayarlar).",
-        "noRecipients": "E-posta adresi olan ödeyici yok; ön bildirimi mektupla gönderin."
+        "noRecipients": "E-posta adresi olan ödeyici yok; ön bildirimi mektupla gönderin.",
+        "channelNotConfigured": "E-posta kanalı yapılandırılmamış (Kampanyalar → Kanallar); ön bildirim gönderilmedi."
       }
     },
     "access": {
@@ -9666,7 +9667,7 @@
       "organization": "Dosyada derneğin adını kullanır.",
       "system": "Kaynak modüllerin açık olup olmadığını kontrol eder.",
       "online-forms": "Yeni SEPA yetkisi gereken borçlulara mevcut çevrimiçi form üzerinden e-imza bağlantısı göndermek ve bağlantının durumunu göstermek için.",
-      "mailings": "Tahsilattan önce borçlulara yasal SEPA ön bildirimi (Vorabankündigung) e-postası gönderir."
+      "mailings": "Tahsilattan önce borçlulara yasal SEPA ön bildirimi (Vorabankündigung) e-postası gönderir ve gönderimin teslim durumunu okur."
     },
     "health": {
       "title": "Mandat sağlığı ve iade koçu",
@@ -9764,7 +9765,11 @@
       "missingToast": "{missing} ödeyicinin e-postası yok; mektupla bildirin.",
       "sentAt": "Gönderildi: {date} · {recipients} ödeyici",
       "missing": "E-postası olmayan {missing} ödeyici mektupla bilgilendirilmeli.",
-      "late": "Vade ön bildirimden yalnız {days} gün sonra; en az {min} gün olmalı (borçluyla daha kısa süre kararlaştırılmadıysa vadeyi erteleyin)."
+      "late": "Vade ön bildirimden yalnız {days} gün sonra; en az {min} gün olmalı (borçluyla daha kısa süre kararlaştırılmadıysa vadeyi erteleyin).",
+      "delivery": "Teslim: {sent}/{total} · hatalı: {failed}",
+      "failed": "Ön bildirim gönderimi başarısız oldu; ayarları düzelttikten sonra yeniden gönderebilirsiniz.",
+      "partial": "{failed} ödeyiciye e-posta iletilemedi; mektupla bildirin.",
+      "resend": "Yeniden gönder"
     },
     "preNotificationMail": {
       "subject": "SEPA-Lastschrift: Vorabankündigung ({runNumber})",

@@ -37,6 +37,8 @@ model SepaDebitRun {
   preNotifiedCount Int?
   /// E-postası olmayan veya çözülemeyen ödeyici sayısı (mektupla bildirilmeli)
   preNotifiedMissing Int?
+  /// Ön bildirimin toplu gönderim kampanyası (mailings; yumuşak referans). Kampanya başarısızsa yeniden gönderilebilir.
+  preNotificationCampaignId String?
   createdById    String
   createdByLabel String
   createdAt      DateTime       @default(now())

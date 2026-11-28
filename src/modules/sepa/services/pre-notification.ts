@@ -1,7 +1,7 @@
 import "server-only";
 
 import { getSepaCreditorSettings } from "@/modules/accounting/server";
-import { sendBulkMail } from "@/modules/mailings/server";
+import { isEmailChannelReady, listCampaignSummaries, sendBulkMail } from "@/modules/mailings/server";
 import { listSepaDebtorContacts } from "@/modules/members/server";
 import { getOrganizationProfile } from "@/modules/organization/server";
 import { listGuardianContactsForStudents } from "@/modules/students/server";
@@ -10,7 +10,7 @@ import { getDb } from "@/shared/db";
 import type { Recipient } from "@/shared/mailings/define";
 import { formatMoney } from "@/shared/money";
 
-import { debtorRefOf, formatPreNotificationLines, germanDate, groupPreNotifications, type PreNotificationContact } from "../lib/pre-notification";
+import { debtorRefOf, formatPreNotificationLines, germanDate, groupPreNotifications, isFailedCampaign, type PreNotificationContact } from "../lib/pre-notification";
 import type { Actor } from "./runs";
 
 export type PreNotificationTexts = {
@@ -22,7 +22,7 @@ export type PreNotificationTexts = {
 
 export type PreNotificationResult =
   | { ok: true; recipients: number; missing: number }
-  | { ok: false; error: "notOpen" | "alreadySent" | "unavailable" | "creditorId" | "noRecipients" };
+  | { ok: false; error: "notOpen" | "alreadySent" | "unavailable" | "channelNotConfigured" | "creditorId" | "noRecipients" };
 
 async function loadContacts(refs: { kind: "MEMBER" | "GUARDIAN"; id: string }[]): Promise<Map<string, PreNotificationContact>> {
   const usable = new Set(await listUsableModuleKeys());
@@ -48,6 +48,8 @@ async function loadContacts(refs: { kind: "MEMBER" | "GUARDIAN"; id: string }[])
 export async function sendPreNotifications(runId: string, actor: Actor, texts: PreNotificationTexts): Promise<PreNotificationResult> {
   const usable = new Set(await listUsableModuleKeys());
   if (!usable.has("mailings") || !usable.has("mail") || !usable.has("automation")) return { ok: false, error: "unavailable" };
+  // #673 review (P1): do not enqueue a campaign the worker would fail at once for lack of a configured channel.
+  if (!(await isEmailChannelReady())) return { ok: false, error: "channelNotConfigured" };
   const settings = await getSepaCreditorSettings();
   if (!settings.creditorId) return { ok: false, error: "creditorId" };
 
@@ -55,12 +57,13 @@ export async function sendPreNotifications(runId: string, actor: Actor, texts: P
   const run = await db.sepaDebitRun.findUnique({
     where: { id: runId },
     select: {
-      id: true, number: true, source: true, status: true, collectionDate: true, preNotifiedAt: true,
+      id: true, number: true, source: true, status: true, collectionDate: true, preNotifiedAt: true, preNotificationCampaignId: true,
       items: { select: { sourceKey: true, debtorKind: true, debtorId: true, amountCents: true, mandateReference: true, remittance: true }, orderBy: { endToEndId: "asc" } },
     },
   });
   if (!run || run.status !== "CREATED") return { ok: false, error: "notOpen" };
-  if (run.preNotifiedAt) return { ok: false, error: "alreadySent" };
+  // #673 review (P1): a pre-notification whose campaign failed as a whole may be sent again.
+  if (run.preNotifiedAt && !(await isResendable(run.preNotificationCampaignId))) return { ok: false, error: "alreadySent" };
 
   const items = run.items.map((item) => ({ ref: debtorRefOf(item, run.source), line: { amountCents: item.amountCents, mandateReference: item.mandateReference, remittance: item.remittance } }));
   const contacts = await loadContacts(items.flatMap((item) => (item.ref ? [item.ref] : [])));
@@ -68,7 +71,11 @@ export async function sendPreNotifications(runId: string, actor: Actor, texts: P
   if (!groups.length) return { ok: false, error: "noRecipients" };
 
   const now = new Date();
-  const claimed = await db.sepaDebitRun.updateMany({ where: { id: run.id, status: "CREATED", preNotifiedAt: null }, data: { preNotifiedAt: now } });
+  // Claim exactly the state that was checked: unsent, or the failed attempt seen above.
+  const claimed = await db.sepaDebitRun.updateMany({
+    where: { id: run.id, status: "CREATED", preNotifiedAt: run.preNotifiedAt, preNotificationCampaignId: run.preNotificationCampaignId },
+    data: { preNotifiedAt: now, preNotificationCampaignId: null },
+  });
   if (claimed.count !== 1) return { ok: false, error: "alreadySent" };
 
   const org = await getOrganizationProfile();
@@ -89,13 +96,37 @@ export async function sendPreNotifications(runId: string, actor: Actor, texts: P
     },
   }));
 
+  let sent: Awaited<ReturnType<typeof sendBulkMail>>;
   try {
-    const sent = await sendBulkMail({ moduleKey: "sepa", recipients, subject: texts.subject({ runNumber: run.number }), body: texts.body, actor });
-    await db.sepaDebitRun.update({ where: { id: run.id }, data: { preNotifiedCount: sent.recipients, preNotifiedMissing: missing } });
-    return { ok: true, recipients: sent.recipients, missing };
+    sent = await sendBulkMail({ moduleKey: "sepa", recipients, subject: texts.subject({ runNumber: run.number }), body: texts.body, actor });
   } catch (error) {
-    // Kuyruğa alınamadıysa sahiplenme geri bırakılır; yeniden denenebilir.
-    await db.sepaDebitRun.updateMany({ where: { id: run.id, preNotifiedAt: now }, data: { preNotifiedAt: null } });
+    // Nothing was enqueued: the claim is released, so the action can be retried.
+    await db.sepaDebitRun.updateMany({ where: { id: run.id, preNotifiedAt: now }, data: { preNotifiedAt: run.preNotifiedAt, preNotificationCampaignId: run.preNotificationCampaignId } });
     throw error;
   }
+  // #673 review (P2): the campaign is queued now. A failing bookkeeping update must never release the
+  // once-only claim, otherwise a retry would queue a second campaign and notify everyone twice.
+  try {
+    await db.sepaDebitRun.update({ where: { id: run.id }, data: { preNotifiedCount: sent.recipients, preNotifiedMissing: missing, preNotificationCampaignId: sent.id || null } });
+  } catch (error) {
+    console.error("[sepa] pre-notification bookkeeping failed:", error instanceof Error ? error.message : error);
+  }
+  return { ok: true, recipients: sent.recipients, missing };
+}
+
+/** Yeniden gönderilebilir mi: kampanya bütünüyle başarısız/iptal. Kimliği bilinmiyorsa (çift gönderim riski) hayır. */
+async function isResendable(campaignId: string | null): Promise<boolean> {
+  if (!campaignId) return false;
+  const [summary] = await listCampaignSummaries([campaignId]);
+  return summary ? isFailedCampaign(summary.status) : false;
+}
+
+export type PreNotificationDelivery = { status: string; total: number; sent: number; failed: number; resendable: boolean };
+
+/** Tahsilat ayrıntısı için ön bildirim kampanyasının teslim durumu. */
+export async function preNotificationDelivery(campaignId: string | null): Promise<PreNotificationDelivery | null> {
+  if (!campaignId || !(await listUsableModuleKeys()).includes("mailings")) return null;
+  const [summary] = await listCampaignSummaries([campaignId]);
+  if (!summary) return null;
+  return { status: summary.status, total: summary.recipientCount, sent: summary.sentCount, failed: summary.failedCount, resendable: isFailedCampaign(summary.status) };
 }

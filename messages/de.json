@@ -9655,7 +9655,8 @@
         "alreadySent": "Für diesen Lauf wurde die Vorabankündigung bereits versendet.",
         "unavailable": "Für die Vorabankündigung müssen die Module Kampagnen, E-Mail und Automatisierung aktiv sein.",
         "creditorId": "Gläubiger-ID fehlt (Buchhaltung → Rechnungen → Einstellungen).",
-        "noRecipients": "Kein Zahler mit E-Mail-Adresse; bitte die Vorabankündigung per Brief versenden."
+        "noRecipients": "Kein Zahler mit E-Mail-Adresse; bitte die Vorabankündigung per Brief versenden.",
+        "channelNotConfigured": "Der E-Mail-Kanal ist nicht konfiguriert (Kampagnen → Kanäle); die Vorabankündigung wurde nicht versendet."
       }
     },
     "access": {
@@ -9666,7 +9667,7 @@
       "organization": "Verwendet den Vereinsnamen in der Datei.",
       "system": "Prüft, ob die Quellmodule aktiv sind.",
       "online-forms": "Um Zahlungspflichtigen, die ein neues SEPA-Mandat brauchen, einen E-Signatur-Link über das bestehende Online-Formular zu senden und dessen Status anzuzeigen.",
-      "mailings": "Versendet vor dem Einzug die gesetzlich vorgesehene SEPA-Vorabankündigung per E-Mail an die Zahlungspflichtigen."
+      "mailings": "Versendet vor dem Einzug die gesetzlich vorgesehene SEPA-Vorabankündigung per E-Mail und liest deren Zustellstatus."
     },
     "health": {
       "title": "Mandatsprüfung und Rücklastschrift-Coach",
@@ -9764,7 +9765,11 @@
       "missingToast": "{missing} Zahler ohne E-Mail; bitte per Brief benachrichtigen.",
       "sentAt": "Versendet: {date} · {recipients} Zahler",
       "missing": "{missing} Zahler ohne E-Mail sind per Brief zu benachrichtigen.",
-      "late": "Die Fälligkeit liegt nur {days} Tage nach der Vorabankündigung; erforderlich sind mindestens {min} Tage (sofern keine kürzere Frist vereinbart ist, Fälligkeit verschieben)."
+      "late": "Die Fälligkeit liegt nur {days} Tage nach der Vorabankündigung; erforderlich sind mindestens {min} Tage (sofern keine kürzere Frist vereinbart ist, Fälligkeit verschieben).",
+      "delivery": "Zugestellt: {sent}/{total} · fehlgeschlagen: {failed}",
+      "failed": "Der Versand der Vorabankündigung ist fehlgeschlagen; nach Korrektur der Einstellungen kann erneut gesendet werden.",
+      "partial": "An {failed} Zahler konnte keine E-Mail zugestellt werden; bitte per Brief benachrichtigen.",
+      "resend": "Erneut senden"
     },
     "preNotificationMail": {
       "subject": "SEPA-Lastschrift: Vorabankündigung ({runNumber})",

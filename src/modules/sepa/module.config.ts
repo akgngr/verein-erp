@@ -24,7 +24,7 @@ export const moduleConfig: ModuleConfig = {
     // e-imza ile yetki yenileme bağlantısı (#521); kurulu değilse düğme gizlenir.
     { module: "online-forms", operations: ["read", "write"] },
     // #672: SEPA ön bildirimi (Vorabankündigung) e-postası; kurulu değilse düğme hata verir.
-    { module: "mailings", operations: ["write"] },
+    { module: "mailings", operations: ["read", "write"] },
     { module: "organization", operations: ["read"] },
     { module: "system", operations: ["read"] },
   ],

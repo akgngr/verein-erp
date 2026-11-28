@@ -79,3 +79,8 @@ export function germanDate(isoDay: string): string {
   const [year, month, day] = isoDay.split("-");
   return `${day}.${month}.${year}`;
 }
+
+/** Ön bildirim kampanyası bütünüyle başarısız/iptal mi (yeniden gönderilebilir)? */
+export function isFailedCampaign(status: string): boolean {
+  return status === "FAILED" || status === "CANCELLED";
+}

@@ -66,7 +66,7 @@ describe("SEPA pre-notification (#672)", () => {
 
   it("the service claims the run once, bypasses bulk-mail opt-out and never puts an IBAN in mail variables", () => {
     const src = readFileSync("src/modules/sepa/services/pre-notification.ts", "utf8");
-    assert.match(src, /updateMany\(\{ where: \{ id: run\.id, status: "CREATED", preNotifiedAt: null \}/);
+    assert.match(src, /where: \{ id: run\.id, status: "CREATED", preNotifiedAt: run\.preNotifiedAt, preNotificationCampaignId: run\.preNotificationCampaignId \}/);
     assert.match(src, /optOut: false/);
     assert.doesNotMatch(src, /ibanMasked|ibanHash|sepaIban|\biban\b/, "no IBAN field is read or sent");
     const runs = readFileSync("src/modules/sepa/services/runs.ts", "utf8");
@@ -76,5 +76,21 @@ describe("SEPA pre-notification (#672)", () => {
       assert.doesNotMatch(messages.preNotificationMail.body, /iban/i);
       for (const key of ["{name}", "{lines}", "{total}", "{collectionDate}", "{creditorId}", "{organization}"]) assert.ok(messages.preNotificationMail.body.includes(key), `${lang} body has ${key}`);
     }
+  });
+
+  it("#673 review: checks the channel first, allows a resend only after a failed campaign, and never releases the claim once queued", async () => {
+    const src = readFileSync("src/modules/sepa/services/pre-notification.ts", "utf8");
+    const ready = src.indexOf("isEmailChannelReady()");
+    const claim = src.indexOf("preNotifiedAt: now, preNotificationCampaignId: null");
+    assert.ok(ready > 0 && claim > ready, "channel check runs before the claim");
+    // The rollback lives only in the catch of sendBulkMail; the bookkeeping update has its own catch without it.
+    const enqueue = src.slice(src.indexOf("sent = await sendBulkMail("), src.indexOf("#673 review (P2)"));
+    assert.match(enqueue, /catch \(error\) \{[\s\S]*preNotifiedAt: run\.preNotifiedAt/);
+    const bookkeeping = src.slice(src.indexOf("#673 review (P2)"), src.indexOf("return { ok: true"));
+    assert.doesNotMatch(bookkeeping, /preNotifiedAt:/);
+    const { isFailedCampaign } = await import("../../src/modules/sepa/lib/pre-notification");
+    assert.equal(isFailedCampaign("FAILED"), true);
+    assert.equal(isFailedCampaign("CANCELLED"), true);
+    for (const status of ["SENDING", "DONE", "SCHEDULED", "DRAFT"]) assert.equal(isFailedCampaign(status), false);
   });
 });

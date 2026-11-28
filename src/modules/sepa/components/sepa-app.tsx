@@ -346,6 +346,7 @@ type RunDetail = {
   preNotifiedCount: number | null;
   preNotifiedMissing: number | null;
   preNotificationLeadDays: number;
+  preNotificationDelivery: { status: string; total: number; sent: number; failed: number; resendable: boolean } | null;
   items: {
     id: string;
     debtorName: string;
@@ -574,6 +575,8 @@ function PreNotificationPanel({ run, canSend }: { run: RunDetail; canSend: boole
   const format = useFormatter();
   const [pending, start] = useTransition();
   const late = run.preNotificationLeadDays < PRE_NOTIFICATION_MIN_DAYS;
+  const delivery = run.preNotificationDelivery;
+  const canResend = Boolean(delivery?.resendable);
   const send = () =>
     window.confirm(t("confirm")) &&
     start(async () => {
@@ -594,14 +597,21 @@ function PreNotificationPanel({ run, canSend }: { run: RunDetail; canSend: boole
         <p className="text-sm text-ink-500">{t("hint", { days: PRE_NOTIFICATION_MIN_DAYS })}</p>
       )}
       {run.preNotifiedMissing ? <p className="text-sm text-warning-700">{t("missing", { missing: run.preNotifiedMissing })}</p> : null}
+      {delivery ? (
+        <p className="text-sm text-ink-600">{t("delivery", { sent: delivery.sent, total: delivery.total, failed: delivery.failed })}</p>
+      ) : null}
+      {delivery?.resendable ? <p className="text-sm text-danger-600">{t("failed")}</p> : null}
+      {delivery && !delivery.resendable && delivery.failed > 0 ? (
+        <p className="text-sm text-warning-700">{t("partial", { failed: delivery.failed })}</p>
+      ) : null}
       {late && run.status === "CREATED" ? (
         <p className="text-sm text-warning-700">{t("late", { days: run.preNotificationLeadDays, min: PRE_NOTIFICATION_MIN_DAYS })}</p>
       ) : null}
-      {canSend && !run.preNotifiedAt ? (
+      {canSend && (!run.preNotifiedAt || canResend) ? (
         <div>
           <Button onPress={send} variant={actionVariant("primary", "flat")} isPending={pending}>
             {pending ? <Spinner size="sm" tone="current" /> : null}
-            {t("send")}
+            {canResend ? t("resend") : t("send")}
           </Button>
         </div>
       ) : null}
