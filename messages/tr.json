@@ -9657,6 +9657,10 @@
         "creditorId": "Gläubiger-ID eksik (Muhasebe → Faturalar → Ayarlar).",
         "noRecipients": "E-posta adresi olan ödeyici yok; ön bildirimi mektupla gönderin.",
         "channelNotConfigured": "E-posta kanalı yapılandırılmamış (Kampanyalar → Kanallar); ön bildirim gönderilmedi."
+      },
+      "camt": {
+        "tooLarge": "Dosya çok büyük (en fazla 950 KB). Bankanızın iade bildirimini (camt.054) veya daha kısa dönemli bir hesap özetini yükleyin.",
+        "format": "Dosya camt.053 veya camt.054 biçiminde değil."
       }
     },
     "access": {
@@ -9775,6 +9779,28 @@
       "subject": "SEPA-Lastschrift: Vorabankündigung ({runNumber})",
       "body": "Guten Tag {name},\n\nwir kündigen Ihnen hiermit den Einzug folgender Beträge per SEPA-Lastschrift an:\n\n{lines}\n\nGesamtbetrag: {total}\nFälligkeitstag: {collectionDate}\nGläubiger-ID: {creditorId}\n\nBitte sorgen Sie für ausreichende Deckung Ihres Kontos. Bei Fragen wenden Sie sich bitte an uns.\n\nMit freundlichen Grüßen\n{organization}",
       "line": "{amount} · Mandatsreferenz {mandateReference} · {remittance}"
+    },
+    "camtReturns": {
+      "title": "Banka iade dosyası (CAMT)",
+      "hint": "Bankanın camt.053 hesap özeti veya camt.054 bildirimini yükleyin. İade (Rücklastschrift) kayıtları EndToEndId ve tutara göre tahsilat kalemleriyle eşleşir; eşleşen kalemin ödemesi iptal edilir ve borç yeniden açılır.",
+      "file": "CAMT dosyası",
+      "upload": "Dosyayı işle",
+      "none": "Dosyada iade kaydı bulunamadı.",
+      "summary": "{returned} kalem iade edildi · {already} zaten iade · {manual} elle kontrol",
+      "endToEndId": "EndToEndId",
+      "code": "Kod",
+      "amount": "Tutar",
+      "fee": "Ücret",
+      "run": "Tahsilat",
+      "outcome": "Sonuç",
+      "outcomes": {
+        "returned": "İade edildi",
+        "alreadyReturned": "Zaten iade",
+        "notCollected": "Tahsil edilmemiş",
+        "amountMismatch": "Tutar farklı",
+        "unknown": "Eşleşme yok"
+      },
+      "tooLarge": "Dosya çok büyük (en fazla 950 KB). Bankanızın iade bildirimini (camt.054) veya daha kısa dönemli bir hesap özetini yükleyin."
     }
   },
   "social-login": {
