@@ -18,7 +18,7 @@ import {
 export const moduleConfig: ModuleConfig = {
   key: "members",
   // Modül sürümü: releases.json en üstteki sürümle aynı olmalı (modülde her değişiklikte artırın).
-  version: "1.17.0",
+  version: "1.18.0",
   label: "Üyeler",
   description: "Üye kayıtları, üyelik tipleri, aidat tahakkuk ve ödeme takibi.",
   category: "OFFICIAL",
@@ -30,6 +30,8 @@ export const moduleConfig: ModuleConfig = {
     { module: "member-portal", operations: ["read", "write"] },
     // Üye silinince diğer modüllerin onMemberDeleted kancalarını çalıştırır.
     { module: "system", operations: ["write"] },
+    // #674: aidat hatırlatma e-postası (toplu gönderim API'si) ve kampanya durumunun okunması.
+    { module: "mailings", operations: ["read", "write"] },
   ],
   // Kurulu ve yetkiliyse kullanılır (e-imza bağlantısı); yoksa düğme gizlenir.
   recommends: ["online-forms"],

@@ -521,6 +521,7 @@ async function createAndRun(input: { source: string; filter: Record<string, stri
       channel: "email",
       address: (row.email as string).trim().slice(0, 200),
       token: newTrackingToken(),
+      recipientKey: `${input.source}:${row.id}`.slice(0, 300),
       recipientName: row.name.slice(0, 200),
       vars: row.vars as Prisma.InputJsonValue,
     })),
@@ -597,6 +598,57 @@ export async function listCampaignSummaries(campaignIds: string[]) {
     where: { id: { in: campaignIds } },
     select: { id: true, subject: true, status: true, recipientCount: true, sentCount: true, failedCount: true },
   });
+}
+
+/** Return delivery outcomes for API recipients without exposing their stored addresses. */
+export async function getApiDeliveryOutcomes(
+  moduleKey: string,
+  recipients: { campaignId: string; recipientId: string; email: string | null }[],
+) {
+  const source = `${moduleKey}:api`;
+  const campaignIds = [...new Set(recipients.map((row) => row.campaignId))];
+  const outcomes = new Map<string, Map<string, { status: "sent"; sentAt: Date | null } | { status: "pending" | "retry" }>>();
+  if (!campaignIds.length) return outcomes;
+
+  const db = getDb();
+  const campaigns = await db.mailingCampaign.findMany({
+    where: { id: { in: campaignIds }, source },
+    select: { id: true, status: true },
+  });
+  const statusByCampaign = new Map(campaigns.map((row) => [row.id, row.status]));
+  const recipientKey = (id: string) => `${source}:${id}`.slice(0, 300);
+  const legacyAddress = (email: string) => email.trim().slice(0, 200);
+  const deliveries = await db.mailingDelivery.findMany({
+    where: {
+      campaignId: { in: campaigns.map((row) => row.id) },
+      OR: [
+        { recipientKey: { in: [...new Set(recipients.map((row) => recipientKey(row.recipientId)))] } },
+        // API campaigns created before recipient keys were recorded can only be matched by address.
+        { recipientKey: null, address: { in: [...new Set(recipients.flatMap((row) => row.email ? [legacyAddress(row.email)] : []))] } },
+      ],
+    },
+    select: { campaignId: true, recipientKey: true, address: true, status: true, sentAt: true, deliveredAt: true },
+  });
+  const byKey = new Map(deliveries.filter((row) => row.recipientKey).map((row) => [JSON.stringify([row.campaignId, row.recipientKey]), row]));
+  const byAddress = new Map(deliveries.filter((row) => !row.recipientKey).map((row) => [JSON.stringify([row.campaignId, row.address]), row]));
+
+  for (const row of recipients) {
+    const campaignStatus = statusByCampaign.get(row.campaignId);
+    const delivery = byKey.get(JSON.stringify([row.campaignId, recipientKey(row.recipientId)]))
+      ?? (row.email ? byAddress.get(JSON.stringify([row.campaignId, legacyAddress(row.email)])) : undefined);
+    const sent = delivery && ["SENT", "DELIVERED", "READ"].includes(delivery.status);
+    const retry = campaignStatus === "FAILED" || campaignStatus === "CANCELLED"
+      || (campaignStatus === "DONE" && delivery?.status === "FAILED");
+    let campaign = outcomes.get(row.campaignId);
+    if (!campaign) {
+      campaign = new Map();
+      outcomes.set(row.campaignId, campaign);
+    }
+    campaign.set(row.recipientId, sent
+      ? { status: "sent", sentAt: delivery.sentAt ?? delivery.deliveredAt }
+      : { status: retry ? "retry" : "pending" });
+  }
+  return outcomes;
 }
 
 /**

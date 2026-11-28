@@ -8074,6 +8074,35 @@
         "toastAdded": "Aidat satırı eklendi.",
         "toastUpdated": "Aidat satırı güncellendi.",
         "toastDeleted": "Aidat satırı silindi."
+      },
+      "reminders": {
+        "open": "Hatırlatma gönder",
+        "title": "Aidat hatırlatması {year}",
+        "description": "Açık aidatlar için ödeme hatırlatması veya ihtar e-postası gönderilir. Kademeler sırayla gider ve aynı kademe iki kez gönderilmez. E-postası olmayan üyelere mektupla bildirin.",
+        "level": "Kademe",
+        "levels": {
+          "1": "Ödeme hatırlatması",
+          "2": "1. ihtar",
+          "3": "Son ihtar"
+        },
+        "daysAfterDue": "Vadeden sonra en az (gün)",
+        "daysAfterLast": "Önceki hatırlatmadan sonra en az (gün)",
+        "includeSepa": "SEPA yetkisi olan üyeleri de dahil et",
+        "ready": "Gönderilecek",
+        "noEmail": "{count} üyenin e-postası yok",
+        "skip": {
+          "notDue": "Henüz süre dolmadı",
+          "tooSoon": "Önceki hatırlatma çok yeni",
+          "wrongLevel": "Başka kademede",
+          "sepa": "SEPA yetkisi var"
+        },
+        "letter": "mektup",
+        "check": "Kontrol et",
+        "send": "Gönder",
+        "cancel": "Vazgeç",
+        "confirm": "{count} üyeye hatırlatma e-postası gönderilsin mi?",
+        "sentToast": "{sent} hatırlatma kuyruğa alındı.",
+        "noEmailToast": "{count} üyenin e-postası yok; mektupla bildirin."
       }
     },
     "types": {
@@ -8164,7 +8193,12 @@
       "paymentNotFound2": "Ödeme bulunamadı.",
       "datesInvalid": "Tarihler tutarlı değil; işaretli alanları kontrol edin.",
       "exitDateRequired": "Ayrılan veya vefat eden üye için ayrılış tarihi girin.",
-      "paymentExceedsOpenDue": "Ödeme tutarı kalan açık aidat tutarını ({remaining} €) aşamaz."
+      "paymentExceedsOpenDue": "Ödeme tutarı kalan açık aidat tutarını ({remaining} €) aşamaz.",
+      "reminders": {
+        "unavailable": "Hatırlatma için Kampanyalar, E-posta ve Otomasyon modülleri açık olmalı.",
+        "channelNotConfigured": "E-posta kanalı yapılandırılmamış (Kampanyalar → Kanallar); hatırlatma gönderilmedi.",
+        "nothingToSend": "Bu kademe için gönderilecek (e-postası olan) aidat yok."
+      }
     },
     "corrections": {
       "title": "Bekleyen üye düzeltme talepleri",
@@ -8244,7 +8278,8 @@
       "paymentDateFuture": "Ödeme tarihi bugünden sonra olamaz.",
       "waiveHasPayments": "Önce ödemeleri iptal edin veya satırı muaf yapmayın.",
       "yearTooFarFuture": "Aidat yılı gelecek yıldan büyük olamaz.",
-      "yearTooOld": "Yıl 2000'den küçük olamaz."
+      "yearTooOld": "Yıl 2000'den küçük olamaz.",
+      "reminderLevel": "Geçersiz hatırlatma kademesi."
     },
     "module": {
       "label": "Üyeler",
@@ -8327,7 +8362,8 @@
       "organization": "Makbuz ve belgelerde dernek antetini kullanır.",
       "online-forms": "Üye sayfasından e-imza/uzaktan form bağlantısı göndermek, imzalı belgeleri göstermek ve üye silindiğinde bekleyen davetleri iptal etmek için.",
       "member-portal": "Üye silindiğinde o üyeye ait aktif üye portalı oturumlarını iptal eder.",
-      "system": "Bir üye silindiğinde diğer modüllerin o üyeye ait kişisel verilerini temizlemesini sağlar (ör. envanter ödünç kayıtlarını anonimleştirme)."
+      "system": "Bir üye silindiğinde diğer modüllerin o üyeye ait kişisel verilerini temizlemesini sağlar (ör. envanter ödünç kayıtlarını anonimleştirme).",
+      "mailings": "Aidat hatırlatma ve ihtar e-postalarını toplu gönderim altyapısıyla gönderir ve gönderim durumunu okur."
     },
     "permissions": {
       "memberPayments": {
@@ -8476,6 +8512,20 @@
     },
     "secretary": {
       "overdueDues": "{count} aidatın vadesi geçti"
+    },
+    "reminderMail": {
+      "level1": {
+        "subject": "Zahlungserinnerung: Mitgliedsbeitrag {year}",
+        "body": "Guten Tag {name},\n\nsicher ist es Ihrer Aufmerksamkeit entgangen: Ihr Mitgliedsbeitrag {year} (Mitgliedsnummer {membershipNumber}) war am {dueDate} fällig. Offen ist noch ein Betrag von {open}.\n\nBitte überweisen Sie den Betrag in den nächsten Tagen. Sollte sich Ihre Zahlung mit diesem Schreiben überschnitten haben, betrachten Sie es bitte als gegenstandslos.\n\nMit freundlichen Grüßen\n{organization}"
+      },
+      "level2": {
+        "subject": "1. Mahnung: Mitgliedsbeitrag {year}",
+        "body": "Guten Tag {name},\n\nleider konnten wir trotz unserer Zahlungserinnerung noch keinen Eingang Ihres Mitgliedsbeitrags {year} (Mitgliedsnummer {membershipNumber}, fällig am {dueDate}) feststellen. Offen ist ein Betrag von {open}.\n\nBitte begleichen Sie den Betrag innerhalb von 14 Tagen. Bei Fragen oder Zahlungsschwierigkeiten sprechen Sie uns gerne an.\n\nMit freundlichen Grüßen\n{organization}"
+      },
+      "level3": {
+        "subject": "Letzte Mahnung: Mitgliedsbeitrag {year}",
+        "body": "Guten Tag {name},\n\ntrotz zweifacher Erinnerung ist Ihr Mitgliedsbeitrag {year} (Mitgliedsnummer {membershipNumber}, fällig am {dueDate}) in Höhe von {open} weiterhin offen.\n\nBitte überweisen Sie den Betrag innerhalb von 14 Tagen. Andernfalls behält sich der Vorstand die in der Satzung vorgesehenen Maßnahmen vor.\n\nMit freundlichen Grüßen\n{organization}"
+      }
     }
   },
   "notifications": {
