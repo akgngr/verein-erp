@@ -102,6 +102,7 @@ export async function exportReceiptPdfHandler(
     memberName: `${payment.member.firstName} ${payment.member.lastName}`,
     memberNumber: payment.member.membershipNumber,
     dueYear: payment.dueYear,
+    duePurpose: payment.duePurpose,
     amountLabel: formatPdfMoney(Number(payment.amount.mul(100).toFixed(0)), lang),
     dueAmountLabel: due ? formatPdfMoney(Number(due.amountDue.mul(100).toFixed(0)), lang) : null,
     paidAtLabel: formatPdfDate(payment.paidAt, lang),

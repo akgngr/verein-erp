@@ -18,9 +18,10 @@ export type ReceiptPdfData = {
   memberName: string;
   memberNumber: string;
   dueYear: number;
+  duePurpose?: "ANNUAL" | "ADMISSION";
   /** "1.234,56 €" — handler formatPdfMoney ile üretir. */
   amountLabel: string;
-  /** Yıllık aidat tutarı (MemberDue satırı varsa makbuzda gösterilir). */
+  /** Aidat/kayıt ücreti tutarı (MemberDue satırı varsa makbuzda gösterilir). */
   dueAmountLabel?: string | null;
   paidAtLabel: string;
   methodLabel: string;
@@ -93,16 +94,25 @@ function InfoRow({ label, value }: { label: string; value: string }) {
 }
 
 export function ReceiptDocument({ data }: { data: ReceiptPdfData }) {
+  const isAdmission = data.duePurpose === "ADMISSION";
+  const headerTitle = isAdmission ? data.strings.headerTitleAdmission : data.strings.headerTitle;
+  const bodyText = isAdmission
+    ? data.strings.bodyLineAdmission(data.memberName, data.memberNumber, data.dueYear, data.amountLabel)
+    : data.strings.bodyLine(data.memberName, data.memberNumber, data.dueYear, data.amountLabel);
+  const dueAmountLabel = isAdmission
+    ? data.strings.labelDueAmountAdmission
+    : data.strings.labelDueAmount;
+
   return (
     <Document
-      title={`${data.strings.headerTitle} ${data.receiptNumber}`}
+      title={`${headerTitle} ${data.receiptNumber}`}
       author={data.organization.name}
       language={data.lang}
     >
       <Page size="A4" style={styles.page}>
         <Letterhead profile={data.organization} />
         <View style={styles.headerRow}>
-          <Text style={styles.headerTitle}>{data.strings.headerTitle}</Text>
+          <Text style={styles.headerTitle}>{headerTitle}</Text>
           {data.voidedAtLabel ? (
             <Text style={styles.voidedMark}>{data.strings.voidedMark}</Text>
           ) : null}
@@ -112,9 +122,7 @@ export function ReceiptDocument({ data }: { data: ReceiptPdfData }) {
           {data.strings.labelReceiptNumber}: {data.receiptNumber}
         </Text>
 
-        <Text style={styles.body}>
-          {data.strings.bodyLine(data.memberName, data.memberNumber, data.dueYear, data.amountLabel)}
-        </Text>
+        <Text style={styles.body}>{bodyText}</Text>
 
         {data.voidedAtLabel ? (
           <Text style={{ color: "#b91c1c", fontWeight: 700, marginBottom: 14 }}>
@@ -126,7 +134,7 @@ export function ReceiptDocument({ data }: { data: ReceiptPdfData }) {
           <InfoRow label={data.strings.labelPaidAt} value={data.paidAtLabel} />
           <InfoRow label={data.strings.labelMethod} value={data.methodLabel} />
           {data.dueAmountLabel ? (
-            <InfoRow label={data.strings.labelDueAmount} value={data.dueAmountLabel} />
+            <InfoRow label={dueAmountLabel} value={data.dueAmountLabel} />
           ) : null}
           <InfoRow
             label={data.strings.labelReference}

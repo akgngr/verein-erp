@@ -10,6 +10,7 @@ import {
 import { memberTypeConfigUpdateSchema } from "@/modules/members/schemas/member-type";
 import { dueAddSchema } from "@/modules/members/schemas/dues";
 import { paymentCreateSchema } from "@/modules/members/schemas/payment";
+import { RECEIPT_STRINGS } from "@/modules/members/pdf/strings";
 
 const d = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 
@@ -351,5 +352,26 @@ describe("Admission fee rules and schemas (#675)", () => {
     const bankReconcile = readFileSync("src/modules/members/services/bank-reconciliation.ts", "utf8");
     assert.match(bankReconcile, /duePurpose:\s*due\.purpose/);
     assert.match(bankReconcile, /recalculateDueStatus\(tx,\s*due\.memberId,\s*due\.year,\s*due\.purpose\)/);
+
+    const receiptPdf = readFileSync("src/modules/members/handlers/receipt-pdf.tsx", "utf8");
+    assert.match(receiptPdf, /duePurpose:\s*payment\.duePurpose/);
+    const receiptDoc = readFileSync("src/modules/members/pdf/receipt-document.tsx", "utf8");
+    assert.match(receiptDoc, /data\.duePurpose === "ADMISSION"/);
+  });
+
+  test("admission receipt PDF strings distinguish Aufnahmegebühr / kayıt ücreti from annual dues", () => {
+    assert.match(RECEIPT_STRINGS.de.headerTitleAdmission, /AUFNAHMEGEBÜHR/);
+    assert.equal(RECEIPT_STRINGS.de.labelDueAmountAdmission, "Aufnahmegebühr");
+    assert.match(
+      RECEIPT_STRINGS.de.bodyLineAdmission("Max Muster", "UYE-2026-0001", 2026, "25,00 €"),
+      /Aufnahmegebühr/,
+    );
+
+    assert.match(RECEIPT_STRINGS.tr.headerTitleAdmission, /KAYIT ÜCRETİ/);
+    assert.equal(RECEIPT_STRINGS.tr.labelDueAmountAdmission, "Kayıt ücreti");
+    assert.match(
+      RECEIPT_STRINGS.tr.bodyLineAdmission("Ayşe Örnek", "UYE-2026-0001", 2026, "25,00 €"),
+      /kayıt ücreti/,
+    );
   });
 });
