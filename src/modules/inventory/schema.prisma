@@ -21,6 +21,7 @@ model InventoryItem {
   inspectionIntervalMonths Int?
   loans                    InventoryLoan[]
   maintenances             InventoryMaintenance[]
+  photos                   InventoryPhoto[]
 
   @@index([category])
   @@index([status])
@@ -66,4 +67,27 @@ model InventoryMaintenance {
   @@index([itemId])
   @@index([performedAt])
   @@map("inventory_maintenances")
+}
+
+model InventoryCategory {
+  key       String  @id
+  nameTr    String
+  nameDe    String
+  isActive  Boolean @default(true)
+
+  @@map("inventory_categories")
+}
+
+model InventoryPhoto {
+  id          String        @id @default(uuid())
+  itemId      String
+  item        InventoryItem @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  storagePath String        @unique
+  mimeType    String
+  size        Int
+  createdAt   DateTime      @default(now())
+  deletedAt   DateTime?
+
+  @@index([itemId, deletedAt, createdAt])
+  @@map("inventory_photos")
 }

@@ -13,7 +13,7 @@ Dernek demirbaşları, teknik ekipmanlar ve zimmet kayıtlarının takibi.
 |---|---|
 | Anahtar | `inventory` |
 | Tür | Resmî modül |
-| Sürüm | 1.3.0 |
+| Sürüm | 1.4.0 |
 | Sayfalar | `/inventory`, `/inventory/bakim-ve-zimmet`, `/inventory/kategoriler` |
 
 ## Diğer modüllere erişim
@@ -41,6 +41,12 @@ Asistanın bu modülde kullanabildiği araçlar (bkz. [Yapay zekâ asistanı](/k
 `get_inventory_overview` · `list_inventory_items` · `propose_delete_inventory_item` · `propose_inventory_item` · `propose_inventory_status`
 
 ## Sürüm notları
+
+### 1.4.0 — Envanter fotoğrafları ve düzenlenebilir kategoriler
+
+_2026-11-28_
+
+- **Yeni:** Her öğe için beş fotoğrafa kadar yüklenebilir. Yöneticiler kategori adlarını ve etkinlik durumunu yönetebilir.
 
 ### 1.3.0 — Ödünç/zimmet geçmişi ve DGUV V3 / TÜV bakım takvimi (#589)
 
@@ -89,10 +95,4 @@ _2026-11-18_
 
 - **İyileştirme:** Düğme ve bağlantılar ortak arayüz kitine taşındı. Görünüm ve davranış değişmedi.
 
-### 1.1.8 — Ortak UI bileşenleri (iç değişiklik)
-
-_2026-11-17_
-
-- **İyileştirme:** Form alanları, pencereler, sekmeler, rozetler ve yükleme göstergeleri ortak UI kitine taşındı; görünüm ve davranış değişmez.
-
-Daha eski 9 herkese açık sürüm notu.
+Daha eski 10 herkese açık sürüm notu.

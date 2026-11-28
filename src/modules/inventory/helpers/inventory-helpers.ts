@@ -78,7 +78,7 @@ function parsePositiveInt(value: string | undefined, fallback: number, max?: num
   return max !== undefined ? Math.min(parsed, max) : parsed;
 }
 
-export function parseInventoryFilters(params: InventorySearchParams): InventoryFilters {
+export function parseInventoryFilters(params: InventorySearchParams, categoryKeys: readonly string[] = INVENTORY_CATEGORIES): InventoryFilters {
   // Param names follow the shared DataTable URL state: q, filter.<key>, sort, dir, page, pageSize.
   const category = getSingleParam(params["filter.category"]);
   const status = getSingleParam(params["filter.status"]);
@@ -90,7 +90,7 @@ export function parseInventoryFilters(params: InventorySearchParams): InventoryF
 
   return {
     search: (getSingleParam(params.q) ?? "").trim(),
-    category: isInventoryCategory(category) ? category : null,
+    category: category && categoryKeys.includes(category) ? category : null,
     status: isInventoryStatus(status) ? status : null,
     sort: requestedSort ?? DEFAULT_INVENTORY_SORT,
     direction: requestedDirection ?? DEFAULT_INVENTORY_SORT_DIRECTION,

@@ -1,5 +1,8 @@
 "use server";
 
+import { isActiveInventoryCategory } from "../services/categories";
+import { cleanDeletedInventoryPhotos, lockInventoryItem } from "../services/photos";
+
 import { revalidatePath } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { getDb } from "@/shared/db";
@@ -86,6 +89,7 @@ export async function createInventoryAction(input: unknown): Promise<InventoryAc
     if (!parsed.success) return { ok: false, error: "validation" };
 
     const data = toInventoryWriteData(parsed.data);
+    if (!(await isActiveInventoryCategory(data.category))) return { ok: false, error: "validation" };
     if (!(await canWriteAssetChange(user.role, null, data))) return { ok: false, error: "assetForbidden" };
 
     const created = await getDb().inventoryItem.create({ data, select: { id: true, ...AUDIT_SELECT } });
@@ -111,6 +115,7 @@ export async function updateInventoryAction(input: unknown): Promise<InventoryAc
     if (!before) return { ok: false, error: "notFound" };
 
     const data = toInventoryWriteData(values);
+    if (before.category !== data.category && !(await isActiveInventoryCategory(data.category))) return { ok: false, error: "validation" };
     if (!(await canWriteAssetChange(user.role, before, data))) return { ok: false, error: "assetForbidden" };
 
     const after = await getDb().inventoryItem.update({ where: { id }, data, select: AUDIT_SELECT });
@@ -159,11 +164,18 @@ export async function deleteInventoryAction(input: unknown): Promise<InventoryAc
     if (!before) return { ok: false, error: "notFound" };
     if (!(await canWriteAssetChange(user.role, before, null))) return { ok: false, error: "assetForbidden" };
 
-    const result = await getDb().inventoryItem.updateMany({
-      where: { id, deletedAt: null },
-      data: { deletedAt: new Date(), deletedById: user.id },
+    const result = await getDb().$transaction(async (tx) => {
+      await lockInventoryItem(tx, id);
+      const deletedAt = new Date();
+      const updated = await tx.inventoryItem.updateMany({
+        where: { id, deletedAt: null },
+        data: { deletedAt, deletedById: user.id },
+      });
+      if (updated.count) await tx.inventoryPhoto.updateMany({ where: { itemId: id, deletedAt: null }, data: { deletedAt } });
+      return updated;
     });
     if (result.count !== 1) return { ok: false, error: "notFound" };
+    await cleanDeletedInventoryPhotos(id);
     await syncItemToAccounting(id, { deleted: true });
     await auditInventory(user, "DELETE", id, before, null);
 

@@ -6295,6 +6295,27 @@
       "accounting": "İşaretli eşyaları muhasebede demirbaş (AfA) olarak açar ve senkron tutar.",
       "members": "Zimmet kaydında dernek üyesi seçebilmek için üye listesini okur.",
       "system": "Muhasebe modülünün etkin olup olmadığını okur."
+    },
+    "categoryEditor": {
+      "nameTr": "Türkçe ad",
+      "nameDe": "Almanca ad",
+      "active": "Etkin",
+      "inactive": "Pasif",
+      "add": "Kategori ekle",
+      "edit": "Kategoriyi düzenle",
+      "save": "Kaydet",
+      "saved": "Kategori kaydedildi."
+    },
+    "photos": {
+      "title": "Fotoğraflar ({count}/{limit})",
+      "back": "Envantere dön",
+      "alt": "Envanter fotoğrafı {number}",
+      "remove": "Fotoğrafı sil",
+      "upload": "Fotoğraf yükle",
+      "limit": "Fotoğraf sınırına ulaşıldı.",
+      "invalid": "En fazla 5 MB boyutunda JPEG, PNG veya WebP yükleyin.",
+      "failed": "Fotoğraf işlemi başarısız oldu.",
+      "saved": "Fotoğraflar güncellendi."
     }
   },
   "mail": {

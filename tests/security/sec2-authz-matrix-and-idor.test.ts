@@ -132,6 +132,7 @@ test("SEC2 IDOR: every module with [id] record pages enforces permission/ownersh
     "donations",
     "feedback",
     "grants",
+    "inventory",
     "meetings",
     "members",
     "sepa",
