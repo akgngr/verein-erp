@@ -2,6 +2,26 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security.",
   "releases": [
     {
+      "version": "1.5.0",
+      "date": "2026-11-28",
+      "title": {
+        "tr": "CAMT iade dosyasıyla otomatik Rücklastschrift",
+        "de": "Automatische Rücklastschriften aus CAMT-Dateien"
+      },
+      "changes": [
+        {
+          "type": "feature",
+          "tr": "Bankanın camt.053/054 dosyası yüklenince iade (Rücklastschrift) kayıtları EndToEndId ve tutarla tahsilat kalemlerine eşlenir; ödeme iptal edilir, borç yeniden açılır, iade kodu ve banka ücreti kaydedilir. Eşleşmeyenler elle kontrol için listelenir.",
+          "de": "Nach dem Hochladen der camt.053/054-Datei der Bank werden Rücklastschriften über EndToEndId und Betrag den Positionen zugeordnet; die Zahlung wird storniert, die Forderung wieder geöffnet und Rückgabecode sowie Bankgebühr gespeichert. Nicht zugeordnete Einträge werden zur manuellen Prüfung aufgelistet."
+        },
+        {
+          "type": "security",
+          "tr": "Dosya yalnız iade bilgisi için okunur (ad ve IBAN alınmaz, DTD/varlık çözümlemesi yok); denetim kaydı yalnız sayıları tutar.",
+          "de": "Die Datei wird nur auf Rückgabeinformationen gelesen (keine Namen und IBANs, keine DTD-/Entity-Auflösung); das Audit-Protokoll enthält nur Anzahlen."
+        }
+      ]
+    },
+    {
       "version": "1.4.0",
       "date": "2026-11-28",
       "title": {
