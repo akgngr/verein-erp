@@ -9638,7 +9638,14 @@
       "renewalTarget": "Für diesen Eintrag wurde keine Person gefunden.",
       "renewalForbidden": "Sie dürfen dieser Person keinen Formular-Link senden.",
       "renewalNoAddress": "Für diesen Kanal gibt es keine Adresse.",
-      "renewalFailed": "Der Link konnte nicht gesendet werden."
+      "renewalFailed": "Der Link konnte nicht gesendet werden.",
+      "preNotification": {
+        "notOpen": "Eine Vorabankündigung ist nur für erstellte (noch nicht eingereichte) Läufe möglich.",
+        "alreadySent": "Für diesen Lauf wurde die Vorabankündigung bereits versendet.",
+        "unavailable": "Für die Vorabankündigung müssen die Module Kampagnen, E-Mail und Automatisierung aktiv sein.",
+        "creditorId": "Gläubiger-ID fehlt (Buchhaltung → Rechnungen → Einstellungen).",
+        "noRecipients": "Kein Zahler mit E-Mail-Adresse; bitte die Vorabankündigung per Brief versenden."
+      }
     },
     "access": {
       "accounting": "Liest Vereins-IBAN und Gläubiger-ID.",
@@ -9647,7 +9654,8 @@
       "students": "Liest das SEPA-Mandat der zahlenden Erziehungsberechtigten.",
       "organization": "Verwendet den Vereinsnamen in der Datei.",
       "system": "Prüft, ob die Quellmodule aktiv sind.",
-      "online-forms": "Um Zahlungspflichtigen, die ein neues SEPA-Mandat brauchen, einen E-Signatur-Link über das bestehende Online-Formular zu senden und dessen Status anzuzeigen."
+      "online-forms": "Um Zahlungspflichtigen, die ein neues SEPA-Mandat brauchen, einen E-Signatur-Link über das bestehende Online-Formular zu senden und dessen Status anzuzeigen.",
+      "mailings": "Versendet vor dem Einzug die gesetzlich vorgesehene SEPA-Vorabankündigung per E-Mail an die Zahlungspflichtigen."
     },
     "health": {
       "title": "Mandatsprüfung und Rücklastschrift-Coach",
@@ -9735,6 +9743,22 @@
         "CANCELLED": "Link storniert ({date})",
         "EXPIRED": "Link abgelaufen ({date})"
       }
+    },
+    "preNotification": {
+      "title": "Vorabankündigung (Pre-Notification)",
+      "hint": "SEPA-Regel: Zahlungspflichtige müssen mindestens {days} Tage vor Fälligkeit über Betrag und Termin informiert werden. Positionen desselben Zahlers werden in einer E-Mail gebündelt.",
+      "send": "Vorabankündigung senden",
+      "confirm": "Vorabankündigung per E-Mail an die Zahler senden? Je Lauf wird nur einmal versendet.",
+      "sentToast": "Vorabankündigung für {recipients} Zahler in die Warteschlange gestellt.",
+      "missingToast": "{missing} Zahler ohne E-Mail; bitte per Brief benachrichtigen.",
+      "sentAt": "Versendet: {date} · {recipients} Zahler",
+      "missing": "{missing} Zahler ohne E-Mail sind per Brief zu benachrichtigen.",
+      "late": "Die Fälligkeit liegt nur {days} Tage nach der Vorabankündigung; erforderlich sind mindestens {min} Tage (sofern keine kürzere Frist vereinbart ist, Fälligkeit verschieben)."
+    },
+    "preNotificationMail": {
+      "subject": "SEPA-Lastschrift: Vorabankündigung ({runNumber})",
+      "body": "Guten Tag {name},\n\nwir kündigen Ihnen hiermit den Einzug folgender Beträge per SEPA-Lastschrift an:\n\n{lines}\n\nGesamtbetrag: {total}\nFälligkeitstag: {collectionDate}\nGläubiger-ID: {creditorId}\n\nBitte sorgen Sie für ausreichende Deckung Ihres Kontos. Bei Fragen wenden Sie sich bitte an uns.\n\nMit freundlichen Grüßen\n{organization}",
+      "line": "{amount} · Mandatsreferenz {mandateReference} · {remittance}"
     }
   },
   "social-login": {

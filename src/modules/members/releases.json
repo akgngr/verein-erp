@@ -2,6 +2,21 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security. appVersion: uygulama sürümü (isteğe bağlı).",
   "releases": [
     {
+      "version": "1.17.0",
+      "date": "2026-11-28",
+      "title": {
+        "tr": "SEPA ön bildirimi için iletişim bilgisi",
+        "de": "Kontaktdaten für die SEPA-Vorabankündigung"
+      },
+      "changes": [
+        {
+          "type": "feature",
+          "tr": "SEPA modülü ön bildirim (Vorabankündigung) e-postası için borçlu üyenin e-postasını ve hesap sahibi adını okuyabilir (yalnız okuma).",
+          "de": "Das SEPA-Modul kann für die Vorabankündigung E-Mail-Adresse und Kontoinhaber des Mitglieds lesen (nur lesend)."
+        }
+      ]
+    },
+    {
       "version": "1.16.3",
       "date": "2026-11-28",
       "title": {

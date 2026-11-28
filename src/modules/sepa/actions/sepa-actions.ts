@@ -16,6 +16,7 @@ import { sepaPermissions } from "../permissions";
 import { DEFAULT_MAX_RETURNS, RETURN_CODE_LIST } from "../lib/mandate-health";
 import { isValidCollectionDate } from "../lib/pain008";
 import { mandateHealth } from "../services/health";
+import { sendPreNotifications } from "../services/pre-notification";
 import { cancelRun, candidates, createRun, creditorProblems, markCollected, markReturned, previewRun } from "../services/runs";
 
 const id = z.string().min(1).max(64);
@@ -67,6 +68,38 @@ export async function markCollectedAction(input: unknown): Promise<ActionResult<
       await audit({ action: "UPDATE", entity: "SepaDebitRun", entityId: input.id, after: { collectedAt: input.collectedAt } });
       revalidatePath(`/muhasebe/sepa/${input.id}`);
       return null;
+    },
+  })(input);
+}
+
+const PRE_NOTIFICATION_ERRORS = {
+  notOpen: "sepa.errors.preNotification.notOpen",
+  alreadySent: "sepa.errors.preNotification.alreadySent",
+  unavailable: "sepa.errors.preNotification.unavailable",
+  creditorId: "sepa.errors.preNotification.creditorId",
+  noRecipients: "sepa.errors.preNotification.noRecipients",
+} as const;
+
+/**
+ * #672: SEPA ön bildirimi (Vorabankündigung). E-posta Almanca gider (tahsilat metinleriyle aynı); gövde yer tutucuları
+ * kişi başına toplu gönderimde doldurulur. Denetim kaydı yalnız sayıları tutar.
+ */
+export async function sendPreNotificationAction(input: unknown): Promise<ActionResult<{ recipients: number; missing: number }>> {
+  return createAction({
+    permission: { definition: sepaPermissions, action: "update" },
+    schema: z.object({ id }),
+    handler: async ({ input, user, audit }) => {
+      const t = await getTranslations({ locale: "de", namespace: "sepa.preNotificationMail" });
+      const placeholders = { name: "{name}", lines: "{lines}", total: "{total}", collectionDate: "{collectionDate}", creditorId: "{creditorId}", organization: "{organization}" };
+      const result = await sendPreNotifications(input.id, actorOf(user), {
+        subject: ({ runNumber }) => t("subject", { runNumber }),
+        body: t("body", placeholders),
+        line: (vars) => t("line", vars),
+      });
+      if (!result.ok) throw new ActionError(PRE_NOTIFICATION_ERRORS[result.error]);
+      await audit({ action: "UPDATE", entity: "SepaDebitRun", entityId: input.id, after: { preNotified: true, recipients: result.recipients, missing: result.missing } });
+      revalidatePath(`/muhasebe/sepa/${input.id}`);
+      return { recipients: result.recipients, missing: result.missing };
     },
   })(input);
 }

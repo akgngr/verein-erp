@@ -9638,7 +9638,14 @@
       "renewalTarget": "Bu kayıt için kişi bulunamadı.",
       "renewalForbidden": "Bu kişiye form bağlantısı gönderme yetkiniz yok.",
       "renewalNoAddress": "Bu kanal için adres yok.",
-      "renewalFailed": "Bağlantı gönderilemedi."
+      "renewalFailed": "Bağlantı gönderilemedi.",
+      "preNotification": {
+        "notOpen": "Ön bildirim yalnız oluşturulmuş (bankaya gönderilmemiş) tahsilatlarda gönderilebilir.",
+        "alreadySent": "Bu tahsilat için ön bildirim zaten gönderildi.",
+        "unavailable": "Ön bildirim için Kampanyalar, E-posta ve Otomasyon modülleri açık olmalı.",
+        "creditorId": "Gläubiger-ID eksik (Muhasebe → Faturalar → Ayarlar).",
+        "noRecipients": "E-posta adresi olan ödeyici yok; ön bildirimi mektupla gönderin."
+      }
     },
     "access": {
       "accounting": "Derneğin IBAN'ını ve Gläubiger-ID'yi okur.",
@@ -9647,7 +9654,8 @@
       "students": "Kurs ücretinin ödeyicisi olan velinin SEPA yetkisini okur.",
       "organization": "Dosyada derneğin adını kullanır.",
       "system": "Kaynak modüllerin açık olup olmadığını kontrol eder.",
-      "online-forms": "Yeni SEPA yetkisi gereken borçlulara mevcut çevrimiçi form üzerinden e-imza bağlantısı göndermek ve bağlantının durumunu göstermek için."
+      "online-forms": "Yeni SEPA yetkisi gereken borçlulara mevcut çevrimiçi form üzerinden e-imza bağlantısı göndermek ve bağlantının durumunu göstermek için.",
+      "mailings": "Tahsilattan önce borçlulara yasal SEPA ön bildirimi (Vorabankündigung) e-postası gönderir."
     },
     "health": {
       "title": "Mandat sağlığı ve iade koçu",
@@ -9735,6 +9743,22 @@
         "CANCELLED": "Bağlantı iptal edildi ({date})",
         "EXPIRED": "Bağlantının süresi doldu ({date})"
       }
+    },
+    "preNotification": {
+      "title": "Ön bildirim (Vorabankündigung)",
+      "hint": "SEPA kuralı: borçlulara vadeden en az {days} gün önce tutar ve vade bildirilmelidir. Aynı ödeyicinin kalemleri tek e-postada toplanır.",
+      "send": "Ön bildirim gönder",
+      "confirm": "Ödeyicilere ön bildirim e-postası gönderilsin mi? Her tahsilat için yalnız bir kez gönderilir.",
+      "sentToast": "{recipients} ödeyiciye ön bildirim kuyruğa alındı.",
+      "missingToast": "{missing} ödeyicinin e-postası yok; mektupla bildirin.",
+      "sentAt": "Gönderildi: {date} · {recipients} ödeyici",
+      "missing": "E-postası olmayan {missing} ödeyici mektupla bilgilendirilmeli.",
+      "late": "Vade ön bildirimden yalnız {days} gün sonra; en az {min} gün olmalı (borçluyla daha kısa süre kararlaştırılmadıysa vadeyi erteleyin)."
+    },
+    "preNotificationMail": {
+      "subject": "SEPA-Lastschrift: Vorabankündigung ({runNumber})",
+      "body": "Guten Tag {name},\n\nwir kündigen Ihnen hiermit den Einzug folgender Beträge per SEPA-Lastschrift an:\n\n{lines}\n\nGesamtbetrag: {total}\nFälligkeitstag: {collectionDate}\nGläubiger-ID: {creditorId}\n\nBitte sorgen Sie für ausreichende Deckung Ihres Kontos. Bei Fragen wenden Sie sich bitte an uns.\n\nMit freundlichen Grüßen\n{organization}",
+      "line": "{amount} · Mandatsreferenz {mandateReference} · {remittance}"
     }
   },
   "social-login": {

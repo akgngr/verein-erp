@@ -20,8 +20,10 @@ import {
   markCollectedAction,
   markReturnedAction,
   previewRunAction,
+  sendPreNotificationAction,
 } from "../actions/sepa-actions";
 import { RETURN_CODE_LIST } from "../lib/mandate-health";
+import { PRE_NOTIFICATION_MIN_DAYS } from "../lib/pre-notification";
 
 type Preview = Extract<
   Awaited<ReturnType<typeof previewRunAction>>,
@@ -340,6 +342,10 @@ type RunDetail = {
   collectionDate: string;
   collectedAt: string | null;
   totalCents: number;
+  preNotifiedAt: string | null;
+  preNotifiedCount: number | null;
+  preNotifiedMissing: number | null;
+  preNotificationLeadDays: number;
   items: {
     id: string;
     debtorName: string;
@@ -406,6 +412,9 @@ export function SepaRunDetail({
       </div>
       {run.status === "CREATED" ? (
         <p className="text-sm text-ink-500">{t("uploadHint")}</p>
+      ) : null}
+      {run.status === "CREATED" || run.preNotifiedAt ? (
+        <PreNotificationPanel run={run} canSend={run.status === "CREATED" && can.update} />
       ) : null}
       {run.status === "CREATED" && can.update ? (
         <div className="flex flex-wrap items-end gap-2">
@@ -554,5 +563,48 @@ export function SepaRunDetail({
         </p>
       ) : null}
     </div>
+  );
+}
+
+/** #672: SEPA ön bildirimi (Vorabankündigung) durumu ve gönderimi. */
+function PreNotificationPanel({ run, canSend }: { run: RunDetail; canSend: boolean }) {
+  const t = useTranslations("sepa.preNotification");
+  const translate = useTranslateMessage();
+  const router = useRouter();
+  const format = useFormatter();
+  const [pending, start] = useTransition();
+  const late = run.preNotificationLeadDays < PRE_NOTIFICATION_MIN_DAYS;
+  const send = () =>
+    window.confirm(t("confirm")) &&
+    start(async () => {
+      const response = await sendPreNotificationAction({ id: run.id });
+      if (!response.ok) return void notify.error(translate(response.error));
+      notify.success(t("sentToast", { recipients: response.data.recipients }));
+      if (response.data.missing > 0) notify.warning(t("missingToast", { missing: response.data.missing }));
+      router.refresh();
+    });
+  return (
+    <section className="flex flex-col gap-2 rounded-lg border border-ink-200 p-3">
+      <h2 className="text-sm font-semibold">{t("title")}</h2>
+      {run.preNotifiedAt ? (
+        <p className="text-sm text-ink-600">
+          {t("sentAt", { date: format.dateTime(new Date(run.preNotifiedAt), { dateStyle: "medium", timeStyle: "short" }), recipients: run.preNotifiedCount ?? 0 })}
+        </p>
+      ) : (
+        <p className="text-sm text-ink-500">{t("hint", { days: PRE_NOTIFICATION_MIN_DAYS })}</p>
+      )}
+      {run.preNotifiedMissing ? <p className="text-sm text-warning-700">{t("missing", { missing: run.preNotifiedMissing })}</p> : null}
+      {late && run.status === "CREATED" ? (
+        <p className="text-sm text-warning-700">{t("late", { days: run.preNotificationLeadDays, min: PRE_NOTIFICATION_MIN_DAYS })}</p>
+      ) : null}
+      {canSend && !run.preNotifiedAt ? (
+        <div>
+          <Button onPress={send} variant={actionVariant("primary", "flat")} isPending={pending}>
+            {pending ? <Spinner size="sm" tone="current" /> : null}
+            {t("send")}
+          </Button>
+        </div>
+      ) : null}
+    </section>
   );
 }

@@ -48,6 +48,19 @@ export async function listDebitableDues(year: number): Promise<DebitableDue[]> {
     .filter((due) => due.openCents > 0);
 }
 
+/** SEPA ön bildirimi (Vorabankündigung) için: üye e-posta ve hitap adı. Silinmiş üyeler dönmez. */
+export type SepaDebtorContact = { memberId: string; name: string; email: string | null };
+
+export async function listSepaDebtorContacts(memberIds: string[]): Promise<SepaDebtorContact[]> {
+  const ids = [...new Set(memberIds.filter(Boolean))].slice(0, 5000);
+  if (!ids.length) return [];
+  const rows = await getDb().member.findMany({
+    where: { id: { in: ids }, deletedAt: null },
+    select: { id: true, firstName: true, lastName: true, email: true, sepaAccountHolder: true },
+  });
+  return rows.map((row) => ({ memberId: row.id, name: row.sepaAccountHolder?.trim() || `${row.firstName} ${row.lastName}`.trim(), email: row.email?.trim() || null }));
+}
+
 /**
  * Tahsil edilen SEPA kalemlerini aidat ödemesi olarak kaydeder (makbuz numarasıyla) ve aidat durumunu günceller.
  * Aynı referansla daha önce kaydedilmiş kalem atlanır (çift kayıt yok). Döner: oluşan makbuz numaraları.
