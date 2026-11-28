@@ -13,7 +13,7 @@ Tüm modüller için ortak e-posta gönderim altyapısı, SMTP ayarları ve gön
 |---|---|
 | Anahtar | `mail` |
 | Tür | Çekirdek (her zaman açık) |
-| Sürüm | 1.6.1 |
+| Sürüm | 1.6.3 |
 | Sayfalar | `/mail`, `/mail/gelen-kutusu`, `/mail/kayitlar` |
 
 ## Diğer modüllere erişim
@@ -40,11 +40,17 @@ Roller ve izinler **Ayarlar → Roller** ekranından değiştirilebilir; tablo k
 
 ## Sürüm notları
 
-### 1.6.1 — Kişisel veri içermeyen gönderim kaydı
+### 1.6.3 — Kişisel veri içermeyen gönderim kaydı
 
 _2026-11-28_
 
 - **Yeni:** Programatik gönderimler alıcı ve içerik bilgilerini kaydetmeden gönderim durumunu izleyebilir.
+
+### 1.6.2 — Programatik e-postalar için PDF eki
+
+_2026-11-28_
+
+- **Yeni:** Sunucu tarafı gönderim çağrıları doğrulanmış PDF eki kabul eder.
 
 ### 1.6.0 — Evrak Kayıta aktarım ve zamanlanmış IMAP kontrolü (#631)
 
@@ -84,13 +90,4 @@ _2026-11-20_
 
 - **Yeni:** Sınıflamaya rıza veren kullanıcılar, öneri yapılabilecek yeni e-postalar için bildirim alır (gönderen ve konu olmadan).
 
-### 1.5.0 — Sekreter: gelen posta sınıflaması ve taslaklar
-
-_2026-11-19_
-
-- **Yeni:** Yönetici açarsa gelen e-postalar yalnız konu satırı ve ek türüne göre yerel kurallarla sınıflanır (fatura, toplantı, üyelik, bağış, soru). Gövde okunmaz, harici yapay zekâya veri gitmez.
-- **Yeni:** Rıza veren kullanıcıya sekreter yanıt taslağı veya görev önerir. Taslak boş açılır; e-posta yalnız metni yazıp ayrıca "Gönder" dediğinizde gider.
-- **Yeni:** Otomasyonlar için yeni olay: "Gelen kutusuna e-posta geldiğinde" (yalnız kimlik, kaynak, ek sayısı ve sınıf).
-- **Güvenlik:** Taslak metni şifreli saklanır, gönderimden sonra silinir; rıza geri alınınca açık taslaklar da silinir.
-
-Daha eski 15 herkese açık sürüm notu.
+Daha eski 16 herkese açık sürüm notu.

@@ -32,7 +32,11 @@ const maxReturns = z.number().int().min(1).max(10).default(DEFAULT_MAX_RETURNS);
 const actorOf = (user: { id: string; name: string; email: string }) => ({ id: user.id, label: buildUserLabel(user.name, user.email) });
 async function labels() {
   const t = await getTranslations({ locale: "de", namespace: "sepa.remittance" });
-  return { dues: (year: number) => t("dues", { year }), course: (code: string, label: string) => t("course", { code, label }) };
+  return {
+    dues: (year: number) => t("dues", { year }),
+    admission: (year: number) => t("admission", { year }),
+    course: (code: string, label: string) => t("course", { code, label }),
+  };
 }
 
 export async function previewRunAction(input: unknown) {

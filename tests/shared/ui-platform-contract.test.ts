@@ -76,6 +76,14 @@ test("module bulk actions enforce permission, selection validation and audit", (
   }
 });
 
+test("annual receipt mail validates the year and resend intent and audits the dispatch", () => {
+  const source = fs.readFileSync(path.join(ROOT, "src/modules/donations/actions/annual-receipt-mail-actions.ts"), "utf8");
+  assert.match(source, /definition: donationsPermissions, action: "approve"/);
+  assert.match(source, /year = z.number\(\).int\(\).min\(2000\).max\(2200\)/);
+  assert.match(source, /schema: z.object\(\{ year, resend: z.boolean\(\) \}\)/);
+  assert.match(source, /audit\(\{ action: "EMAIL"/);
+});
+
 test("shared DataTable keeps accessible controlled selection wiring", () => {
   const table = fs.readFileSync(
     path.join(ROOT, "src/shared/components/data-table/data-table.tsx"),

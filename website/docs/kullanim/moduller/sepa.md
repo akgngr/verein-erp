@@ -13,7 +13,7 @@ Aidat ve kurs ücretleri için SEPA-Lastschrift (pain.008) tahsilatı.
 |---|---|
 | Anahtar | `sepa` |
 | Tür | Resmî modül |
-| Sürüm | 1.5.0 |
+| Sürüm | 1.6.0 |
 | Gerektirir | [Muhasebe](./accounting) |
 | Önerir | [Üyeler](./members), [Kurslar](./courses), [e-Sign](./online-forms), [Toplu e-posta](./mailings) |
 
@@ -41,6 +41,12 @@ Roller ve izinler **Ayarlar → Roller** ekranından değiştirilebilir; tablo k
 | SEPA otomatik ödeme | görüntüleme, oluşturma, düzenleme, silme, onay | görüntüleme, oluşturma, düzenleme | — | görüntüleme, oluşturma, düzenleme, silme | görüntüleme | — | — | — |
 
 ## Sürüm notları
+
+### 1.6.0 — Üye kayıt ücreti (Aufnahmegebühr) SEPA tahsilatı
+
+_2026-11-28_
+
+- **Yeni:** Üyelik girişinde oluşan kayıt ücreti (ADMISSION) aidatları yıllık aidatlarla çakışmadan SEPA adaylarında ayrı kalem olarak listelenir, tahsil edilir ve geri dönüşte (Rücklastschrift) yeniden açılır.
 
 ### 1.5.0 — CAMT iade dosyasıyla otomatik Rücklastschrift
 
@@ -89,12 +95,4 @@ _2026-11-23_
 
 - **Yeni:** Mandat sağlığı ve iade koçunda, yeni yetki gereken borçlulara mevcut çevrimiçi form üzerinden e-imza bağlantısı gönderilebilir. Kanal ve maskeli adres gösterilir, açık onay olmadan gönderilmez; son bağlantının durumu (bekliyor, imzalandı, süresi doldu) görünür.
 
-### 1.1.0 — Mandat sağlığı ve iade koçu
-
-_2026-11-23_
-
-- **Yeni:** Tahsilattan önce mandat sağlığı denetimi: eksik referans veya imza tarihi, yerel IBAN sağlama toplamı, 36 ay kullanılmayan yetkiler ve tekrarlayan iadeler. IBAN'lar maskeli gösterilir.
-- **Yeni:** İade koçu: iade kodları (AM04, MD06 …) Türkçe/Almanca açıklanır, sonraki adım önerilir ve iki dilli nazik bir hatırlatma taslağı kopyalanabilir; gönderim yapılmaz.
-- **İyileştirme:** İade kaydında iade kodu ve banka ücreti seçilir; 12 ayda belirlenen sayıda iadeden sonra veya 36 ay kullanılmayan yetkilerde tahsilat otomatik duraklatılır.
-
-Daha eski 6 herkese açık sürüm notu.
+Daha eski 7 herkese açık sürüm notu.

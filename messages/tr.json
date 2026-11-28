@@ -5338,6 +5338,8 @@
       "feesOff": "Aidat bildirimleri kapalı (membershipFeesDeductible = false; § 10b Abs. 1 Satz 8 EStG)."
     },
     "access": {
+      "system": "Makbuzları göndermeden E-posta modülünün kullanılabilirliğini kontrol eder.",
+      "mail": "Yıllık bağış makbuzlarını PDF ekiyle göndermek için.",
       "accounting": "Bağışları gelir fişi olarak yazar ve iptal eder.",
       "members": "Bağış makbuzu için üye adresini ve aidat ödemelerini okur.",
       "organization": "Bağış makbuzunda dernek bilgilerini kullanır."
@@ -5380,6 +5382,22 @@
           }
         }
       }
+    },
+    "bulkReceiptMail": {
+      "title": "Yıllık bağış makbuzlarını e-postala",
+      "year": "Bağış dönemi yılı",
+      "preview": "Önizle",
+      "counts": "Hazır: {ready}. Gönderilmiş: {sent}. E-postası yok, mektup gerekli: {noEmail}. PDF kullanılamıyor: {unavailable}. Gönderim sonucu bekleniyor: {inProgress}.",
+      "send": "Gönder",
+      "resend": "Gönderilenleri yeniden gönder",
+      "confirmSend": "{count} makbuzu e-postayla göndermek istiyor musunuz?",
+      "confirmResend": "Daha önce gönderilen {count} makbuz yeniden gönderilsin mi?",
+      "confirm": "Onayla",
+      "cancel": "Vazgeç",
+      "result": "Gönderilen: {sent}. Başarısız: {failed}. Atlanan: {skipped}.",
+      "unconfigured": "Önce e-posta kanalını yapılandırın.",
+      "mailSubject": "{year} yılı bağış makbuzunuz",
+      "mailBody": "{year} yılına ait bağış makbuzunuz ektedir. Desteğiniz için teşekkür ederiz."
     }
   },
   "events": {
@@ -7974,6 +7992,7 @@
       "form": {
         "title": "Yeni aidat ödemesi (Mitgliedsbeitrag)",
         "dueYear": "Aidat yılı (Beitrag für das Jahr)",
+        "duePurpose": "Kalem türü",
         "amount": "Tutar (€)",
         "method": "Ödeme yöntemi",
         "paidAt": "Ödeme tarihi",
@@ -8013,9 +8032,14 @@
         "FAHRI": "Fahri",
         "DESTEKCI": "Destekçi"
       },
+      "purpose": {
+        "ANNUAL": "Yıllık aidat",
+        "ADMISSION": "Kayıt ücreti"
+      },
       "colMemberNumber": "Üye No",
       "colFullName": "Ad Soyad",
       "colType": "Üyelik Türü",
+      "colPurpose": "Kalem",
       "colAmountDue": "Tutar",
       "colPaid": "Ödenen",
       "colRemaining": "Kalan",
@@ -8055,6 +8079,7 @@
         "addTitle": "Aidat Satırı Ekle",
         "editTitle": "{year} aidatını düzenle",
         "colYear": "Yıl",
+        "colPurpose": "Kalem",
         "colAmountDue": "Tutar",
         "colPaid": "Ödenen",
         "colRemaining": "Kalan",
@@ -8107,19 +8132,27 @@
     },
     "types": {
       "title": "Üyelik Türleri",
-      "description": "Yıllık aidat tutarları ve tür aktifliği. Tür ekleme/silme yapılmaz; pasif tür yalnız yeni üye kaydında gizlenir.",
+      "description": "Yıllık aidat tutarları, kıstelyevm (pro-rata), kayıt ücreti ve tür aktifliği. Tür ekleme/silme yapılmaz; pasif tür yalnız yeni üye kaydında gizlenir.",
       "backToMembers": "Üyelere dön",
       "colType": "Tür",
       "colAnnualDue": "Yıllık Aidat",
+      "colProRata": "Kıstelyevm",
+      "colAdmissionFee": "Kayıt Ücreti",
       "colMemberCount": "Üye Sayısı",
       "colStatus": "Durum",
       "notSet": "Belirlenmedi",
       "noDue": "Aidat yok",
+      "proRataOn": "Aylık oran",
+      "proRataOff": "Tam yıl",
+      "noAdmissionFee": "Yok",
       "active": "Aktif",
       "passive": "Pasif",
       "edit": "Düzenle",
       "editTitle": "Üyelik Türünü Düzenle",
       "annualDueHint": "Boş = henüz belirlenmedi (aidat üretimi bu türü atlar); 0 = aidat yok. Tutar değişikliği mevcut aidat satırlarını etkilemez.",
+      "admissionFeeHint": "Boş veya 0 = kayıt ücreti yok. Yeni aktif üye kaydında tek seferlik ayrı açık aidat satırı oluşturulur; mevcut üyeleri etkilemez.",
+      "proRataLabel": "Kıstelyevm (pro-rata) uygula",
+      "proRataHint": "Açıkken giriş ve ayrılış yılında aidat, aktif ay sayısına göre (tutar × ay / 12, ticari yuvarlama) hesaplanır.",
       "isActive": "Yeni üye kaydında seçilebilir",
       "save": "Kaydet",
       "cancel": "Vazgeç",
@@ -8264,6 +8297,7 @@
       "paymentExceedsOpenDue": "Ödeme tutarı kalan açık aidatı aşamaz.",
       "amountInvalid": "0'dan büyük bir tutar girin (en fazla 2 ondalık).",
       "annualDueInvalid": "Geçerli bir tutar girin (en fazla 2 ondalık, negatif olamaz).",
+      "admissionFeeInvalid": "Geçerli bir kayıt ücreti girin (en fazla 2 ondalık, negatif olamaz).",
       "birthDateFuture": "Doğum tarihi bugünden sonra olamaz.",
       "dateTooOld": "1900'den önceki bir tarih girilemez.",
       "dueDateBeforeYear": "Son ödeme tarihi aidat yılı içinde veya sonrasında olmalıdır.",
@@ -8290,6 +8324,7 @@
         "membershipNumber": "Üye No",
         "fullName": "Ad Soyad",
         "type": "Üyelik Türü",
+        "purpose": "Kalem",
         "year": "Yıl",
         "amountDue": "Tutar",
         "paid": "Ödenen",
@@ -9728,6 +9763,7 @@
     "collectedOn": "Tahsil tarihi: {date}",
     "remittance": {
       "dues": "Mitgliedsbeitrag {year}",
+      "admission": "Aufnahmegebuehr {year}",
       "course": "Kursgebuehr {code} {label}"
     },
     "errors": {

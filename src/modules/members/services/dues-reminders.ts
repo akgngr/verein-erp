@@ -36,7 +36,7 @@ export async function previewDueReminders(options: ReminderOptions, now = new Da
         ...(afterId ? { id: { gt: afterId } } : {}),
       },
       select: {
-        id: true, memberId: true, amountDue: true, status: true, dueDate: true,
+        id: true, memberId: true, purpose: true, amountDue: true, status: true, dueDate: true,
         member: { select: { firstName: true, lastName: true, membershipNumber: true, email: true, sepaMandateReference: true } },
         reminders: { orderBy: { level: "desc" }, select: { id: true, level: true, sentAt: true, campaignId: true } },
       },
@@ -45,15 +45,15 @@ export async function previewDueReminders(options: ReminderOptions, now = new Da
     });
     if (!dues.length) break;
     const [paid, outcomes] = await Promise.all([
-      db.memberPayment.groupBy({ by: ["memberId"], where: { dueYear: options.year, voidedAt: null, memberId: { in: dues.map((due) => due.memberId) } }, _sum: { amount: true } }),
+      db.memberPayment.groupBy({ by: ["memberId", "duePurpose"], where: { dueYear: options.year, voidedAt: null, memberId: { in: dues.map((due) => due.memberId) } }, _sum: { amount: true } }),
       hasMailings ? getApiDeliveryOutcomes("members", dues.flatMap((due) => due.reminders.flatMap((row) =>
         row.campaignId ? [{ campaignId: row.campaignId, recipientId: due.memberId, email: due.member.email }] : [],
       ))) : null,
     ]);
-    const paidBy = new Map(paid.map((row) => [row.memberId, decimalToCents(row._sum.amount)]));
+    const paidBy = new Map(paid.map((row) => [`${row.memberId}:${row.duePurpose}`, decimalToCents(row._sum.amount)]));
 
     for (const due of dues) {
-      const openCents = decimalToCents(due.amountDue) - (paidBy.get(due.memberId) ?? 0);
+      const openCents = decimalToCents(due.amountDue) - (paidBy.get(`${due.memberId}:${due.purpose}`) ?? 0);
       const dueDate = due.dueDate.toISOString().slice(0, 10);
       const reminders = due.reminders.map((row) => ({
         ...row,

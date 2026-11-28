@@ -13,7 +13,7 @@ import { donationsPermissions } from "./permissions";
 export const moduleConfig: ModuleConfig = {
   key: "donations",
   // Modül sürümü: releases.json en üstteki sürümle aynı olmalı (modülde her değişiklikte artırın).
-  version: "1.2.1",
+  version: "1.3.0",
   label: "Bağışlar",
   description:
     "Bağış kayıtları, bağış makbuzu (Zuwendungsbestätigung) ve bağışçı takibi.",
@@ -24,6 +24,8 @@ export const moduleConfig: ModuleConfig = {
     { module: "accounting", operations: ["read", "write"] },
     { module: "members", operations: ["read"] },
     { module: "organization", operations: ["read"] },
+    { module: "mail", operations: ["read", "write"] },
+    { module: "system", operations: ["read"] },
   ],
   nav: [
     {

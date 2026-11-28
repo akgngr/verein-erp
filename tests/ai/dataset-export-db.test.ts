@@ -172,7 +172,7 @@ test("server export inserts private names only in the file, rejects stale datase
   await assert.rejects(resolveLinkedMemberReference(actor,guardianRef,"guardians"),/AI_IDENTITY_UNLINKED/);
   await db.member.update({where:{id:member.id},data:{deletedAt:null}});
   await assert.rejects(resolveLinkedMemberReference({...actor,conversationId:"other"},guardianRef,"guardians"));
-  await db.memberDue.update({where:{memberId_year:{memberId:member.id,year:2001}},data:{amountDue:140}});
+  await db.memberDue.update({where:{memberId_year_purpose:{memberId:member.id,year:2001,purpose:"ANNUAL"}},data:{amountDue:140}});
   const stale=await requestDatasetExport({datasetRef,format:"csv",columns:["member.fullName"]},{userId:id,conversationId:actor.conversationId,proposalId:randomUUID()});
   const staleJob=await db.aiExportRequest.findUniqueOrThrow({where:{id:stale}});
   await executeAutomationTask({executionId:staleJob.executionId!,taskKey:"ai.export_dataset",taskVersion:1});

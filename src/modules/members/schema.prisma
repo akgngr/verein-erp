@@ -32,6 +32,13 @@ enum MemberDueStatus {
   WAIVED // Muaf (beklenen tutara dahil edilmez)
 }
 
+// #675: Aidat satırı / ödeme amacı. Mevcut kayıtlar varsayılan ANNUAL alır;
+// yeni üye kaydında türün kayıt ücreti varsa ayrı bir ADMISSION satırı açılır.
+enum MemberDuePurpose {
+  ANNUAL // Yıllık aidat (Jahresbeitrag)
+  ADMISSION // Kayıt ücreti (Aufnahmegebühr)
+}
+
 // Üyelik türü yönetimi (Faz 3 eklemeleri).
 // KARAR: İş emrindeki MemberType tablosu YERİNE enum'a key'lenmiş konfigürasyon
 // tablosu kullanıldı. Nedeni: mevcut şemada Member.type bir ENUM'dır ve Faz 4
@@ -40,12 +47,16 @@ enum MemberDueStatus {
 // emrinin istediği yönetilebilirlik (yıllık aidat tutarı + pasife alma) enum
 // bozulmadan sağlanır; yeni tür ekleme/silme kapsam dışıdır (enum sabittir).
 model MembershipTypeConfig {
-  type      MembershipType @id
+  type              MembershipType @id
   // null = henüz belirlenmedi (tür aidat üretimine dahil edilmez); 0 = aidat yok.
-  annualDue Decimal?       @db.Decimal(12, 2)
-  isActive  Boolean        @default(true) // false: yeni üye kaydında seçilemez
-  createdAt DateTime       @default(now())
-  updatedAt DateTime       @updatedAt
+  annualDue         Decimal?       @db.Decimal(12, 2)
+  // #675: Yıl ortası giriş/çıkışta aylık kıstelyevm (pro-rata) hesaplama.
+  proRata           Boolean        @default(false)
+  // #675: Üyelik başlangıcında bir kerelik kayıt ücreti (Aufnahmegebühr, integer cent; null/0 = yok).
+  admissionFeeCents Int?
+  isActive          Boolean        @default(true) // false: yeni üye kaydında seçilemez
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
 }
 
 // Üye numarası sayacı: yıl bazında sıra; üretim atomik upsert ile yapılır.
@@ -157,22 +168,23 @@ model Member {
 // geçerli kalır. Ödenen tutar denormalize EDİLMEZ; her okumada MemberPayment
 // aggregate'ından hesaplanır (tek doğruluk kaynağı ödeme kayıtlarıdır).
 model MemberDue {
-  id             String          @id @default(cuid())
+  id             String           @id @default(cuid())
   memberId       String
-  member         Member          @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  member         Member           @relation(fields: [memberId], references: [id], onDelete: Restrict)
   year           Int // aidat yılı
-  amountDue      Decimal         @db.Decimal(12, 2) // beklenen tutar (pozitif)
-  status         MemberDueStatus @default(OPEN) // denormalize; yalnız recalculateDue yazar
-  dueDate        DateTime        @db.Date // son ödeme tarihi (Fälligkeit)
+  purpose        MemberDuePurpose @default(ANNUAL) // #675: ANNUAL (yıllık aidat) | ADMISSION (kayıt ücreti)
+  amountDue      Decimal          @db.Decimal(12, 2) // beklenen tutar (pozitif)
+  status         MemberDueStatus  @default(OPEN) // denormalize; yalnız recalculateDue yazar
+  dueDate        DateTime         @db.Date // son ödeme tarihi (Fälligkeit)
   note           String?
 
   createdById    String
   createdByLabel String
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
   reminders      MemberDueReminder[]
 
-  @@unique([memberId, year])
+  @@unique([memberId, year, purpose])
   @@index([year, status])
 }
 
@@ -219,16 +231,17 @@ model MemberPaymentCounter {
 // (member-sync) void'i fişin ters kaydına çevirir. member FK'sı Restrict'tir:
 // üye yumuşak silinse de ödemeler muhasebe kaydıyla birlikte kalır.
 model MemberPayment {
-  id            String        @id @default(cuid())
+  id            String           @id @default(cuid())
   year          Int // makbuz yılı = paidAt yılı (sayacın yılı)
   sequence      Int
-  receiptNumber String        @unique // MAK-2026-0001
+  receiptNumber String           @unique // MAK-2026-0001
   memberId      String
-  member        Member        @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  member        Member           @relation(fields: [memberId], references: [id], onDelete: Restrict)
   dueYear       Int // aidat yılı (Mitgliedsbeitrag für das Jahr)
-  amount        Decimal       @db.Decimal(12, 2) // her zaman pozitif
+  duePurpose    MemberDuePurpose @default(ANNUAL) // #675: hangi aidat amacına (ANNUAL / ADMISSION) sayıldığı
+  amount        Decimal          @db.Decimal(12, 2) // her zaman pozitif
   method        PaymentMethod
-  paidAt        DateTime      @db.Date
+  paidAt        DateTime         @db.Date
   reference     String? // açıklama/referans (≤ 100)
 
   voidedAt      DateTime?

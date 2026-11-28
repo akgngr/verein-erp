@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { Prisma } from "@prisma/client";
+import type { MemberDuePurpose, Prisma } from "@prisma/client";
 
 import { ActionError } from "@/modules/auth/server";
 import { getDb } from "@/shared/db";
@@ -14,6 +14,7 @@ export interface OpenMemberDueForBankMatch {
   dueId: string;
   memberId: string;
   year: number;
+  purpose: MemberDuePurpose;
   membershipNumber: string;
   name: string;
   openCents: number;
@@ -35,6 +36,7 @@ export async function listOpenMemberDuesForBankMatch(): Promise<
       id: true,
       memberId: true,
       year: true,
+      purpose: true,
       amountDue: true,
       member: {
         select: {
@@ -47,7 +49,7 @@ export async function listOpenMemberDuesForBankMatch(): Promise<
         },
       },
     },
-    orderBy: [{ year: "desc" }, { member: { membershipNumber: "asc" } }],
+    orderBy: [{ year: "desc" }, { member: { membershipNumber: "asc" } }, { purpose: "asc" }],
     take: 5000,
   });
 
@@ -56,7 +58,7 @@ export async function listOpenMemberDuesForBankMatch(): Promise<
   const memberIds = Array.from(new Set(dues.map((d) => d.memberId)));
   const years = Array.from(new Set(dues.map((d) => d.year)));
   const paidRows = await db.memberPayment.groupBy({
-    by: ["memberId", "dueYear"],
+    by: ["memberId", "dueYear", "duePurpose"],
     where: {
       memberId: { in: memberIds },
       dueYear: { in: years },
@@ -67,7 +69,7 @@ export async function listOpenMemberDuesForBankMatch(): Promise<
 
   const paidMap = new Map(
     paidRows.map((row) => [
-      `${row.memberId}:${row.dueYear}`,
+      `${row.memberId}:${row.dueYear}:${row.duePurpose}`,
       decimalToCents(row._sum.amount),
     ]),
   );
@@ -75,12 +77,14 @@ export async function listOpenMemberDuesForBankMatch(): Promise<
   return dues
     .map((due) => {
       const dueCents = decimalToCents(due.amountDue);
-      const alreadyPaidCents = paidMap.get(`${due.memberId}:${due.year}`) ?? 0;
+      const alreadyPaidCents =
+        paidMap.get(`${due.memberId}:${due.year}:${due.purpose}`) ?? 0;
       const openCents = dueCents - alreadyPaidCents;
       return {
         dueId: due.id,
         memberId: due.memberId,
         year: due.year,
+        purpose: due.purpose,
         membershipNumber: due.member.membershipNumber,
         name: `${due.member.firstName} ${due.member.lastName}`.trim(),
         openCents,
@@ -110,6 +114,7 @@ export async function recordBankDuePayment(
   receiptNumber: string;
   membershipNumber: string;
   dueYear: number;
+  duePurpose: MemberDuePurpose;
 }> {
   if (input.amountCents <= 0) {
     throw new ActionError("accounting.bank.errors.memberDueNeedsCredit");
@@ -121,6 +126,7 @@ export async function recordBankDuePayment(
       id: true,
       memberId: true,
       year: true,
+      purpose: true,
       amountDue: true,
       status: true,
       member: { select: { membershipNumber: true, deletedAt: true } },
@@ -134,7 +140,12 @@ export async function recordBankDuePayment(
   }
 
   const agg = await tx.memberPayment.aggregate({
-    where: { memberId: due.memberId, dueYear: due.year, voidedAt: null },
+    where: {
+      memberId: due.memberId,
+      dueYear: due.year,
+      duePurpose: due.purpose,
+      voidedAt: null,
+    },
     _sum: { amount: true },
   });
   const dueCents = decimalToCents(due.amountDue);
@@ -158,6 +169,7 @@ export async function recordBankDuePayment(
       receiptNumber,
       memberId: due.memberId,
       dueYear: due.year,
+      duePurpose: due.purpose,
       amount: centsToDecimalString(input.amountCents),
       method: "BANK_TRANSFER",
       paidAt: input.paidAt,
@@ -167,12 +179,13 @@ export async function recordBankDuePayment(
     },
   });
 
-  await recalculateDueStatus(tx, due.memberId, due.year);
+  await recalculateDueStatus(tx, due.memberId, due.year, due.purpose);
 
   return {
     paymentId: created.id,
     receiptNumber: created.receiptNumber,
     membershipNumber: due.member.membershipNumber,
     dueYear: due.year,
+    duePurpose: due.purpose,
   };
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { notify } from "@/shared/components/ui/notify";
-import { DateInput, Dialog, Input, Label, Spinner, Switch, TextArea, TextField, Button } from "@/shared/components/kit";
+import { DateInput, Dialog, Input, Label, Select, Spinner, StatusChip, Switch, TextArea, TextField, Button } from "@/shared/components/kit";
 
 import { DialogDismissButton } from "@/shared/components/ui/dialog-dismiss-button";
 
@@ -25,8 +25,11 @@ import type { DueRow } from "../types";
 import { DuesStatusBadge } from "./dues-status-badge";
 import { describeActionError } from "@/shared/components/forms/action-result";
 
+const DUE_PURPOSES = ["ANNUAL", "ADMISSION"] as const;
+type DuePurposeKey = (typeof DUE_PURPOSES)[number];
+
 /**
- * Üye detay aidat satırları paneli (Faz 3 eklemeleri): yıllık beklenen tutar,
+ * Üye detay aidat satırları paneli (Faz 3 eklemeleri, #675 kayıt ücreti): beklenen tutar,
  * ödenen (ödeme kayıtlarından), kalan, durum; ekleme/düzenleme/muafiyet/silme.
  * Ödemelerin kendisi PaymentsPanel'dedir — bu panel yalnız aidat satırlarını
  * yönetir. Durum; ödeme ekleme/iptalinde sunucuda otomatik yeniden hesaplanır.
@@ -43,6 +46,7 @@ export function DuesPanel({
   canUpdate: boolean;
 }) {
   const t = useTranslations("members.dues.panel");
+  const tPurpose = useTranslations("members.dues.purpose");
   const router = useRouter();
 
   const [addOpen, setAddOpen] = useState(false);
@@ -51,6 +55,7 @@ export function DuesPanel({
 
   // Form durumu (ekleme ve düzenleme ortak alanlar)
   const [year, setYear] = useState(String(new Date().getFullYear()));
+  const [purpose, setPurpose] = useState<DuePurposeKey>("ANNUAL");
   const [amount, setAmount] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [note, setNote] = useState("");
@@ -60,6 +65,7 @@ export function DuesPanel({
 
   const openAdd = () => {
     setYear(String(new Date().getFullYear()));
+    setPurpose("ANNUAL");
     setAmount("");
     setDueDate("");
     setNote("");
@@ -84,6 +90,7 @@ export function DuesPanel({
       const result = await addDueAction({
         memberId,
         year,
+        purpose,
         amount,
         dueDate,
         note,
@@ -162,6 +169,7 @@ export function DuesPanel({
             <thead>
               <tr className="border-b border-ink-200 text-left text-xs uppercase tracking-wide text-ink-400">
                 <th className="py-2 pr-3">{t("colYear")}</th>
+                <th className="py-2 pr-3">{t("colPurpose")}</th>
                 <th className="py-2 pr-3">{t("colAmountDue")}</th>
                 <th className="py-2 pr-3">{t("colPaid")}</th>
                 <th className="py-2 pr-3">{t("colRemaining")}</th>
@@ -178,6 +186,15 @@ export function DuesPanel({
                   className="border-b border-ink-100 last:border-none"
                 >
                   <td className="py-2 pr-3 font-medium">{row.year}</td>
+                  <td className="py-2 pr-3">
+                    {row.purpose === "ADMISSION" ? (
+                      <StatusChip tone="secondary">
+                        {tPurpose(row.purpose)}
+                      </StatusChip>
+                    ) : (
+                      <span className="text-ink-600">{tPurpose(row.purpose)}</span>
+                    )}
+                  </td>
                   <td className="py-2 pr-3">
                     {formatMoney(row.amountDueCents)}
                   </td>
@@ -257,6 +274,27 @@ export function DuesPanel({
                           max={new Date().getFullYear() + 1}
                         />
                       </TextField>
+                      <Select
+                        value={purpose}
+                        onChange={(selectedValue) => {
+                          const key =
+                            selectedValue === null
+                              ? undefined
+                              : (String(selectedValue) as DuePurposeKey);
+                          if (key) setPurpose(key);
+                        }}
+                      >
+                        <Label>{t("colPurpose")}</Label>
+                        {DUE_PURPOSES.map((value) => (
+                          <Select.Item
+                            key={value}
+                            id={value}
+                            textValue={String(tPurpose(value))}
+                          >
+                            <Label>{tPurpose(value)}</Label>
+                          </Select.Item>
+                        ))}
+                      </Select>
                       <TextField
                         value={amount}
                         onChange={setAmount}
@@ -269,7 +307,7 @@ export function DuesPanel({
                       <TextField
                         value={note}
                         onChange={setNote}
-                        className={["w-full"].filter(Boolean).join(" ")}
+                        className={["sm:col-span-2"].filter(Boolean).join(" ")}
                       >
                         <Label>{t("colNote")}</Label>
                         <TextArea

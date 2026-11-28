@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { MemberDueStatus, Prisma } from "@prisma/client";
+import type { MemberDuePurpose, MemberDueStatus, Prisma } from "@prisma/client";
 
 /**
  * Aidat durumu hesaplama (Faz 3 eklemeleri).
@@ -31,7 +31,7 @@ export function deriveDueStatus(
 }
 
 /**
- * (memberId, year) aidat satırının durumunu ödemelere göre yeniden hesaplar.
+ * (memberId, year, purpose) aidat satırının durumunu ödemelere göre yeniden hesaplar.
  * Satır yoksa sessizce döner (aidat satırı olmadan kaydedilen ödemeler
  * geçerlidir — bkz. şema karar notu). Mutlaka bir transaction içinde çağrılmalı.
  */
@@ -39,15 +39,16 @@ export async function recalculateDueStatus(
   tx: Prisma.TransactionClient,
   memberId: string,
   year: number,
+  purpose: MemberDuePurpose = "ANNUAL",
 ): Promise<void> {
   const due = await tx.memberDue.findUnique({
-    where: { memberId_year: { memberId, year } },
+    where: { memberId_year_purpose: { memberId, year, purpose } },
     select: { id: true, status: true, amountDue: true },
   });
   if (!due) return;
 
   const aggregate = await tx.memberPayment.aggregate({
-    where: { memberId, dueYear: year, voidedAt: null },
+    where: { memberId, dueYear: year, duePurpose: purpose, voidedAt: null },
     _sum: { amount: true },
   });
 

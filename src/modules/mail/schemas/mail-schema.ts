@@ -60,6 +60,11 @@ export const mailMessageSchema = z.object({
   subject: z.string().trim().min(1).max(998),
   text: z.string().min(1),
   html: z.string().optional(),
+  attachments: z.array(z.object({
+    filename: z.string().regex(/^[a-zA-Z0-9_-]{1,100}\.pdf$/),
+    content: z.instanceof(Buffer).refine((value) => value.length > 0 && value.length <= 8 * 1024 * 1024),
+    contentType: z.literal("application/pdf"),
+  })).max(1).optional(),
   replyTo: z
     .string()
     .trim()
