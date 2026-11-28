@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { getDb } from "@/shared/db";
+import { isActiveInventoryCategory } from "@/modules/inventory/services/categories";
 import { INVENTORY_CATEGORIES } from "@/modules/inventory/constants";
 import { parseInventoryFilters } from "@/modules/inventory/helpers/inventory-helpers";
 
@@ -19,6 +20,8 @@ test("built-in categories are preserved with bilingual labels after migration", 
     const categories = await db.inventoryCategory.findMany({ where: { key: { in: [...INVENTORY_CATEGORIES] } } });
     assert.deepEqual(categories.map(({ key }) => key).sort(), [...INVENTORY_CATEGORIES].sort());
     assert.ok(categories.every(({ nameTr, nameDe }) => nameTr && nameDe));
+    assert.equal(await isActiveInventoryCategory("ELECTRONICS"), true);
+    assert.equal(await isActiveInventoryCategory("WEAPONS"), false);
   } finally {
     await db.$disconnect();
   }

@@ -1,6 +1,6 @@
 "use server";
 
-import { isActiveInventoryCategory } from "../queries/categories";
+import { isActiveInventoryCategory } from "../services/categories";
 import { cleanDeletedInventoryPhotos, lockInventoryItem } from "../services/photos";
 
 import { revalidatePath } from "next/cache";
