@@ -13,7 +13,7 @@ Gelen ve giden resmi evrakların numaralandırılması, takibi ve arşivlenmesi.
 |---|---|
 | Anahtar | `documents` |
 | Tür | Resmî modül |
-| Sürüm | 1.11.0 |
+| Sürüm | 1.12.0 |
 | Sayfalar | `/evrak`, `/evrak/kategoriler` |
 | Önerir | [Muhasebe](./accounting), [Görevler](./tasks), [Yapay zekâ asistanı](./ai) |
 
@@ -44,6 +44,12 @@ Asistanın bu modülde kullanabildiği araçlar (bkz. [Yapay zekâ asistanı](/k
 `get_document` · `get_document_statistics` · `list_documents` · `propose_delete_document` · `propose_document` · `propose_document_status` · `read_document_file`
 
 ## Sürüm notları
+
+### 1.12.0 — Mevcut kayda programatik dosya ekleme
+
+_2026-11-28_
+
+- **Yeni:** Diğer modüller için addFilesToDocument: dosyası saklanamamış bir kayda yeniden denemede dosya eklenir, yeni kayıt numarası açılmaz.
 
 ### 1.11.0 — Programatik evrak kayıt ve dosya ekleme API'si (#631)
 
@@ -89,10 +95,4 @@ _2026-11-18_
 
 - **Yeni:** Kişisel sekreterin sabah özetinde süresi geçmiş ve 3 gün içinde dolacak evrak sayısı görünür.
 
-### 1.8.3 — Ortak UI bileşenleri (iç değişiklik)
-
-_2026-11-17_
-
-- **İyileştirme:** Form alanları, pencereler, sekmeler, rozetler ve yükleme göstergeleri ortak UI kitine taşındı; görünüm ve davranış değişmez.
-
-Daha eski 20 herkese açık sürüm notu.
+Daha eski 21 herkese açık sürüm notu.

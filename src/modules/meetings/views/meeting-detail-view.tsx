@@ -8,9 +8,11 @@ import {
   listActiveUserOptions,
   requirePermission,
 } from "@/modules/auth/server";
+import { documentsPermissions } from "@/modules/documents";
 import { membersPermissions } from "@/modules/members";
 import { campaignShortcutHref } from "@/modules/mailings/server";
 import { listMemberOptions } from "@/modules/members/server";
+import { listUsableModuleKeys } from "@/modules/system/automation";
 import { AccessDenied } from "@/shared/components/ui/access-denied";
 import { LinkButton } from "@/shared/components/ui/link-button";
 import { PageHeader } from "@/shared/components/ui/page-header";
@@ -34,6 +36,7 @@ import { DecisionsTab } from "../components/decisions-tab";
 import { ActionItemsTab } from "../components/action-items-tab";
 import { FilesTab } from "../components/files-tab";
 import { DeleteMeetingButton } from "../components/detail-actions";
+import { ArchiveMinutesButton } from "../components/archive-minutes-button";
 
 type TabKey =
   "genel" | "gundem" | "katilimcilar" | "kararlar" | "oylama" | "gorevler" | "ekler";
@@ -142,11 +145,15 @@ export async function MeetingDetailView({
       : (meeting.startTime ?? "-");
 
   // Kampanyalar etkin ve yetki varsa: katılımcılara duyuru sihirbazı bu toplantıyla açılır.
-  const announceHref = await campaignShortcutHref(
-    user.role,
-    "meetings:attendees",
-    { meeting: meetingLabel(meeting) },
-  );
+  const [announceHref, usableModules] = await Promise.all([
+    campaignShortcutHref(
+      user.role,
+      "meetings:attendees",
+      { meeting: meetingLabel(meeting) },
+    ),
+    listUsableModuleKeys(),
+  ]);
+  const documentsUsable = usableModules.includes("documents");
 
   return (
     <div>
@@ -204,6 +211,13 @@ export async function MeetingDetailView({
               <FileText className="h-4 w-4" aria-hidden />
               {tActions("minutesPdf")}
             </a>
+            {meeting.status === "APPROVED" && documentsUsable ? (
+              <ArchiveMinutesButton
+                meetingId={meeting.id}
+                archivedDocumentId={meeting.archivedDocumentId}
+                canUpdate={canUpdate && can(user.role, documentsPermissions, "create")}
+              />
+            ) : null}
             {canDelete && meeting.status !== "APPROVED" ? (
               <DeleteMeetingButton
                 meetingId={meeting.id}
