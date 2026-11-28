@@ -5338,6 +5338,8 @@
       "feesOff": "Bestätigungen für Mitgliedsbeiträge deaktiviert (membershipFeesDeductible = false; § 10b Abs. 1 Satz 8 EStG)."
     },
     "access": {
+      "system": "Prüft vor dem Bestätigungsversand, ob das E-Mail-Modul verfügbar ist.",
+      "mail": "Zum Versand jährlicher Sammelbestätigungen als PDF-Anhang.",
       "accounting": "Bucht Spenden als Einnahmen und storniert sie.",
       "members": "Liest Mitgliedsanschrift und Beitragszahlungen für Zuwendungsbestätigungen.",
       "organization": "Verwendet Vereinsdaten in Zuwendungsbestätigungen."
@@ -5380,6 +5382,22 @@
           }
         }
       }
+    },
+    "bulkReceiptMail": {
+      "title": "Jährliche Sammelbestätigungen per E-Mail senden",
+      "year": "Spendenjahr",
+      "preview": "Vorschau",
+      "counts": "Bereit: {ready}. Bereits gesendet: {sent}. Ohne E-Mail, Briefversand nötig: {noEmail}. PDF nicht verfügbar: {unavailable}. Versandstatus ausstehend: {inProgress}.",
+      "send": "Senden",
+      "resend": "Bereits gesendete erneut senden",
+      "confirmSend": "{count} Bestätigungen per E-Mail senden?",
+      "confirmResend": "{count} bereits versandte Bestätigungen erneut senden?",
+      "confirm": "Bestätigen",
+      "cancel": "Abbrechen",
+      "result": "Gesendet: {sent}. Fehlgeschlagen: {failed}. Übersprungen: {skipped}.",
+      "unconfigured": "Richten Sie zuerst den E-Mail-Kanal ein.",
+      "mailSubject": "Ihre Sammelbestätigung für {year}",
+      "mailBody": "Ihre Sammelbestätigung für das Jahr {year} finden Sie im Anhang. Vielen Dank für Ihre Unterstützung."
     }
   },
   "events": {

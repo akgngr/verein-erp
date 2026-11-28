@@ -114,6 +114,7 @@ async function deliver(
       subject: valid.subject,
       text: valid.text,
       html: valid.html,
+      attachments: valid.attachments,
       ...(valid.headers ? { headers: valid.headers } : {}),
     });
     const messageId = info.messageId;
@@ -127,7 +128,8 @@ async function deliver(
       moduleKey: valid.context?.module || "mail",
       category: "EMAIL",
       provider: "smtp",
-      volume: Buffer.byteLength(valid.text ?? "") + Buffer.byteLength(valid.html ?? ""),
+      volume: Buffer.byteLength(valid.text) + Buffer.byteLength(valid.html ?? "")
+        + (valid.attachments?.reduce((bytes, attachment) => bytes + attachment.content.length, 0) ?? 0),
       count: 1,
       unit: "bytes",
       legalBasis: "LEGITIMATE_INTEREST",
