@@ -1,7 +1,5 @@
 import "server-only";
 
-import { createHash } from "node:crypto";
-
 import { Prisma } from "@prisma/client";
 
 import { getSepaCreditorSettings } from "@/modules/accounting/server";
@@ -15,6 +13,7 @@ import { openSecret, sealSecret } from "@/shared/security/secret-box";
 
 import { checkMandate, DEFAULT_MAX_RETURNS, isReturnCode, type HealthIssue } from "../lib/mandate-health";
 import { buildPain008, detectMandateIbanChange, isValidCreditorId, isValidIban, sepaText, type DebitTransaction } from "../lib/pain008";
+import { ibanFingerprint } from "../lib/iban-fingerprint";
 import { loadMandateHistory } from "./history";
 
 const XML_PURPOSE = "sepa-debit-xml";
@@ -34,8 +33,6 @@ const HEALTH_SKIPS: readonly HealthIssue[] = ["futureSignatureDate", "dormant", 
 export type Candidate = { subject: { kind: "MEMBER" | "GUARDIAN"; subjectId: string } | null; sourceKey: string; debtorName: string; label: string; amountCents: number; iban: string | null; bic: string | null; holder: string | null; mandateReference: string | null; mandateDate: string | null; remittance: string };
 
 export const mask = (iban: string) => `${iban.slice(0, 4)} •••• ${iban.slice(-4)}`;
-export const ibanFingerprint = (rawIban: string) =>
-  createHash("sha256").update(rawIban.replace(/\s/g, "").toUpperCase()).digest("hex");
 
 /** Gläubiger bilgileri eksikse hangi ayarın eksik olduğunu döner. */
 export async function creditorProblems(): Promise<string[]> {

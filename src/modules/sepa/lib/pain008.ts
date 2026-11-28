@@ -22,13 +22,13 @@ export type DebitTransaction = {
  * the most recent confirmed (COLLECTED) run for the same mandate reference.
  */
 export function detectMandateIbanChange(
-  current: { ibanHash: string; ibanMasked: string },
+  current: { ibanHash: string | null; ibanMasked: string },
   previousByMandate: ReadonlyMap<string, { ibanHash: string | null; ibanMasked: string }>,
   mandateReference: string,
 ): boolean {
   const prev = previousByMandate.get(mandateReference);
   if (!prev) return false;
-  if (prev.ibanHash) return prev.ibanHash !== current.ibanHash;
+  if (prev.ibanHash && current.ibanHash) return prev.ibanHash !== current.ibanHash;
   return prev.ibanMasked !== current.ibanMasked;
 }
 export type DebitBatch = { messageId: string; createdAt: Date; collectionDate: string; creditor: { name: string; iban: string; bic: string | null; creditorId: string }; transactions: DebitTransaction[] };

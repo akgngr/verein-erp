@@ -82,6 +82,9 @@ describe("SEPA pain.008", () => {
     assert.equal(detectMandateIbanChange({ ibanHash: "hash-b", ibanMasked: "DE89 •••• 3000" }, prev, "M-LEGACY"), false);
     assert.equal(detectMandateIbanChange({ ibanHash: "hash-b", ibanMasked: "DE02 •••• 2051" }, prev, "M-LEGACY"), true);
     assert.equal(detectMandateIbanChange({ ibanHash: "hash-b", ibanMasked: "DE02 •••• 2051" }, prev, "M-NEW"), false);
+    // Without a server key there is no fingerprint: fall back to the masked IBAN, never to a plain hash.
+    assert.equal(detectMandateIbanChange({ ibanHash: null, ibanMasked: "DE89 •••• 3000" }, prev, "M-1"), false);
+    assert.equal(detectMandateIbanChange({ ibanHash: null, ibanMasked: "DE02 •••• 2051" }, prev, "M-1"), true);
   });
 
   test("earliest collection date skips weekends", () => {

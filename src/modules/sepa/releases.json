@@ -13,6 +13,11 @@
           "type": "feature",
           "tr": "Aynı yetki referansıyla önceki tahsilatlara göre IBAN değiştiğinde önizlemede uyarı rozeti gösterilir ve pain.008.001.08 XML dosyasına AmdmntInd/SMNDA (veya bilinen eski IBAN) eklenir.",
           "de": "Bei abweichender IBAN gegenüber früheren Einzügen mit derselben Mandatsreferenz wird in der Vorschau ein Hinweis angezeigt und in pain.008.001.08 das AmdmntInd/SMNDA-Element (bzw. die vorherige IBAN) ausgegeben."
+        },
+        {
+          "type": "security",
+          "tr": "IBAN değişikliği karşılaştırması için yalnız sunucu anahtarlı bir parmak izi (HMAC) saklanır; düz IBAN veya geri çözülebilir bir hash veritabanına yazılmaz.",
+          "de": "Für den IBAN-Vergleich wird nur ein mit Serverschlüssel gebildeter Fingerabdruck (HMAC) gespeichert; weder die IBAN im Klartext noch ein rückrechenbarer Hash landen in der Datenbank."
         }
       ]
     },

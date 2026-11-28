@@ -46,6 +46,7 @@ Roller ve izinler **Ayarlar → Roller** ekranından değiştirilebilir; tablo k
 _2026-11-28_
 
 - **Yeni:** Aynı yetki referansıyla önceki tahsilatlara göre IBAN değiştiğinde önizlemede uyarı rozeti gösterilir ve pain.008.001.08 XML dosyasına AmdmntInd/SMNDA (veya bilinen eski IBAN) eklenir.
+- **Güvenlik:** IBAN değişikliği karşılaştırması için yalnız sunucu anahtarlı bir parmak izi (HMAC) saklanır; düz IBAN veya geri çözülebilir bir hash veritabanına yazılmaz.
 
 ### 1.2.3 — TARGET2 takvimi, pain.008 transliterasyonu ve atomik tahsilat/iade
 

@@ -121,7 +121,7 @@ export const DATA_POLICY = {
   OnlineFormDocument: { owner: "online-forms", category: "K2", reason: "Kurumsal form belgeleri (kişi verisi yok)", sensitiveFields: ["updatedById"] },
   OnlineFormRequest: { owner: "online-forms", category: "K1", reason: "Form bağlantısı kanıtı: maskeli alıcı, imzalayan adı, imza (şifreli), onaylar", sensitiveFields: ["sentTo", "signerName", "signatureEnc", "evidenceEnc", "documentEnc", "documentKey", "tokenHash", "evidenceHash", "textVersion"] },
   SepaDebitRun: { owner: "sepa", category: "K1", reason: "Tahsilat dosyası (IBAN içeren XML şifreli)", sensitiveFields: ["xmlEnc", "createdByLabel"] },
-  SepaDebitItem: { owner: "sepa", category: "K1", reason: "Kişi bazlı tahsilat kalemi (ad, maskeli IBAN, yetki ref.)", sensitiveFields: ["debtorName", "ibanMasked", "mandateReference", "remittance", "sourceKey", "returnReason"] },
+  SepaDebitItem: { owner: "sepa", category: "K1", reason: "Kişi bazlı tahsilat kalemi (ad, maskeli IBAN, yetki ref.)", sensitiveFields: ["debtorName", "ibanMasked", "ibanHash", "mandateReference", "remittance", "sourceKey", "returnReason"] },
   MeetingAttendee: { owner: "meetings", category: "K1", reason: "Katılımcı adları", sensitiveFields: [ "note"] },
   MeetingVoteEligibility: { owner: "meetings", category: "K1", reason: "Gizli oylama: kim oy pusulası aldı (yoklama gibi; oy içeriği yok)", sensitiveFields: ["memberId"] },
   MemberDue: { owner: "members", category: "K1", reason: "Kişi bazlı aidatlar", sensitiveFields: [] },
