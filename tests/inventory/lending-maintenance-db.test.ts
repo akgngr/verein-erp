@@ -6,6 +6,7 @@ import { test } from "node:test";
 
 import { ANONYMISED_BORROWER, anonymiseMemberLoans } from "@/modules/inventory/lifecycle";
 import { getInventoryOperationsData, RETURNED_LOANS_SHOWN } from "@/modules/inventory/queries/lending-maintenance";
+import { closeInventoryLoan, createInventoryMaintenance } from "@/modules/inventory/services/lending-maintenance";
 import { getDb } from "@/shared/db";
 
 const enabled = Boolean(process.env.AI_TEST_DATABASE_URL);
@@ -43,6 +44,12 @@ test("member deletion anonymises returned loans and unlinks open ones, leaving o
     assert.equal(after.get(open.id)?.borrowerMemberId, null);
     assert.equal(after.get(untouched.id)?.borrowerName, "Another Person");
     assert.equal(after.get(untouched.id)?.borrowerMemberId, other);
+
+    await closeInventoryLoan(open.id, day("2026-10-15"));
+    const closed = await db.inventoryLoan.findUniqueOrThrow({ where: { id: open.id } });
+    assert.equal(closed.borrowerName, ANONYMISED_BORROWER);
+    assert.equal(closed.anonymiseOnReturn, false);
+    assert.equal(await closeInventoryLoan(open.id, day("2026-10-15")), null);
   } finally {
     await cleanup(tag);
   }
@@ -78,6 +85,22 @@ test("open loans stay listed beyond the returned-loan history, and due inspectio
     assert.deepEqual(schedule.map((row) => row.id), [overdue.id, later.id], "overdue first, then due soon; not-yet-due excluded");
     assert.equal(schedule[0]?.inspectionStatus, "overdue");
     assert.equal(schedule[1]?.inspectionStatus, "due_soon");
+  } finally {
+    await cleanup(tag);
+  }
+});
+
+test("a maintenance record with no next date supersedes the previous schedule", { skip: !enabled }, async () => {
+  const db = getDb();
+  const tag = `inv-${randomUUID().slice(0, 8)}`;
+  try {
+    const item = await db.inventoryItem.create({ data: { name: `${tag} Leiter` } });
+    const data = { itemId: item.id, kind: "OTHER", createdById: "synthetic" };
+    const firstDue = day("2027-01-01");
+    await createInventoryMaintenance({ ...data, performedAt: day("2026-01-01"), nextDueAt: firstDue });
+    assert.deepEqual((await db.inventoryItem.findUniqueOrThrow({ where: { id: item.id } })).nextInspectionAt, firstDue);
+    await createInventoryMaintenance({ ...data, performedAt: day("2026-02-01"), nextDueAt: null });
+    assert.equal((await db.inventoryItem.findUniqueOrThrow({ where: { id: item.id } })).nextInspectionAt, null);
   } finally {
     await cleanup(tag);
   }

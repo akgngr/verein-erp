@@ -9,8 +9,8 @@ import { getDb } from "@/shared/db";
 import type { ActionResult } from "@/shared/types/action";
 
 import { INVENTORY_BASE_PATH } from "../constants";
-import { pickEarliestInspectionDate } from "../helpers/maintenance";
 import { inventoryPermissions } from "../permissions";
+import { closeInventoryLoan, createInventoryMaintenance } from "../services/lending-maintenance";
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "inventory.validation.dateInvalid");
 const toDate = (v: string) => new Date(`${v}T00:00:00Z`);
@@ -100,27 +100,8 @@ export async function returnInventoryItemAction(input: unknown): Promise<ActionR
     permission: { definition: inventoryPermissions, action: "update" },
     schema: returnSchema,
     handler: async ({ input, audit }) => {
-      const db = getDb();
-      const loan = await db.inventoryLoan.findUnique({
-        where: { id: input.loanId },
-        select: { id: true, itemId: true, returnedAt: true },
-      });
-      if (!loan || loan.returnedAt) throw new ActionError("inventory.errors.notFound");
-
-      await db.inventoryLoan.update({
-        where: { id: input.loanId },
-        data: { returnedAt: toDate(input.returnedAt) },
-      });
-
-      const remainingOpen = await db.inventoryLoan.count({
-        where: { itemId: loan.itemId, returnedAt: null },
-      });
-      if (remainingOpen === 0) {
-        await db.inventoryItem.updateMany({
-          where: { id: loan.itemId, status: "IN_USE", deletedAt: null },
-          data: { status: "IDLE" },
-        });
-      }
+      const loan = await closeInventoryLoan(input.loanId, toDate(input.returnedAt));
+      if (!loan) throw new ActionError("inventory.errors.notFound");
 
       await audit({
         action: "UPDATE",
@@ -140,38 +121,17 @@ export async function recordMaintenanceAction(input: unknown): Promise<ActionRes
     permission: { definition: inventoryPermissions, action: "update" },
     schema: maintenanceSchema,
     handler: async ({ input, user, audit }) => {
-      const db = getDb();
-      const item = await db.inventoryItem.findFirst({
-        where: { id: input.itemId, deletedAt: null },
-        select: { id: true },
+      const created = await createInventoryMaintenance({
+        itemId: input.itemId,
+        kind: input.kind,
+        performedAt: toDate(input.performedAt),
+        nextDueAt: input.nextDueAt ? toDate(input.nextDueAt) : null,
+        inspector: input.inspector || null,
+        passed: input.passed,
+        note: input.note || null,
+        createdById: user.id,
       });
-      if (!item) throw new ActionError("inventory.errors.notFound");
-
-      const created = await db.inventoryMaintenance.create({
-        data: {
-          itemId: input.itemId,
-          kind: input.kind,
-          performedAt: toDate(input.performedAt),
-          nextDueAt: input.nextDueAt ? toDate(input.nextDueAt) : null,
-          inspector: input.inspector || null,
-          passed: input.passed,
-          note: input.note || null,
-          createdById: user.id,
-        },
-        select: { id: true },
-      });
-
-      if (input.nextDueAt) {
-        const allMaintenance = await db.inventoryMaintenance.findMany({
-          where: { itemId: input.itemId },
-          select: { kind: true, performedAt: true, createdAt: true, nextDueAt: true },
-        });
-        const earliest = pickEarliestInspectionDate(allMaintenance);
-        await db.inventoryItem.update({
-          where: { id: input.itemId },
-          data: { nextInspectionAt: earliest ?? toDate(input.nextDueAt) },
-        });
-      }
+      if (!created) throw new ActionError("inventory.errors.notFound");
 
       await audit({
         action: "CREATE",

@@ -395,6 +395,7 @@ export async function renderMemberPaymentReceiptPdfForPortal(input: {
     memberName: `${payment.member.firstName} ${payment.member.lastName}`,
     memberNumber: payment.member.membershipNumber,
     dueYear: payment.dueYear,
+    duePurpose: payment.duePurpose,
     amountLabel: formatPdfMoney(Number(payment.amount.mul(100).toFixed(0)), lang),
     paidAtLabel: formatPdfDate(payment.paidAt, lang),
     methodLabel: strings.methodLabels[payment.method],

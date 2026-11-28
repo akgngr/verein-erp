@@ -38,6 +38,7 @@ model InventoryLoan {
   item             InventoryItem @relation(fields: [itemId], references: [id], onDelete: Restrict)
   borrowerName     String
   borrowerMemberId String?
+  anonymiseOnReturn Boolean     @default(false)
   lentAt           DateTime      @db.Date
   dueAt            DateTime?     @db.Date
   returnedAt       DateTime?     @db.Date
