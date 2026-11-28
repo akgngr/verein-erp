@@ -5,6 +5,8 @@ import { DialogDismissButton } from "@/shared/components/ui/dialog-dismiss-butto
 import { actionVariant } from "@/shared/components/ui/action-appearance";
 
 import { useMemo, useState, useTransition } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { ChevronDown, Pencil, Trash2 } from "lucide-react";
@@ -14,8 +16,6 @@ import {
   updateInventoryStatusAction,
 } from "../actions/inventory-actions";
 import {
-  INVENTORY_CATEGORIES,
-  INVENTORY_CATEGORY_LABEL_KEYS,
   INVENTORY_STATUS_LABEL_KEYS,
   INVENTORY_STATUSES,
 } from "../constants";
@@ -27,6 +27,7 @@ import {
 } from "../helpers/inventory-helpers";
 import type {
   InventoryAbilities,
+  InventoryCategoryOption,
   InventoryFilters,
   InventoryItemRow,
   InventoryListResult,
@@ -40,6 +41,7 @@ interface InventoryTableComponentProps {
   filters: InventoryFilters;
   abilities: InventoryAbilities;
   locale: string;
+  categories: InventoryCategoryOption[];
 }
 
 export function InventoryTable({
@@ -47,6 +49,7 @@ export function InventoryTable({
   filters,
   abilities,
   locale,
+  categories,
 }: InventoryTableComponentProps) {
   const t = useTranslations("inventory");
   const [editingItem, setEditingItem] = useState<InventoryItemRow | null>(null);
@@ -56,6 +59,8 @@ export function InventoryTable({
   const [actionError, setActionError] = useState<string | null>(null);
   const [isStatusPending, startStatusTransition] = useTransition();
   const [isDeletePending, startDeleteTransition] = useTransition();
+
+  const categoryName = useMemo(() => new Map(categories.map((category) => [category.key, locale === "tr" ? category.nameTr : category.nameDe])), [categories, locale]);
 
   const columns = useMemo<InventoryTableProps["columns"]>(() => {
     const handleStatusChange = (id: string, value: string) => {
@@ -77,7 +82,10 @@ export function InventoryTable({
         sortable: true,
         render: (row) => (
           <div className="flex flex-col">
-            <span className="font-medium text-foreground">{row.name}</span>
+            <Link href={`/inventory/detail/${row.id}`} className="flex items-center gap-2 font-medium text-foreground hover:underline">
+              {row.thumbnailId && <Image unoptimized src={`/api/inventory/photos/${row.thumbnailId}?size=thumb`} alt="" width={40} height={40} className="size-10 rounded object-cover" />}
+              {row.name}
+            </Link>
             {row.serialNumber ? (
               <span className="text-xs text-ink-500">
                 {t("table.serialPrefix")} {row.serialNumber}
@@ -90,7 +98,7 @@ export function InventoryTable({
         key: "category",
         label: t("fields.category"),
         sortable: true,
-        render: (row) => t(INVENTORY_CATEGORY_LABEL_KEYS[row.category]),
+        render: (row) => categoryName.get(row.category) ?? row.category,
       },
       {
         key: "location",
@@ -165,16 +173,16 @@ export function InventoryTable({
           ),
       },
     ];
-  }, [abilities.canUpdate, isStatusPending, locale, t]);
+  }, [abilities.canUpdate, categoryName, isStatusPending, locale, t]);
 
   const tableFilters = useMemo<NonNullable<InventoryTableProps["filters"]>>(
     () => [
       {
         key: "category",
         label: t("fields.category"),
-        options: INVENTORY_CATEGORIES.map((category) => ({
-          value: category,
-          label: t(INVENTORY_CATEGORY_LABEL_KEYS[category]),
+        options: categories.map((category) => ({
+          value: category.key,
+          label: categoryName.get(category.key) ?? category.key,
         })),
       },
       {
@@ -186,7 +194,7 @@ export function InventoryTable({
         })),
       },
     ],
-    [t],
+    [categories, categoryName, t],
   );
 
   const rowActions: InventoryTableProps["rowActions"] =
@@ -254,6 +262,7 @@ export function InventoryTable({
         <InventoryFormModal
           isOpen={editingItem !== null}
           item={editingItem}
+          categories={categories}
           onClose={() => setEditingItem(null)}
         />
       ) : null}

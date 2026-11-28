@@ -3,6 +3,8 @@ import "server-only";
 import { getDb } from "@/shared/db";
 import { DEMO_NOTE, clearRefs, daysFromNow, defineDemo } from "@/shared/demo/define";
 
+import { cleanDeletedInventoryPhotos, lockInventoryItem } from "./services/photos";
+
 const ITEMS: [string, string, string][] = [
   ["Beamer", "ELECTRONICS", "IN_USE"],
   ["Laptop", "ELECTRONICS", "IN_USE"],
@@ -43,5 +45,19 @@ export const demo = defineDemo({
     }
     return refs;
   },
-  clear: (refs) => clearRefs(refs, { inventoryItem: (ids) => getDb().inventoryItem.deleteMany({ where: { id: { in: ids } } }) }),
+  clear: (refs) => clearRefs(refs, {
+    inventoryItem: async (ids) => {
+      const db = getDb();
+      for (const id of ids) {
+        await db.$transaction(async (tx) => {
+          await lockInventoryItem(tx, id);
+          const deletedAt = new Date();
+          await tx.inventoryItem.updateMany({ where: { id }, data: { deletedAt } });
+          await tx.inventoryPhoto.updateMany({ where: { itemId: id }, data: { deletedAt } });
+        });
+        await cleanDeletedInventoryPhotos(id);
+      }
+      return db.inventoryItem.deleteMany({ where: { id: { in: ids } } });
+    },
+  }),
 });

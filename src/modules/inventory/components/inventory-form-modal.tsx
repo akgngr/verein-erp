@@ -11,7 +11,7 @@ import { actionVariant } from "@/shared/components/ui/action-appearance";
 import { useEffect, useState, useTransition } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { ChevronDown } from "lucide-react";
 import {
@@ -19,8 +19,6 @@ import {
   updateInventoryAction,
 } from "../actions/inventory-actions";
 import {
-  INVENTORY_CATEGORIES,
-  INVENTORY_CATEGORY_LABEL_KEYS,
   INVENTORY_STATUS_LABEL_KEYS,
   INVENTORY_STATUSES,
 } from "../constants";
@@ -29,13 +27,14 @@ import {
   inventoryCreateSchema,
   type InventoryFormValues,
 } from "../schemas/inventory-schema";
-import type { InventoryItemRow } from "../types";
+import type { InventoryCategoryOption, InventoryItemRow } from "../types";
 
 interface InventoryFormModalProps {
   isOpen: boolean;
   onClose: () => void;
   /** When provided the modal edits this item, otherwise it creates a new one. */
   item?: InventoryItemRow | null;
+  categories: InventoryCategoryOption[];
 }
 
 const nativeSelectClassName =
@@ -45,9 +44,12 @@ export function InventoryFormModal({
   isOpen,
   onClose,
   item = null,
+  categories,
 }: InventoryFormModalProps) {
   const drawerPlacement = useDrawerPlacement();
   const t = useTranslations("inventory");
+  const locale = useLocale();
+  const defaultCategory = categories.find((row) => row.isActive && row.key === "OTHER")?.key ?? categories.find((row) => row.isActive)?.key ?? "";
   const [isPending, startTransition] = useTransition();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const isEdit = item !== null;
@@ -61,13 +63,13 @@ export function InventoryFormModal({
     formState: { errors },
   } = useForm<InventoryFormValues>({
     resolver: zodResolver(inventoryCreateSchema),
-    defaultValues: toInventoryFormValues(item),
+    defaultValues: { ...toInventoryFormValues(item), category: item?.category ?? defaultCategory },
   });
   const trackAsAsset = useWatch({ control, name: "trackAsAsset" });
 
   useEffect(() => {
-    if (isOpen) reset(toInventoryFormValues(item));
-  }, [isOpen, item, reset]);
+    if (isOpen) reset({ ...toInventoryFormValues(item), category: item?.category ?? defaultCategory });
+  }, [isOpen, item, reset, defaultCategory]);
 
   const handleClose = () => {
     setSubmitError(null);
@@ -144,9 +146,9 @@ export function InventoryFormModal({
                         {...register("category")}
                         className={nativeSelectClassName}
                       >
-                        {INVENTORY_CATEGORIES.map((category) => (
-                          <option key={category} value={category}>
-                            {t(INVENTORY_CATEGORY_LABEL_KEYS[category])}
+                        {categories.filter((category) => category.isActive || category.key === item?.category).map((category) => (
+                          <option key={category.key} value={category.key}>
+                            {locale === "tr" ? category.nameTr : category.nameDe}
                           </option>
                         ))}
                       </select>
