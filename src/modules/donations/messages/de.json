@@ -511,6 +511,7 @@
     "feesOff": "Bestätigungen für Mitgliedsbeiträge deaktiviert (membershipFeesDeductible = false; § 10b Abs. 1 Satz 8 EStG)."
   },
   "access": {
+    "system": "Prüft vor dem Bestätigungsversand, ob das E-Mail-Modul verfügbar ist.",
     "mail": "Zum Versand jährlicher Sammelbestätigungen als PDF-Anhang.",
     "accounting": "Bucht Spenden als Einnahmen und storniert sie.",
     "members": "Liest Mitgliedsanschrift und Beitragszahlungen für Zuwendungsbestätigungen.",

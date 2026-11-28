@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 
-import { previewAnnualReceiptMailAction, sendAnnualReceiptMailAction } from "../actions/bulk-receipt-mail-actions";
+import { previewAnnualReceiptMailAction, sendAnnualReceiptMailAction } from "../actions/annual-receipt-mail-actions";
 
 type Preview = { ready: number; sent: number; noEmail: number; unavailable: number; inProgress: number };
 

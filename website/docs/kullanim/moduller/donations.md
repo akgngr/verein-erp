@@ -26,6 +26,7 @@ Yönetici, modülü açarken bu erişimleri onaylar (bkz. [Modül yönetimi](/yo
 | [Üyeler](./members) | okuma | Bağış makbuzu için üye adresini ve aidat ödemelerini okur. |
 | [Dernek Bilgileri](./organization) | okuma | Bağış makbuzunda dernek bilgilerini kullanır. |
 | [E-posta Altyapısı](./mail) | okuma, yazma | Yıllık bağış makbuzlarını PDF ekiyle göndermek için. |
+| [Modül Yönetimi](./system) | okuma | Makbuzları göndermeden E-posta modülünün kullanılabilirliğini kontrol eder. |
 
 ## Varsayılan yetkiler
 

@@ -511,6 +511,7 @@
     "feesOff": "Aidat bildirimleri kapalı (membershipFeesDeductible = false; § 10b Abs. 1 Satz 8 EStG)."
   },
   "access": {
+    "system": "Makbuzları göndermeden E-posta modülünün kullanılabilirliğini kontrol eder.",
     "mail": "Yıllık bağış makbuzlarını PDF ekiyle göndermek için.",
     "accounting": "Bağışları gelir fişi olarak yazar ve iptal eder.",
     "members": "Bağış makbuzu için üye adresini ve aidat ödemelerini okur.",
