@@ -104,6 +104,7 @@
     "react-hook-form": "^7.92.0",
     "sanitize-html": "^2.18.2",
     "server-only": "^0.0.1",
+    "sharp": "0.35.5",
     "tesseract.js": "7.0.0",
     "unpdf": "^2.2.1",
     "web-push": "4.0.0",
@@ -173,6 +174,9 @@
     ],
     "docx": [
       "exports"
+    ],
+    "sharp": [
+      "inventory"
     ],
     "nodemailer": [
       "mail"

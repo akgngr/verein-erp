@@ -6,6 +6,7 @@ export const moduleConfig: ModuleConfig = {
   key: "inventory",
   // Modül sürümü: releases.json en üstteki sürümle aynı olmalı (modülde her değişiklikte artırın).
   version: "1.4.0",
+  dependencies: { sharp: "0.35.5" },
   label: "Envanter ve Demirbaş",
   description:
     "Dernek demirbaşları, teknik ekipmanlar ve zimmet kayıtlarının takibi.",

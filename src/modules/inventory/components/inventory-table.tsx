@@ -83,7 +83,7 @@ export function InventoryTable({
         render: (row) => (
           <div className="flex flex-col">
             <Link href={`/inventory/detail/${row.id}`} className="flex items-center gap-2 font-medium text-foreground hover:underline">
-              {row.thumbnailId && <Image unoptimized src={`/api/inventory/photos/${row.thumbnailId}`} alt="" width={40} height={40} className="size-10 rounded object-cover" />}
+              {row.thumbnailId && <Image unoptimized src={`/api/inventory/photos/${row.thumbnailId}?size=thumb`} alt="" width={40} height={40} className="size-10 rounded object-cover" />}
               {row.name}
             </Link>
             {row.serialNumber ? (

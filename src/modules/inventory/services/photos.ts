@@ -10,7 +10,11 @@ export const INVENTORY_PHOTO_LIMIT = 5;
 export const INVENTORY_PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 
 export function validateInventoryPhoto(file: { originalName: string; declaredMime: string; size: number; head: Uint8Array }) {
-  return validateUpload({ file, allowedExtensions: ["jpg", "jpeg", "png", "webp"], maxBytes: INVENTORY_PHOTO_MAX_BYTES });
+  const validated = validateUpload({ file, allowedExtensions: ["jpg", "jpeg", "png", "webp"], maxBytes: INVENTORY_PHOTO_MAX_BYTES });
+  if (validated.ok && validated.file.extension === "webp" && Buffer.from(file.head.subarray(8, 12)).toString("ascii") !== "WEBP") {
+    return { ok: false as const, error: "files.contentMismatch" };
+  }
+  return validated;
 }
 
 export async function lockInventoryItem(tx: Prisma.TransactionClient, itemId: string) {
