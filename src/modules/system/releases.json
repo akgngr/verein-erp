@@ -2,6 +2,21 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security | internal. appVersion: uygulama sürümü (isteğe bağlı).",
   "releases": [
     {
+      "version": "1.21.2",
+      "date": "2026-11-29",
+      "title": {
+        "tr": "Yeni yapay zekâ sağlayıcılarının gizlilik ve veri çıkışı kaydı",
+        "de": "Datenschutz- und Datenabflussprotokoll für neue KI-Anbieter"
+      },
+      "changes": [
+        {
+          "type": "improvement",
+          "tr": "Gemini ve OpenRouter, bağlı gizlilik ön ayarında kullanılabilir ve sağlayıcı bazında veri çıkışı raporuna girer.",
+          "de": "Gemini und OpenRouter sind in der verbundenen Datenschutz-Voreinstellung verfügbar und werden im Datenabflussbericht nach Anbieter erfasst."
+        }
+      ]
+    },
+    {
       "version": "1.21.1",
       "date": "2026-11-28",
       "title": {

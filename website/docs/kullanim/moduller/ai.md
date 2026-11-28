@@ -13,7 +13,7 @@ Sağ panelde sohbet eden, yalnızca izin verilen modüllerin toplu verisini okuy
 |---|---|
 | Anahtar | `ai` |
 | Tür | Eklenti |
-| Sürüm | 1.15.13 |
+| Sürüm | 1.16.0 |
 | Sayfalar | `/ayarlar/yapay-zeka` |
 
 ## Diğer modüllere erişim
@@ -40,6 +40,12 @@ Roller ve izinler **Ayarlar → Roller** ekranından değiştirilebilir; tablo k
 | Yapay zekâ asistanı | görüntüleme, düzenleme | görüntüleme | görüntüleme | görüntüleme | — | — | — | — |
 
 ## Sürüm notları
+
+### 1.16.0 — Gemini ve OpenRouter sağlayıcıları
+
+_2026-11-28_
+
+- **Yeni:** Yapay zekâ ayarlarına Google Gemini ve OpenRouter (veya adresi girilebilen başka bir OpenAI uyumlu ağ geçidi) sağlayıcıları eklendi.
 
 ### 1.15.13 — Ayar merkezi grubu
 
@@ -83,10 +89,4 @@ _2026-11-20_
 
 - **İyileştirme:** AI yetki matrisi, lisans gerektiren modüller için "lisans gerekli" durumunu gösterir.
 
-### 1.15.5 — IME ve klavye güvenliği
-
-_2026-11-19_
-
-- **Düzeltme:** AI sohbet kutusunda Enter tuşuyla gönderim yapılırken IME kompozisyonu (Japonca, Çince, Korece vb.) denetimi eklendi; metin dönüşümü sırasındaki erken gönderimler engellendi.
-
-Daha eski 33 herkese açık sürüm notu.
+Daha eski 34 herkese açık sürüm notu.

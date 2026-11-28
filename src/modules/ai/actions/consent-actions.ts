@@ -12,7 +12,7 @@ import { aiPermissions } from "../permissions";
 import { deleteAllConversations } from "../services/history";
 import { AI_OPERATIONS, sanitizeMatrix, setAiPermissions } from "../services/permissions";
 import { supportedOperations } from "../services/tools";
-import { AI_PROVIDER_IDS, isPrivateEndpoint, isProviderReady, saveProviderCredential } from "../services/providers";
+import { AI_PROVIDER_IDS, isCloudGatewayUrl, isPrivateEndpoint, isProviderReady, saveProviderCredential } from "../services/providers";
 import { CLOUD_TEXT_MODES, getCloudSettings, setCloudSettings } from "../services/cloud-settings";
 import { AI_CONSENT_VERSION, getActiveProvider, giveAiConsent, revokeAiConsent, setActiveProvider } from "../services/consent";
 
@@ -96,17 +96,20 @@ export async function saveAiProviderCredentialAction(input: unknown): Promise<Ac
         if (!input.baseUrl) throw new ActionError("ai.errors.baseUrlRequired", { baseUrl: ["ai.errors.baseUrlRequired"] });
         if (!isPrivateEndpoint(input.baseUrl)) throw new ActionError("ai.errors.baseUrlNotPrivate", { baseUrl: ["ai.errors.baseUrlNotPrivate"] });
       }
+      if (input.provider === "openrouter" && input.baseUrl && !isCloudGatewayUrl(input.baseUrl)) {
+        throw new ActionError("ai.errors.baseUrlNotCloud", { baseUrl: ["ai.errors.baseUrlNotCloud"] });
+      }
       await saveProviderCredential(input.provider, {
         apiKey: input.apiKey || undefined,
         clearKey: input.clearKey,
         model: input.model || null,
-        baseUrl: input.provider === "local" ? input.baseUrl : null,
+        baseUrl: input.provider === "local" || input.provider === "openrouter" ? input.baseUrl || null : null,
       });
       await audit({
         action: "AI_PROVIDER_CREDENTIAL",
         entity: "AiProviderCredential",
         entityId: input.provider,
-        after: { model: input.model || null, keyChanged: Boolean(input.apiKey) || input.clearKey, keyCleared: input.clearKey },
+        after: { model: input.model || null, baseUrl: input.provider === "openrouter" ? input.baseUrl || null : undefined, keyChanged: Boolean(input.apiKey) || input.clearKey, keyCleared: input.clearKey },
       });
       revalidatePath("/", "layout");
       return undefined;

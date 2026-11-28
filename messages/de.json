@@ -2237,7 +2237,8 @@
       "staleProposal": "Der Datensatz wurde geändert oder der Vorschlag ist abgelaufen. Bitte erstellen Sie einen neuen Vorschlag.",
       "cloudIntentRequired": "Beim Cloud-Anbieter sind nur feste Anfragen wie „Mitgliederstatistik 2026“, „Spendenübersicht 2026“ oder „Beitragsdatei 2026“ verfügbar. Wählen Sie für Freitext einen lokalen Anbieter.",
       "cloudDisabled": "Die Cloud-Verarbeitung ist ausgeschaltet. Die Administration kann ein lokales Modell wählen oder Einstellungen → KI-Assistent → Cloud-Datenrichtlinie ändern.",
-      "providerNotAllowed": "Dieser Anbieter ist durch die angewendete Datenschutz-Voreinstellung nicht erlaubt (Einstellungen → Datenschutz)."
+      "providerNotAllowed": "Dieser Anbieter ist durch die angewendete Datenschutz-Voreinstellung nicht erlaubt (Einstellungen → Datenschutz).",
+      "baseUrlNotCloud": "Die Gateway-Adresse muss mit https beginnen und öffentlich erreichbar sein (für lokale Server „Eigener Server“ verwenden)."
     },
     "panel": {
       "title": "Assistent",
@@ -2375,7 +2376,8 @@
         "clearKey": "Gespeicherten Schlüssel löschen",
         "model": "Modell",
         "baseUrl": "Serveradresse",
-        "baseUrlHelp": "Nur Adressen im Vereinsnetz werden akzeptiert (z. B. localhost, 192.168.x.x, Docker-Dienstname)."
+        "baseUrlHelp": "Nur Adressen im Vereinsnetz werden akzeptiert (z. B. localhost, 192.168.x.x, Docker-Dienstname).",
+        "baseUrlGatewayHelp": "Leer lassen für OpenRouter. Für ein anderes OpenAI-kompatibles Gateway dessen Adresse eintragen (z. B. https://api.together.xyz/v1)."
       },
       "matrix": {
         "operations": {
@@ -2431,7 +2433,7 @@
       "deleteHistory": "Gesamten Chatverlauf löschen",
       "historyDeleted": "{count} Chats gelöscht.",
       "cloudPolicyTitle": "Cloud-Datenrichtlinie",
-      "cloudPolicyHelp": "Legt fest, was an einen Cloud-Anbieter (Mistral, Anthropic, OpenAI) gesendet werden darf. Ein lokales Modell ist davon nicht betroffen."
+      "cloudPolicyHelp": "Legt fest, was an einen Cloud-Anbieter (Mistral, Anthropic, OpenAI, Gemini, OpenRouter) gesendet werden darf. Ein lokales Modell ist davon nicht betroffen."
     },
     "providers": {
       "local": {
@@ -2453,6 +2455,16 @@
         "name": "OpenAI (ChatGPT)",
         "where": "USA — AVV, Option zur Datenresidenz in der EU.",
         "defaultModel": "z. B. Modellname"
+      },
+      "gemini": {
+        "name": "Google Gemini",
+        "where": "USA/global — Google-Cloud-AVV und DPF; kostenpflichtiger API-Schlüssel empfohlen.",
+        "defaultModel": "gemini-flash-latest"
+      },
+      "openrouter": {
+        "name": "OpenRouter / OpenAI-kompatibles Gateway",
+        "where": "Abhängig vom Gateway und gewählten Anbieter — AVV selbst prüfen.",
+        "defaultModel": "openrouter/auto"
       }
     },
     "report": {

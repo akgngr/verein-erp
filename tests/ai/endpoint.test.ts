@@ -2,8 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { once } from "node:events";
-import { isPrivateEndpoint } from "@/modules/ai/services/providers/secure-endpoint";
-import { createLocalFetch } from "@/modules/ai/services/providers/secure-fetch";
+import { isCloudGatewayUrl, isPrivateEndpoint } from "@/modules/ai/services/providers/secure-endpoint";
+import { createCloudGatewayFetch, createLocalFetch } from "@/modules/ai/services/providers/secure-fetch";
 
 test("local configuration rejects public IP lookalikes, metadata, userinfo and non-HTTP schemes", () => {
   for (const value of ["https://10.attacker.example/v1", "https://127.attacker.example/v1", "http://169.254.169.254/v1", "ftp://localhost/v1", "http://user:pass@localhost/v1", "http://[::ffff:7f00:1]/v1", "http://172.32.0.1/v1", "https://public.example/v1"]) assert.equal(isPrivateEndpoint(value), false, value);
@@ -45,4 +45,28 @@ test("aborting during DNS resolution prevents an outbound connection", async () 
   const result = createLocalFetch("http://llm.internal/v1", resolve)("http://llm.internal/v1/chat/completions", {signal:controller.signal});
   controller.abort(new Error("TEST_CANCELLED"));
   await assert.rejects(result,/TEST_CANCELLED/);
+});
+
+test("cloud gateway accepts only well-formed public HTTPS endpoints", () => {
+  for (const url of [
+    "http://gateway.example/v1", "https://user@gateway.example/v1", "https://gateway.example/v1?query",
+    "https://gateway.example/v1#fragment", "https://localhost./v1", "https://gateway.internal./v1",
+    "https://127.0.0.1/v1", "https://169.254.1.1/v1", "https://100.64.0.1/v1",
+    "https://[::ffff:7f00:1]/v1", "https://[fe80::1]/v1", "https://[2001:db8::1]/v1",
+  ]) assert.equal(isCloudGatewayUrl(url), false, url);
+  for (const url of ["https://openrouter.ai/api/v1", "https://gateway.example:8443/v1", "https://[2606:4700::1111]/v1"]) {
+    assert.equal(isCloudGatewayUrl(url), true, url);
+  }
+});
+
+test("cloud transport denies nonpublic and mixed DNS answers and requests outside the configured origin", async () => {
+  for (const answers of [
+    [{ address: "169.254.1.1", family: 4 }],
+    [{ address: "8.8.8.8", family: 4 }, { address: "fc00::1", family: 6 }],
+  ]) {
+    const resolve = (async () => answers) as unknown as typeof import("node:dns/promises").lookup;
+    const send = createCloudGatewayFetch("https://gateway.example/v1", resolve);
+    await assert.rejects(send("https://gateway.example/v1/chat/completions"), /AI_GATEWAY_DNS_REJECTED/);
+    await assert.rejects(send("https://other.example/v1/chat/completions"), /AI_GATEWAY_ENDPOINT_REJECTED/);
+  }
 });
