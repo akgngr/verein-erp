@@ -3,7 +3,7 @@ import { enabledDependents, planEnable } from "@/shared/modules/dependencies";
 export const PRIVACY_PRESET_IDS = ["Strict", "Standard", "Connected"] as const;
 export type PrivacyPresetId = (typeof PRIVACY_PRESET_IDS)[number];
 
-export type AiProviderKey = "local" | "mistral" | "anthropic" | "openai";
+export type AiProviderKey = "local" | "mistral" | "anthropic" | "openai" | "gemini" | "openrouter";
 
 export type PrivacyPresetDefinition = {
   id: PrivacyPresetId;
@@ -68,7 +68,7 @@ export const PRIVACY_PRESETS: Readonly<Record<PrivacyPresetId, PrivacyPresetDefi
     descriptionKey: "system.privacy.presets.connected.description",
     selfHostedRecommended: false,
     recommendedAiProvider: "anthropic",
-    allowedAiProviders: ["local", "mistral", "anthropic", "openai"],
+    allowedAiProviders: ["local", "mistral", "anthropic", "openai", "gemini", "openrouter"],
     modules: {
       ai: true,
       banking: true,

@@ -209,7 +209,7 @@ export function AiChatPanel({
   children: ReactNode;
   consented: boolean;
   /** Etkin sağlayıcı (null: yapılandırılmamış). Rıza bu sağlayıcıya verilir. */
-  provider: "local" | "mistral" | "anthropic" | "openai" | null;
+  provider: "local" | "mistral" | "anthropic" | "openai" | "gemini" | "openrouter" | null;
 }) {
   const t = useTranslations("ai.panel");
   const tProvider = useTranslations("ai.providers");

@@ -2237,7 +2237,8 @@
       "staleProposal": "Kayıt değişti veya önerinin süresi doldu. Lütfen yeni bir öneri oluşturun.",
       "cloudIntentRequired": "Bulut sağlayıcıda yalnızca “Üye sayısı 2026”, “Bağış özeti 2026” veya “Aidat dosyası 2026” gibi hazır istekler kullanılabilir. Serbest metin için yerel sağlayıcıyı seçin.",
       "cloudDisabled": "Bulut işleme kapalı. Yönetici yerel bir model seçebilir veya Ayarlar → AI asistanı → Bulut veri politikası'nı değiştirebilir.",
-      "providerNotAllowed": "Bu sağlayıcı, uygulanan gizlilik ön ayarı tarafından izin verilmiyor (Ayarlar → Gizlilik)."
+      "providerNotAllowed": "Bu sağlayıcı, uygulanan gizlilik ön ayarı tarafından izin verilmiyor (Ayarlar → Gizlilik).",
+      "baseUrlNotCloud": "Ağ geçidi adresi https ile başlamalı ve herkese açık bir adres olmalı (yerel sunucular için \"Kendi sunucunuz\" seçeneğini kullanın)."
     },
     "panel": {
       "title": "Asistan",
@@ -2375,7 +2376,8 @@
         "clearKey": "Kayıtlı anahtarı sil",
         "model": "Model",
         "baseUrl": "Sunucu adresi",
-        "baseUrlHelp": "Yalnızca dernek ağındaki adresler kabul edilir (ör. localhost, 192.168.x.x, Docker servis adı)."
+        "baseUrlHelp": "Yalnızca dernek ağındaki adresler kabul edilir (ör. localhost, 192.168.x.x, Docker servis adı).",
+        "baseUrlGatewayHelp": "Boş bırakılırsa OpenRouter kullanılır. Başka bir OpenAI uyumlu ağ geçidi için adresini girin (ör. https://api.together.xyz/v1)."
       },
       "matrix": {
         "operations": {
@@ -2431,7 +2433,7 @@
       "deleteHistory": "Tüm sohbet geçmişimi sil",
       "historyDeleted": "{count} sohbet silindi.",
       "cloudPolicyTitle": "Bulut veri politikası",
-      "cloudPolicyHelp": "Bulut sağlayıcısına (Mistral, Anthropic, OpenAI) ne gönderilebileceğini belirler. Yerel model bu ayardan etkilenmez."
+      "cloudPolicyHelp": "Bulut sağlayıcısına (Mistral, Anthropic, OpenAI, Gemini, OpenRouter) ne gönderilebileceğini belirler. Yerel model bu ayardan etkilenmez."
     },
     "providers": {
       "local": {
@@ -2453,6 +2455,16 @@
         "name": "OpenAI (ChatGPT)",
         "where": "ABD — AVV, AB veri yerleşimi seçeneği.",
         "defaultModel": "ör. model adı"
+      },
+      "gemini": {
+        "name": "Google Gemini",
+        "where": "ABD/küresel — Google Cloud AVV ve DPF; ücretli API anahtarı önerilir.",
+        "defaultModel": "gemini-flash-latest"
+      },
+      "openrouter": {
+        "name": "OpenRouter / OpenAI uyumlu ağ geçidi",
+        "where": "Ağ geçidi ve seçilen alt sağlayıcıya bağlı — AVV'yi kendiniz kontrol edin.",
+        "defaultModel": "openrouter/auto"
       }
     },
     "report": {

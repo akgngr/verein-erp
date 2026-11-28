@@ -21,6 +21,8 @@ export const PROVIDER_RETENTION_POLICIES: readonly ProviderRetentionPolicy[] = [
   { provider: "mistral", category: "AI_INFERENCE", jurisdiction: "EU", policyType: "ZERO_RETENTION", retentionDays: 0, noteKey: "system.egress.retention.mistral" },
   { provider: "anthropic", category: "AI_INFERENCE", jurisdiction: "US_DPF", policyType: "LOG_WINDOW", retentionDays: 30, noteKey: "system.egress.retention.anthropic" },
   { provider: "openai", category: "AI_INFERENCE", jurisdiction: "US_DPF", policyType: "LOG_WINDOW", retentionDays: 30, noteKey: "system.egress.retention.openai" },
+  { provider: "gemini", category: "AI_INFERENCE", jurisdiction: "US_DPF", policyType: "LOG_WINDOW", retentionDays: 55, noteKey: "system.egress.retention.gemini" },
+  { provider: "openrouter", category: "AI_INFERENCE", jurisdiction: "GLOBAL", policyType: "LOG_WINDOW", retentionDays: null, noteKey: "system.egress.retention.openrouter" },
   { provider: "smtp", category: "EMAIL", jurisdiction: "GLOBAL", policyType: "LOG_WINDOW", retentionDays: 14, noteKey: "system.egress.retention.smtp" },
   { provider: "web_push", category: "NOTIFICATION", jurisdiction: "GLOBAL", policyType: "LOG_WINDOW", retentionDays: 1, noteKey: "system.egress.retention.web_push" },
   { provider: "seven", category: "CAMPAIGN", jurisdiction: "EU", policyType: "LOG_WINDOW", retentionDays: 90, noteKey: "system.egress.retention.seven" },

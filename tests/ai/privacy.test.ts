@@ -60,6 +60,6 @@ describe("AI sağlayıcı izinli listesi", () => {
     for (const url of ["https://api.deepseek.com/v1", "https://open.bigmodel.cn/api/paas/v4", "https://api.openai.com/v1", "http://172.32.0.1/v1", "http://8.8.8.8/v1", "not a url"]) {
       assert.equal(isPrivateEndpoint(url), false, url);
     }
-    assert.deepEqual([...AI_PROVIDER_IDS], ["local", "mistral", "anthropic", "openai"]);
+    assert.deepEqual([...AI_PROVIDER_IDS], ["local", "mistral", "anthropic", "openai", "gemini", "openrouter"]);
   });
 });
