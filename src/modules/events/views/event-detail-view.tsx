@@ -18,6 +18,7 @@ import { can } from "@/shared/permissions/define";
 import { eventsPermissions } from "../permissions";
 import { campaignShortcutHref } from "@/modules/mailings/server";
 import { getDb } from "@/shared/db";
+import { accountingPermissions } from "@/modules/accounting";
 import { PublicRegistrationAdmin } from "../components/public-registration-admin";
 import { getEventById } from "../queries/get-event";
 import { eventLabel } from "../recipients";
@@ -71,13 +72,16 @@ export async function EventDetailView({ eventId }: EventDetailViewProps) {
   const announceHref = await campaignShortcutHref(user.role, "events:attendees", {
     event: eventLabel(event),
   });
-  const [memberOptions, registrationSettings, waitlisted] = await Promise.all([
+  const [memberOptions, registrationSettings, waitlisted, ticketCategories] = await Promise.all([
     loadMemberOptions(canManage),
     canManage ? getDb().event.findUnique({
       where: { id: eventId },
-      select: { publicRegistrationEnabled: true, publicRegistrationQuestionTr: true, publicRegistrationQuestionDe: true },
+      select: { publicRegistrationEnabled: true, publicRegistrationQuestionTr: true, publicRegistrationQuestionDe: true, ticketRefundHoursBeforeStart: true, ticketTypes: { where: { enabled: true }, select: { id: true, name: true } } },
     }) : null,
     canManage ? getDb().eventPublicRegistration.count({ where: { eventId, status: "WAITLISTED", expiresAt: { gt: new Date() } } }) : 0,
+    canManage && can(user.role, accountingPermissions, "create")
+      ? import("@/modules/accounting/server").then(({ listActiveCategoryOptions }) => listActiveCategoryOptions("INCOME"))
+      : [],
   ]);
 
   const typeMeta = EVENT_TYPES.find((t) => t.value === event.type);
@@ -166,6 +170,9 @@ export async function EventDetailView({ eventId }: EventDetailViewProps) {
         questionTr={registrationSettings.publicRegistrationQuestionTr}
         questionDe={registrationSettings.publicRegistrationQuestionDe}
         waitlisted={waitlisted}
+        tickets={registrationSettings.ticketTypes}
+        refundHoursBeforeStart={registrationSettings.ticketRefundHoursBeforeStart}
+        ticketCategories={ticketCategories}
       />}
 
       {/* Bilgi Kartları */}

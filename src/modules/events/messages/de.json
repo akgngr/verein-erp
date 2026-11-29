@@ -263,6 +263,16 @@
   },
   "announce": "Teilnehmende benachrichtigen",
   "publicRegistration": {
+    "ticketNoRefund": "Für kostenpflichtige Tickets ist keine freiwillige Erstattung vorgesehen.",
+    "ticketRefundDeadline": "Bei einer Stornierung mindestens {hours} Stunden vor Beginn wird ein Beleg für die volle Erstattung erstellt.",
+    "refundHours": "Frist für volle Erstattung in Stunden vor Beginn (leer: keine Erstattung)",
+    "invalidTicket": "Ungültige Ticketart oder ungültiger Preis.",
+    "netPrice": "Ticketpreis netto",
+    "ticketCapacity": "Ticketkontingent",
+    "ticketTaxRate": "Umsatzsteuersatz",
+    "taxPercent": "{rate} %",
+    "incomeCategory": "Einnahmekategorie",
+    "addTicket": "Ticketart hinzufügen",
     "awaitingPayment": "Die Zahlung steht noch aus.",
     "refreshPayment": "Zahlungsstatus prüfen",
     "ticketType": "Ticketart",
@@ -302,6 +312,7 @@
         "subject": "Veranstaltungsanmeldung bestätigen",
         "body": "Bestätigen Sie Ihre Anmeldung über den folgenden Link."
       },
+      "CANCELLED": {"subject": "Ihr Veranstaltungsticket wurde storniert", "body": "Ein Stornobeleg wurde erstellt. Falls Sie bezahlt haben, wenden Sie sich für die Erstattung an den Veranstalter."},
       "AWAITING_PAYMENT": {"subject": "Zahlung für Veranstaltungsticket ausstehend", "body": "Ihr Ticket wird nach der Buchung der Zahlung erstellt."},
       "WAITLISTED": {
         "subject": "Warteliste für die Veranstaltung",

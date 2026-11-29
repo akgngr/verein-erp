@@ -56,6 +56,8 @@ export default async function PublicEventRegistrationPage({ params, searchParams
           <p>{new Intl.DateTimeFormat(locale, { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Berlin" }).format(event.startDate)}</p>
           {event.location && !event.isOnline && <p>{event.location}</p>}
           {event.description && <p className="whitespace-pre-wrap">{event.description}</p>}
+          {event.ticketTypes.length > 0 && <p>{event.ticketRefundHoursBeforeStart === null
+            ? t("ticketNoRefund") : t("ticketRefundDeadline", { hours: event.ticketRefundHoursBeforeStart })}</p>}
           <PublicRegistrationForm eventId={eventId} tickets={event.ticketTypes} question={locale === "tr" ? event.publicRegistrationQuestionTr : event.publicRegistrationQuestionDe} />
         </>
       ) : row && purpose && token ? (
@@ -67,7 +69,9 @@ export default async function PublicEventRegistrationPage({ params, searchParams
               <code className="block break-all text-sm">{code}</code>
             </div>
           )}
-          <PublicRegistrationLinkForm token={token} intent={purpose === "manage" && row.status === "AWAITING_PAYMENT" ? "refresh-payment" : purpose} />
+          {purpose === "manage" && row.status === "AWAITING_PAYMENT" &&
+            <PublicRegistrationLinkForm token={token} intent="refresh-payment" />}
+          {row.status !== "CANCELLED" && <PublicRegistrationLinkForm token={token} intent={purpose} />}
         </>
       ) : <p>{t("unavailable")}</p>}
     </main>

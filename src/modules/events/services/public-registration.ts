@@ -6,25 +6,36 @@ import { getDb } from "@/shared/db";
 
 import { lockEvent } from "./attendee-registration";
 
+type TicketAccounting = Pick<typeof import("@/modules/accounting/server"),
+  "cancelEventTicketInvoice" | "isEventTicketInvoicePaid" | "issueEventTicketInvoice" | "quoteEventTicketPrices">;
+const ticketAccounting = () => import("@/modules/accounting/server");
+
 const DAY = 86_400_000;
 const RETENTION_DAYS = 90;
 const publicEventSelection = {
   id: true, title: true, description: true, startDate: true, endDate: true, location: true, isOnline: true,
-  publicRegistrationQuestionTr: true, publicRegistrationQuestionDe: true,
-  ticketTypes: { where: { enabled: true }, orderBy: { name: "asc" }, select: { id: true, name: true } },
+  publicRegistrationQuestionTr: true, publicRegistrationQuestionDe: true, ticketRefundHoursBeforeStart: true,
+  ticketTypes: { where: { enabled: true }, orderBy: { name: "asc" }, select: { id: true, name: true, netPriceCents: true, taxRate: true } },
 } as const;
 
 function openEvent(id: string, now: Date) {
   return { id, status: "PUBLISHED", deletedAt: null, publicRegistrationEnabled: true, startDate: { gt: now } };
 }
 
-export function loadPublicRegistrationEvent(id: string, now = new Date()) {
-  return getDb().event.findFirst({ where: openEvent(id, now), select: publicEventSelection });
+export async function loadPublicRegistrationEvent(id: string, now = new Date(), accounting?: TicketAccounting) {
+  const db = getDb();
+  const event = await db.event.findFirst({ where: openEvent(id, now), select: publicEventSelection });
+  if (!event) return null;
+  const { ticketTypes, ...details } = event;
+  const prices = ticketTypes.length
+    ? await (accounting ?? await ticketAccounting()).quoteEventTicketPrices(db, ticketTypes)
+    : [];
+  return { ...details, ticketTypes: ticketTypes.map(({ id, name }, index) => ({ id, name, grossCents: prices[index]! })) };
 }
 
 export async function requestPublicRegistration(input: {
-  eventId: string; firstName: string; lastName: string; email: string; answer?: string; ticketTypeId?: string; billingAddress?: string; locale: "tr" | "de";
-}, now = new Date()) {
+  eventId: string; firstName: string; lastName: string; email: string; answer?: string; ticketTypeId?: string; billingAddress?: string; quotedGrossCents?: number; locale: "tr" | "de";
+}, now = new Date(), accounting?: TicketAccounting) {
   return getDb().$transaction(async (tx) => {
     await lockEvent(tx, input.eventId);
     const event = await tx.event.findFirst({ where: openEvent(input.eventId, now), select: publicEventSelection });
@@ -38,11 +49,16 @@ export async function requestPublicRegistration(input: {
     const availableTickets = event.ticketTypes ?? [];
     const ticket = availableTickets.find((option) => option.id === input.ticketTypeId);
     if ((input.ticketTypeId && !ticket) || (availableTickets.length > 0 && (!ticket || !input.billingAddress?.trim()))) return null;
+    let quotedGrossCents: number | undefined;
+    if (ticket) {
+      [quotedGrossCents] = await (accounting ?? await ticketAccounting()).quoteEventTicketPrices(tx, [ticket]);
+      if (quotedGrossCents !== input.quotedGrossCents) return null;
+    }
     const question = input.locale === "tr" ? event.publicRegistrationQuestionTr : event.publicRegistrationQuestionDe;
     const row = await tx.eventPublicRegistration.create({
       data: {
         eventId: event.id, firstName: input.firstName, lastName: input.lastName, email, locale: input.locale,
-        ticketTypeId: ticket?.id, billingAddress: ticket ? input.billingAddress : undefined,
+        ticketTypeId: ticket?.id, quotedGrossCents, refundHoursBeforeStart: ticket ? event.ticketRefundHoursBeforeStart : null, billingAddress: ticket ? input.billingAddress : undefined,
         answer: question ? input.answer || null : null,
         expiresAt: new Date(Math.min(now.getTime() + DAY, event.startDate.getTime())),
       },
@@ -107,7 +123,7 @@ export async function fillPublicRegistrationSeats(
   for (const row of queue) await assignSeat(tx, row);
 }
 
-export async function confirmPublicRegistration(id: string, now = new Date()) {
+export async function confirmPublicRegistration(id: string, now = new Date(), accounting?: TicketAccounting) {
   const db = getDb();
   const initial = await db.eventPublicRegistration.findUnique({ where: { id }, select: { eventId: true } });
   if (!initial) return null;
@@ -116,7 +132,7 @@ export async function confirmPublicRegistration(id: string, now = new Date()) {
     const row = await tx.eventPublicRegistration.findUnique({ where: { id } });
     if (!row || row.expiresAt <= now) return null;
     if (row.status === "AWAITING_PAYMENT" && row.invoiceId) {
-      const { isEventTicketInvoicePaid } = await import("@/modules/accounting/server");
+      const { isEventTicketInvoicePaid } = accounting ?? await ticketAccounting();
       if (!(await isEventTicketInvoicePaid(tx, row.invoiceId))) return row.status;
       await assignSeat(tx, row);
       return "CONFIRMED";
@@ -126,7 +142,7 @@ export async function confirmPublicRegistration(id: string, now = new Date()) {
     if (!event) return null;
     if (row.ticketTypeId) {
       const ticket = await tx.eventTicketType.findFirst({ where: { id: row.ticketTypeId, eventId: event.id, enabled: true } });
-      if (!ticket || !row.billingAddress) return null;
+      if (!ticket || !row.billingAddress || !row.quotedGrossCents) return null;
       const reserved = await tx.eventPublicRegistration.count({ where: { eventId: event.id, status: "AWAITING_PAYMENT" } });
       const attendees = await tx.eventAttendee.count({ where: { eventId: event.id, status: { not: "CANCELLED" } } });
       if (event.capacity !== null && attendees + reserved >= event.capacity) return null;
@@ -134,11 +150,11 @@ export async function confirmPublicRegistration(id: string, now = new Date()) {
         where: { ticketTypeId: ticket.id, status: { in: ["AWAITING_PAYMENT", "CONFIRMED"] } },
       });
       if (ticket.capacity !== null && claimed >= ticket.capacity) return null;
-      const { issueEventTicketInvoice } = await import("@/modules/accounting/server");
+      const { issueEventTicketInvoice } = accounting ?? await ticketAccounting();
       const invoice = await issueEventTicketInvoice(tx, {
         recipient: { name: `${row.firstName} ${row.lastName}`, email: row.email, address: row.billingAddress },
         description: `${event.title} · ${ticket.name}`.slice(0, 240),
-        netPriceCents: ticket.netPriceCents, taxRate: ticket.taxRate, categoryId: ticket.incomeCategoryId,
+        expectedGrossCents: row.quotedGrossCents, netPriceCents: ticket.netPriceCents, taxRate: ticket.taxRate, categoryId: ticket.incomeCategoryId,
         issueDate: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())),
         dueDate: new Date(Date.UTC(event.startDate.getUTCFullYear(), event.startDate.getUTCMonth(), event.startDate.getUTCDate())),
       });
@@ -162,14 +178,29 @@ export async function confirmPublicRegistration(id: string, now = new Date()) {
   });
 }
 
-export async function erasePublicRegistration(id: string, now = new Date(), expiredOnly = false): Promise<boolean> {
+export async function erasePublicRegistration(id: string, now = new Date(), expiredOnly = false, accounting?: TicketAccounting): Promise<boolean> {
   const db = getDb();
   const initial = await db.eventPublicRegistration.findUnique({ where: { id }, select: { eventId: true } });
   if (!initial) return false;
   return db.$transaction(async (tx) => {
     await lockEvent(tx, initial.eventId);
     const row = await tx.eventPublicRegistration.findUnique({ where: { id }, include: { event: true } });
-    if (!row || (row.invoiceId && !expiredOnly) || (expiredOnly && row.expiresAt > now)) return false;
+    if (!row || (expiredOnly && row.expiresAt > now)) return false;
+    if (row.invoiceId && !expiredOnly) {
+      if (row.status === "CANCELLED") return true;
+      const hours = row.refundHoursBeforeStart;
+      if (hours === null || now.getTime() >= row.event.startDate.getTime() - hours * 3_600_000) return false;
+      const { cancelEventTicketInvoice } = accounting ?? await ticketAccounting();
+      await cancelEventTicketInvoice(tx, row.invoiceId);
+      if (row.attendeeId) {
+        await tx.eventAttendee.updateMany({ where: { id: row.attendeeId }, data: { status: "CANCELLED" } });
+      }
+      await tx.eventPublicRegistration.update({
+        where: { id }, data: { status: "CANCELLED", mailPending: true, mailLeaseUntil: null },
+      });
+      await fillPublicRegistrationSeats(tx, row.event, now);
+      return true;
+    }
     await tx.eventPublicRegistration.delete({ where: { id } });
     if (row.attendeeId) await tx.eventAttendee.deleteMany({ where: { id: row.attendeeId } });
     await fillPublicRegistrationSeats(tx, row.event, now);
@@ -186,7 +217,7 @@ export async function purgeExpiredPublicRegistrations(now = new Date()) {
   return removed;
 }
 
-export async function checkInPublicRegistration(eventId: string, id: string, now = new Date()) {
+export async function checkInPublicRegistration(eventId: string, id: string, now = new Date(), accounting?: TicketAccounting) {
   return getDb().$transaction(async (tx) => {
     await lockEvent(tx, eventId);
     const row = await tx.eventPublicRegistration.findFirst({
@@ -195,7 +226,7 @@ export async function checkInPublicRegistration(eventId: string, id: string, now
     });
     if (!row?.attendee || row.attendee.status === "CANCELLED") return "invalid";
     if (row.invoiceId) {
-      const { isEventTicketInvoicePaid } = await import("@/modules/accounting/server");
+      const { isEventTicketInvoicePaid } = accounting ?? await ticketAccounting();
       if (!(await isEventTicketInvoicePaid(tx, row.invoiceId))) return "invalid";
     }
     const starts = row.event.startDate.getTime();

@@ -20,6 +20,7 @@ const registration = z.object({
   lastName: z.string().trim().min(1).max(100),
   email: z.email().max(254),
   ticketTypeId: z.uuid().optional(),
+  quotedGrossCents: z.coerce.number().int().positive().optional(),
   billingAddress: z.string().trim().min(3).max(500).optional(),
   answer: z.string().trim().max(250).optional(),
 });
@@ -41,6 +42,7 @@ export async function registerForPublicEvent(_previous: State, data: FormData): 
     lastName: data.get("lastName"),
     email: String(data.get("email") ?? "").trim(),
     ticketTypeId: data.get("ticketTypeId") || undefined,
+    quotedGrossCents: data.get("quotedGrossCents") || undefined,
     billingAddress: data.get("billingAddress") || undefined,
     answer: data.get("answer") ?? undefined,
   });
@@ -62,7 +64,11 @@ export async function managePublicEventRegistration(_previous: State, data: Form
   if (!purpose.success || typeof token !== "string" || token.length > 150) return "invalid";
   const id = readEventRegistrationToken(getEnv().AUTH_SECRET, token, purpose.data === "refresh-payment" ? "manage" : purpose.data);
   if (!id || (await getModuleAvailability("events")) !== "available") return "invalid";
-  if (purpose.data === "manage") return await erasePublicRegistration(id) ? "removed" : "invalid";
+  if (purpose.data === "manage") {
+    const removed = await erasePublicRegistration(id).catch(() => false);
+    if (removed) await sendPublicRegistrationMail(id).catch(() => false);
+    return removed ? "removed" : "invalid";
+  }
   const status = await confirmPublicRegistration(id).catch(() => null);
   if (!status) return "invalid";
   await sendPublicRegistrationMail(id).catch(() => false);

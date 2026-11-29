@@ -31,7 +31,7 @@ export async function sendPublicRegistrationMail(id: string, now = new Date()): 
   try {
     const row = await db.eventPublicRegistration.findFirst({
       where: { id, mailLeaseUntil: lease, event: { deletedAt: null, status: "PUBLISHED", publicRegistrationEnabled: true } },
-      select: { email: true, locale: true, status: true, expiresAt: true, eventId: true },
+      select: { email: true, locale: true, status: true, expiresAt: true, eventId: true, invoiceId: true },
     });
     if (!row) return false;
     const locale = row.locale === "tr" ? tr : de;
@@ -47,10 +47,15 @@ export async function sendPublicRegistrationMail(id: string, now = new Date()): 
       remove.searchParams.set("manage", createEventRegistrationToken(secret, "manage", id, row.expiresAt));
       links.push(`${locale.publicRegistration.remove}: ${remove}`);
     }
+    const invoiceAttachment = row.status === "AWAITING_PAYMENT" && row.invoiceId
+      ? await (await import("@/modules/accounting/server")).renderEventTicketInvoiceForMail(row.invoiceId, row.email, row.locale === "tr" ? "tr" : "de")
+      : null;
+    if (row.status === "AWAITING_PAYMENT" && !invoiceAttachment) return false;
     const result = await sendMail({
       to: row.email,
       subject: copy.subject,
       text: `${copy.body}\n\n${links.join("\n\n")}`,
+      ...(invoiceAttachment ? { attachments: [invoiceAttachment] } : {}),
       context: { module: "events", redactLog: true },
     });
     delivered = result.ok;

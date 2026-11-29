@@ -5674,6 +5674,16 @@
     },
     "announce": "Katılımcılara duyur",
     "publicRegistration": {
+      "ticketNoRefund": "Ücretli biletlerde isteğe bağlı iade yoktur.",
+      "ticketRefundDeadline": "Bilet, etkinlikten en az {hours} saat önce iptal edilirse tam iade için iptal belgesi düzenlenir.",
+      "refundHours": "Tam iade için başlangıçtan önceki saat sınırı (boşsa iade kapalı)",
+      "invalidTicket": "Bilet türü veya fiyatı geçersiz.",
+      "netPrice": "Net bilet fiyatı",
+      "ticketCapacity": "Bilet kontenjanı",
+      "ticketTaxRate": "KDV oranı",
+      "taxPercent": "%{rate}",
+      "incomeCategory": "Gelir kategorisi",
+      "addTicket": "Bilet türü ekle",
       "awaitingPayment": "Ödeme bekleniyor.",
       "refreshPayment": "Ödeme durumunu kontrol et",
       "ticketType": "Bilet türü",
@@ -5712,6 +5722,10 @@
         "PENDING": {
           "subject": "Etkinlik kaydınızı onaylayın",
           "body": "Kayıt isteğinizi aşağıdaki bağlantıdan onaylayın."
+        },
+        "CANCELLED": {
+          "subject": "Etkinlik biletiniz iptal edildi",
+          "body": "Fatura iptal belgesi oluşturuldu. Ödeme yaptıysanız iade işlemi için düzenleyiciyle iletişime geçin."
         },
         "AWAITING_PAYMENT": {
           "subject": "Etkinlik biletinin ödemesi bekleniyor",

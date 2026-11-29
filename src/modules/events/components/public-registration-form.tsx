@@ -1,13 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect } from "react";
-import { useTranslations } from "next-intl";
+import { useActionState, useEffect, useState } from "react";
+import { formatMoney } from "@/shared/money";
+import { useLocale, useTranslations } from "next-intl";
 
 import { managePublicEventRegistration, registerForPublicEvent } from "../actions/public-registration-actions";
 
-export function PublicRegistrationForm({ eventId, question, tickets }: { eventId: string; question: string | null; tickets: { id: string; name: string }[] }) {
+export function PublicRegistrationForm({ eventId, question, tickets }: { eventId: string; question: string | null; tickets: { id: string; name: string; grossCents: number }[] }) {
   const t = useTranslations("events.publicRegistration");
+  const locale = useLocale();
+  const [ticketId, setTicketId] = useState(tickets[0]?.id ?? "");
   const [state, action, pending] = useActionState(registerForPublicEvent, "idle");
   if (state === "submitted") return <p role="status">{t("submitted")}</p>;
   return (
@@ -20,10 +23,11 @@ export function PublicRegistrationForm({ eventId, question, tickets }: { eventId
         <>
           <label className="block">
             {t("ticketType")}
-            <select name="ticketTypeId" className="block w-full rounded border p-2" required>
-              {tickets.map((ticket) => <option key={ticket.id} value={ticket.id}>{ticket.name}</option>)}
+            <select name="ticketTypeId" value={ticketId} onChange={(event) => setTicketId(event.target.value)} className="block w-full rounded border p-2" required>
+              {tickets.map((ticket) => <option key={ticket.id} value={ticket.id}>{ticket.name} · {formatMoney(ticket.grossCents, locale === "tr" ? "tr-TR" : "de-DE")}</option>)}
             </select>
           </label>
+          <input type="hidden" name="quotedGrossCents" value={tickets.find((ticket) => ticket.id === ticketId)?.grossCents ?? ""} />
           <label className="block">
             {t("billingAddress")}
             <textarea name="billingAddress" className="block w-full rounded border p-2" autoComplete="street-address" maxLength={500} required />

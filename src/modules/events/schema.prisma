@@ -21,6 +21,7 @@ model Event {
   publicRegistrationEnabled Boolean @default(false)
   publicRegistrationQuestionTr String?
   publicRegistrationQuestionDe String?
+  ticketRefundHoursBeforeStart Int?
   publicRegistrations EventPublicRegistration[]
   ticketTypes EventTicketType[]
   attendees EventAttendee[]
@@ -74,6 +75,7 @@ enum EventPublicRegistrationStatus {
   PENDING
   WAITLISTED
   AWAITING_PAYMENT
+  CANCELLED
   CONFIRMED
 }
 
@@ -87,6 +89,8 @@ model EventPublicRegistration {
   ticketType      EventTicketType? @relation(fields: [ticketTypeId], references: [id], onDelete: Restrict)
   invoiceId       String? @unique // accounting module invoice, soft reference
   billingAddress  String?
+  quotedGrossCents Int?
+  refundHoursBeforeStart Int?
   firstName       String
   lastName        String
   email           String

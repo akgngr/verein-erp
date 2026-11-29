@@ -5,9 +5,17 @@ import type { Prisma } from "@prisma/client";
 import { isYearLocked } from "./booking-guards";
 import { calculateInvoiceTotals } from "./invoice-calc";
 import { allocateInvoiceNumber } from "./invoice-number";
-import { effectiveTaxRate, getTaxSettings } from "./tax";
+import { effectiveTaxRate, getTaxSettings, grossFromNet } from "./tax";
 
 const ticketActor = { id: "events:public-ticket", label: "Event ticket registration" }; // i18n-ignore: system actor stored on the invoice
+
+export async function quoteEventTicketPrices(
+  tx: Prisma.TransactionClient,
+  tickets: readonly { netPriceCents: number; taxRate: number }[],
+) {
+  const settings = await getTaxSettings(tx);
+  return tickets.map((ticket) => grossFromNet(ticket.netPriceCents, effectiveTaxRate(ticket.taxRate, settings)).grossCents);
+}
 
 export async function issueEventTicketInvoice(tx: Prisma.TransactionClient, input: {
   recipient: { name: string; email: string; address: string };
@@ -15,6 +23,7 @@ export async function issueEventTicketInvoice(tx: Prisma.TransactionClient, inpu
   netPriceCents: number;
   taxRate: number;
   categoryId: string;
+  expectedGrossCents: number;
   issueDate: Date;
   dueDate: Date;
 }) {
@@ -30,6 +39,7 @@ export async function issueEventTicketInvoice(tx: Prisma.TransactionClient, inpu
   const { smallBusiness } = await getTaxSettings(tx);
   const taxRate = effectiveTaxRate(input.taxRate, { smallBusiness });
   const totals = calculateInvoiceTotals([{ quantity: 1, unitPriceCents: input.netPriceCents, taxRate }]);
+  if (totals.grossCents !== input.expectedGrossCents) throw new Error("events.publicRegistration.invalidTicket");
   const { sequence, number } = await allocateInvoiceNumber(tx, "INVOICE", year);
   return tx.accountingInvoice.create({
     data: {
@@ -61,4 +71,14 @@ export async function isEventTicketInvoicePaid(tx: Prisma.TransactionClient, inv
     select: { kind: true, status: true, paidCents: true, skontoCents: true, grossCents: true },
   });
   return isTicketInvoiceSettled(invoice);
+}
+
+export async function cancelEventTicketInvoice(tx: Prisma.TransactionClient, invoiceId: string) {
+  const source = await tx.accountingInvoice.findFirst({
+    where: { id: invoiceId, createdById: ticketActor.id, kind: "INVOICE" },
+    select: { id: true },
+  });
+  if (!source) throw new Error("accounting.invoices.errors.notFound");
+  const { cancelIssuedInvoice } = await import("./invoice-cancellation");
+  await cancelIssuedInvoice(tx, source.id, "Stornierung des Veranstaltungstickets", ticketActor); // i18n-ignore: legally retained invoice note
 }
