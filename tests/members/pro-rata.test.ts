@@ -355,6 +355,8 @@ describe("Admission fee rules and schemas (#675)", () => {
 
     const receiptPdf = readFileSync("src/modules/members/handlers/receipt-pdf.tsx", "utf8");
     assert.match(receiptPdf, /duePurpose:\s*payment\.duePurpose/);
+    const portalReceipt = readFileSync("src/modules/members/services/portal-self-service.tsx", "utf8").split("renderMemberPaymentReceiptPdfForPortal")[1];
+    assert.match(portalReceipt, /duePurpose:\s*payment\.duePurpose/);
     const receiptDoc = readFileSync("src/modules/members/pdf/receipt-document.tsx", "utf8");
     assert.match(receiptDoc, /data\.duePurpose === "ADMISSION"/);
   });

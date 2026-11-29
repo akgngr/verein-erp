@@ -12,16 +12,16 @@ export const ANONYMISED_BORROWER = "—";
  * needs it to get the item back (Art. 6(1)(f)); it is anonymised once the loan is returned.
  */
 export async function anonymiseMemberLoans(memberId: string): Promise<{ anonymised: number; unlinked: number }> {
-  const db = getDb();
-  const anonymised = await db.inventoryLoan.updateMany({
-    where: { borrowerMemberId: memberId, returnedAt: { not: null } },
-    data: { borrowerName: ANONYMISED_BORROWER, borrowerMemberId: null },
-  });
-  const unlinked = await db.inventoryLoan.updateMany({
-    where: { borrowerMemberId: memberId },
-    data: { borrowerMemberId: null },
-  });
-  return { anonymised: anonymised.count, unlinked: unlinked.count };
+  const rows = await getDb().$queryRaw<{ anonymised: boolean }[]>`
+    UPDATE inventory_loans
+    SET "borrowerMemberId" = NULL,
+        "borrowerName" = CASE WHEN "returnedAt" IS NULL THEN "borrowerName" ELSE ${ANONYMISED_BORROWER} END,
+        "anonymiseOnReturn" = ("returnedAt" IS NULL)
+    WHERE "borrowerMemberId" = ${memberId}
+    RETURNING ("returnedAt" IS NOT NULL) AS anonymised
+  `;
+  const anonymised = rows.filter((row) => row.anonymised).length;
+  return { anonymised, unlinked: rows.length - anonymised };
 }
 
 export const lifecycle = defineLifecycle({
