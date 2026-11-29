@@ -37,6 +37,9 @@ export function calculatePeriodDueCents(input: {
   const firstMonth = joinDate > start ? joinDate.getUTCMonth() : period.startMonth;
   const lastMonth = exitDate && exitDate < end ? exitDate.getUTCMonth() : period.endMonth;
   if (lastMonth < firstMonth) return 0;
-  const months = proRata ? lastMonth - firstMonth + 1 : period.endMonth - period.startMonth + 1;
-  return Math.floor((annualCents * months + 6) / 12);
+  const billingStart = proRata && joinDate.getUTCFullYear() === year ? joinDate.getUTCMonth() : 0;
+  const startMonth = proRata ? firstMonth : period.startMonth;
+  const endMonth = proRata ? lastMonth : period.endMonth;
+  const cumulativeCents = (months: number) => Math.floor((annualCents * months + 6) / 12);
+  return cumulativeCents(endMonth - billingStart + 1) - cumulativeCents(startMonth - billingStart);
 }

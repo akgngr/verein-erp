@@ -232,6 +232,8 @@ describe("Pro-rata dues & admission fee DB integration (#675)", () => {
       const periodYear = testYear + 1;
       const actor = { id: "synthetic", label: "Synthetic Admin" };
       const paidAt = new Date(Date.UTC(periodYear, 0, 31));
+      await generateDues({ year: periodYear, periodKey: "Q1", dueDate: paidAt, userId: actor.id, userLabel: actor.label });
+      await db.member.update({ where: { id: member.id }, data: { billingCycle: "MONTHLY" } });
       await generateDues({ year: periodYear, dueDate: paidAt, userId: actor.id, userLabel: actor.label });
       const periods = (await listMemberDues(member.id)).filter((row) => row.year === periodYear);
       assert.deepEqual(periods.map((row) => row.periodKey).sort(), ["Q1", "Q2", "Q3", "Q4"]);

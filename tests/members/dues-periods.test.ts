@@ -24,3 +24,14 @@ test("period amount respects inclusive membership months and the pro-rata settin
   assert.equal(calculatePeriodDueCents({ ...input, period: third! }), 1_000);
   assert.equal(calculatePeriodDueCents({ ...input, period: second!, proRata: false }), 3_000);
 });
+
+test("rounding reconciles a full billing year without depending on generation order", () => {
+  for (const annualCents of [10_000, 10_001, 10_007]) {
+    const amounts = listDuesPeriods("MONTHLY").reverse().map((period) =>
+      calculatePeriodDueCents({
+        annualCents, year: 2026, period, joinDate: new Date("2026-01-01"), exitDate: null, proRata: true,
+      }),
+    );
+    assert.equal(amounts.reduce((total, cents) => total + cents, 0), annualCents);
+  }
+});

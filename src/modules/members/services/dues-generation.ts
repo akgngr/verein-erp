@@ -6,7 +6,7 @@ import { centsToDecimalString } from "@/shared/money";
 import { getDb } from "@/shared/db";
 
 import { decimalToCents } from "./dues-calculation";
-import { calculatePeriodDueCents, listDuesPeriods } from "./dues-periods";
+import { DUES_BILLING_CYCLES, calculatePeriodDueCents, listDuesPeriods } from "./dues-periods";
 import { calculateProRataDueCents } from "./pro-rata";
 
 /**
@@ -91,17 +91,23 @@ async function loadGenerationPlan(
     const proRata = config?.proRata ?? false;
     if (member.status !== "ACTIVE" && !proRata) continue;
     const annualCents = decimalToCents(config?.annualDue);
-    const cycle: DuesBillingCycle = member.billingCycle ?? config?.billingCycle ?? "YEARLY";
-    const periods = listDuesPeriods(cycle);
-    const selected = periods.filter((period) => !periodKey || period.key === periodKey);
-    if (!selected.length) continue;
-
-    // Once a year has dues, retain that layout. A cycle change applies to future unbilled years.
     const billed = existingKeys.get(member.id);
-    if ([...(billed ?? []), ...(paidKeys.get(member.id) ?? [])].some((key) => !periods.some((period) => period.key === key))) {
+    const recordedKeys = [...(billed ?? []), ...(paidKeys.get(member.id) ?? [])];
+    // Finish an already billed year in its original cycle even after its settings change.
+    const configuredCycle: DuesBillingCycle = member.billingCycle ?? config?.billingCycle ?? "YEARLY";
+    const cycle = recordedKeys.length
+      ? DUES_BILLING_CYCLES.find((option) => {
+          const keys = new Set(listDuesPeriods(option).map((period) => period.key));
+          return recordedKeys.every((key) => keys.has(key));
+        })
+      : configuredCycle;
+    if (!cycle) {
       skippedExistingCount += 1;
       continue;
     }
+    const selected = listDuesPeriods(cycle).filter((period) => !periodKey || period.key === periodKey);
+    if (!selected.length) continue;
+
     if (annualCents <= 0) {
       skippedNoAmountCount += 1;
       continue;
