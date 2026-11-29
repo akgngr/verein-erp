@@ -4,7 +4,7 @@ import { Prisma } from "@prisma/client";
 
 import { getSepaCreditorSettings } from "@/modules/accounting/server";
 import { listDebitableCharges, recordSepaChargePayments, voidSepaChargePayment } from "@/modules/courses/server";
-import { listDebitableDues, recordSepaDuePayments, voidSepaDuePayment } from "@/modules/members/server";
+import { listDebitableDues, passOnSepaReturnFee, recordSepaDuePayments, voidSepaDuePayment } from "@/modules/members/server";
 import { getOrganizationProfile } from "@/modules/organization/server";
 import { getGuardianIdsByDebtorNumber, getGuardianMandates } from "@/modules/students/server";
 import { listUsableModuleKeys } from "@/modules/system/automation";
@@ -363,6 +363,9 @@ export async function markReturned(
     if (item.run.source === "MEMBER_DUES") {
       const { memberId, year, purpose, periodKey } = parseMemberDueSourceKey(item.sourceKey);
       await voidSepaDuePayment(memberId, year, item.endToEndId, reason, actor, tx, purpose, periodKey);
+      if (input.feeCents) await passOnSepaReturnFee(tx, {
+        memberId, year, purpose, periodKey, sourceKey: item.id, amountCents: input.feeCents, actorId: actor.id,
+      });
     } else {
       await voidSepaChargePayment(item.sourceKey, item.endToEndId, reason, actor, tx);
     }

@@ -13,7 +13,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { describeActionError } from "@/shared/components/forms/action-result";
-import { formatMoney } from "@/shared/money";
+import { formatMoney, toCents } from "@/shared/money";
 
 import { updateMembershipTypeConfigAction } from "../actions/member-type-actions";
 import { DUES_BILLING_CYCLES } from "../services/dues-periods";
@@ -42,6 +42,8 @@ export function MemberTypesTable({
   const [annualDue, setAnnualDue] = useState("");
   const [billingCycle, setBillingCycle] = useState<MemberTypeConfigRow["billingCycle"]>("YEARLY");
   const [proRata, setProRata] = useState(false);
+  const [reminderFees, setReminderFees] = useState(["", "", ""]);
+  const [passOnReturnFees, setPassOnReturnFees] = useState(false);
   const [admissionFee, setAdmissionFee] = useState("");
   const [isActive, setIsActive] = useState(true);
   const [formError, setFormError] = useState<string | null>(null);
@@ -55,6 +57,8 @@ export function MemberTypesTable({
         : (row.annualDueCents / 100).toFixed(2).replace(".", ","),
     );
     setBillingCycle(row.billingCycle);
+    setPassOnReturnFees(row.passOnReturnFees);
+    setReminderFees([0, 1, 2].map((index) => ((row.reminderFeeCents[index] ?? 0) / 100).toFixed(2).replace(".", ",")));
     setProRata(row.proRata);
     setAdmissionFee(
       row.admissionFeeCents === null || row.admissionFeeCents === 0
@@ -68,12 +72,19 @@ export function MemberTypesTable({
   const submitEdit = async () => {
     if (!editTarget) return;
     setFormError(null);
+    const reminderFeeCents = reminderFees.map((value) => value.trim() ? toCents(value) ?? -1 : 0);
+    if (reminderFeeCents.some((cents) => cents < 0 || cents > 999_999_999)) {
+      setFormError(t("reminderFeeInvalid"));
+      return;
+    }
     setSaving(true);
     try {
       const result = await updateMembershipTypeConfigAction({
         type: editTarget.type,
         annualDue,
         billingCycle,
+        reminderFeeCents,
+        passOnReturnFees,
         proRata,
         admissionFee,
         isActive,
@@ -225,6 +236,17 @@ export function MemberTypesTable({
                         </Switch>
                         <p className="text-xs text-ink-500">{t("proRataHint")}</p>
                       </div>
+                      {reminderFees.map((value, index) => (
+                        <TextField key={index} value={value} onChange={(next) =>
+                          setReminderFees((fees) => fees.map((fee, slot) => slot === index ? next : fee))
+                        }>
+                          <Label>{t("reminderFee", { level: index + 1 })}</Label>
+                          <Input inputMode="decimal" />
+                        </TextField>
+                      ))}
+                      <Switch isSelected={passOnReturnFees} onChange={setPassOnReturnFees}>
+                        <Label>{t("passOnReturnFees")}</Label>
+                      </Switch>
                       <Switch
                         isSelected={isActive}
                         onChange={setIsActive}

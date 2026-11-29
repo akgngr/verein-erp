@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
 import test, { after, describe } from "node:test";
 
@@ -8,10 +11,12 @@ import { generateDues, getDuesGenerationPreview } from "@/modules/members/servic
 import { listMemberDues } from "@/modules/members/queries/get-member-dues";
 import {
   listDebitableDues,
+  passOnSepaReturnFee,
   recordSepaDuePayments,
   voidSepaDuePayment,
 } from "@/modules/members/services/sepa-debit";
 import { recalculateDueStatus } from "@/modules/members/services/dues-calculation";
+import { createDueCharge } from "@/modules/members/services/due-charge-ledger";
 import { resolveAdmissionFeeCents } from "@/modules/members/services/pro-rata";
 
 const enabled = Boolean(process.env.AI_TEST_DATABASE_URL);
@@ -19,13 +24,24 @@ if (enabled && process.env.AI_TEST_DATABASE_URL !== process.env.DATABASE_URL) {
   throw new Error("Use an isolated database");
 }
 
-describe("Pro-rata dues & admission fee DB integration (#675)", () => {
+if (enabled && process.env.NODE_OPTIONS?.includes("--conditions=react-server")) {
+  test("dues ledger database regressions", () => {
+    const require = createRequire(import.meta.url);
+    const env: NodeJS.ProcessEnv = { ...process.env, NODE_OPTIONS: process.env.NODE_OPTIONS?.replace("--conditions=react-server", "") };
+    delete env.NODE_TEST_CONTEXT;
+    execFileSync(process.execPath, [
+      require.resolve("tsx/cli"), "--require", "./scripts/einvoice-conformance/server-only-stub.cjs",
+      "--test", fileURLToPath(import.meta.url),
+    ], { env, stdio: "inherit" });
+  });
+} else describe("Pro-rata dues & admission fee DB integration (#675)", () => {
   const createdMemberIds: string[] = [];
   let savedConfig: {
     annualDue: string | null;
     proRata: boolean;
     admissionFeeCents: number | null;
     isActive: boolean;
+    passOnReturnFees: boolean;
   } | null = null;
   let hadPriorConfig = false;
 
@@ -34,6 +50,8 @@ describe("Pro-rata dues & admission fee DB integration (#675)", () => {
     const db = getDb();
     if (createdMemberIds.length > 0) {
       await db.memberPayment.deleteMany({ where: { memberId: { in: createdMemberIds } } });
+      await db.memberDueChargePayment.deleteMany({ where: { charge: { due: { memberId: { in: createdMemberIds } } } } });
+      await db.memberDueCharge.deleteMany({ where: { due: { memberId: { in: createdMemberIds } } } });
       await db.memberDue.deleteMany({ where: { memberId: { in: createdMemberIds } } });
       await db.member.deleteMany({ where: { id: { in: createdMemberIds } } });
     }
@@ -45,6 +63,7 @@ describe("Pro-rata dues & admission fee DB integration (#675)", () => {
           proRata: savedConfig.proRata,
           admissionFeeCents: savedConfig.admissionFeeCents,
           isActive: savedConfig.isActive,
+          passOnReturnFees: savedConfig.passOnReturnFees,
         },
       });
     } else if (!hadPriorConfig) {
@@ -70,6 +89,7 @@ describe("Pro-rata dues & admission fee DB integration (#675)", () => {
           proRata: prior.proRata,
           admissionFeeCents: prior.admissionFeeCents,
           isActive: prior.isActive,
+          passOnReturnFees: prior.passOnReturnFees,
         };
       }
 
@@ -238,18 +258,56 @@ describe("Pro-rata dues & admission fee DB integration (#675)", () => {
       const periods = (await listMemberDues(member.id)).filter((row) => row.year === periodYear);
       assert.deepEqual(periods.map((row) => row.periodKey).sort(), ["Q1", "Q2", "Q3", "Q4"]);
       assert.equal((await listDebitableDues(periodYear, "Q1")).filter((row) => row.memberId === member.id).length, 1);
+      const q1 = periods.find((row) => row.periodKey === "Q1")!;
+      const fee = await db.$transaction((tx) => createDueCharge(tx, {
+        dueId: q1.id, kind: "REMINDER_FEE", sourceKey: "test-reminder", amountCents: 150,
+        reason: "Synthetic reminder", actorId: actor.id,
+      }));
+      assert.equal((await listDebitableDues(periodYear, "Q1")).find((row) => row.memberId === member.id)?.openCents, 3150);
       const periodReference = `LS-${periodYear}-Q1-${tag}`;
       await recordSepaDuePayments(
-        [{ memberId: member.id, year: periodYear, periodKey: "Q1", amountCents: 3000, reference: periodReference }],
+        [{ memberId: member.id, year: periodYear, periodKey: "Q1", amountCents: 3150, reference: periodReference }],
         paidAt,
         actor,
       );
+      const principal = await db.memberPayment.findFirstOrThrow({ where: { memberId: member.id, reference: periodReference } });
+      assert.equal(principal.amount.toFixed(2), "30.00");
+      assert.equal((await db.memberDueChargePayment.findFirstOrThrow({ where: { chargeId: fee.id } })).amountCents, 150);
       let periodDues = (await listMemberDues(member.id)).filter((row) => row.year === periodYear);
       assert.equal(periodDues.find((row) => row.periodKey === "Q1")?.status, "PAID");
       assert.equal(periodDues.find((row) => row.periodKey === "Q2")?.status, "OPEN");
       assert.equal(await voidSepaDuePayment(member.id, periodYear, periodReference, "Synthetic return", actor, undefined, "ANNUAL", "Q1"), true);
       periodDues = (await listMemberDues(member.id)).filter((row) => row.year === periodYear);
       assert.equal(periodDues.find((row) => row.periodKey === "Q1")?.status, "OPEN");
+      assert.ok((await db.memberDueChargePayment.findFirstOrThrow({ where: { chargeId: fee.id } })).voidedAt);
+
+      const returnInput = {
+        memberId: member.id, year: periodYear, purpose: "ANNUAL" as const, periodKey: "Q1",
+        sourceKey: `return-${tag}`, amountCents: 200, actorId: actor.id,
+      };
+      await db.membershipTypeConfig.update({ where: { type: "DESTEKCI" }, data: { passOnReturnFees: false } });
+      await db.$transaction((tx) => passOnSepaReturnFee(tx, returnInput));
+      assert.equal(await db.memberDueCharge.count({ where: { dueId: q1.id, kind: "RETURN_FEE" } }), 0);
+      await db.membershipTypeConfig.update({ where: { type: "DESTEKCI" }, data: { passOnReturnFees: true } });
+      await db.$transaction(async (tx) => {
+        await passOnSepaReturnFee(tx, returnInput);
+        await passOnSepaReturnFee(tx, returnInput);
+      });
+      assert.equal(await db.memberDueCharge.count({ where: { dueId: q1.id, kind: "RETURN_FEE" } }), 1);
+
+      const { recordBankDuePayment, voidBankDueSettlement } = await import("@/modules/members/services/bank-reconciliation");
+      const bankTransactionId = `bank-${tag}`;
+      const bankSettlement = await db.$transaction((tx) => recordBankDuePayment({
+        dueId: q1.id, amountCents: 3350, paidAt, reference: null, sourceKey: `BANK:${bankTransactionId}:1`, actor,
+      }, tx));
+      assert.equal(bankSettlement.principalCents, 3000);
+      assert.equal(bankSettlement.feePayments.reduce((total, row) => total + row.amountCents, 0), 350);
+      assert.ok(bankSettlement.paymentId);
+      await db.$transaction((tx) => voidBankDueSettlement(tx, {
+        paymentIds: [bankSettlement.paymentId!], bankTransactionId, reason: "Synthetic bank reversal", actor,
+      }));
+      assert.equal((await listMemberDues(member.id)).find((row) => row.id === q1.id)?.remainingCents, 3350);
+
     },
   );
 });

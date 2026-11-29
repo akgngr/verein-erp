@@ -1,5 +1,7 @@
 "use server";
 
+import { z } from "zod";
+
 import { Prisma } from "@prisma/client";
 
 import { getDb } from "@/shared/db";
@@ -16,6 +18,7 @@ import {
   dueUpdateSchema,
   generateDuesSchema,
 } from "../schemas/dues";
+import { lockDueForPayment } from "../services/due-charge-ledger";
 import { recalculateDueStatus } from "../services/dues-calculation";
 import { generateDues, getDuesGenerationPreview } from "../services/dues-generation";
 import { berlinToday, parseDateOnly } from "../utils";
@@ -307,6 +310,9 @@ export async function deleteDueAction(input: unknown): Promise<ActionResult> {
         });
         if (!existing) throw new ActionError("members.errors.duesNotFound");
 
+        await lockDueForPayment(tx, existing.id);
+        const charges = await tx.memberDueCharge.count({ where: { dueId: existing.id } });
+        if (charges > 0) throw new ActionError("members.errors.dueHasCharges");
         const paymentCount = await tx.memberPayment.count({
           where: {
             memberId: existing.memberId,
@@ -341,5 +347,34 @@ export async function deleteDueAction(input: unknown): Promise<ActionResult> {
     },
   });
 
+  return run(input) as Promise<ActionResult>;
+}
+
+export async function voidDueChargeAction(input: unknown): Promise<ActionResult> {
+  const run = createAction({
+    permission: { definition: memberPaymentsPermissions, action: "update" },
+    schema: z.object({
+      id: z.string().min(1),
+      reason: z.string().trim().min(3, "members.validation.dueChargeReason").max(300, "members.validation.note300"),
+    }),
+    handler: async ({ input, user, audit }) => {
+      const changed = await getDb().$transaction(async (tx) => {
+        const charge = await tx.memberDueCharge.findUnique({
+          where: { id: input.id },
+          select: { dueId: true },
+        });
+        if (!charge) return false;
+        await lockDueForPayment(tx, charge.dueId);
+        const result = await tx.memberDueCharge.updateMany({
+          where: { id: input.id, voidedAt: null, payments: { none: { voidedAt: null } } },
+          data: { voidedAt: new Date(), voidedById: user.id, voidReason: input.reason },
+        });
+        return result.count === 1;
+      });
+      if (!changed) throw new ActionError("members.errors.dueChargeCannotVoid");
+      await audit({ action: "VOID", entity: "MemberDueCharge", entityId: input.id });
+      return undefined;
+    },
+  });
   return run(input) as Promise<ActionResult>;
 }

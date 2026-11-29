@@ -31,4 +31,3 @@ ALTER TABLE "events_ticket_types" ADD CONSTRAINT "events_ticket_types_eventId_fk
 
 -- AddForeignKey
 ALTER TABLE "events_public_registrations" ADD CONSTRAINT "events_public_registrations_ticketTypeId_fkey" FOREIGN KEY ("ticketTypeId") REFERENCES "events_ticket_types"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-

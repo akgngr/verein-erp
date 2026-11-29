@@ -119,6 +119,7 @@ export type MemberStats = {
 
 /** Üye detay aidat satırı (DuesPanel). */
 export type DueRow = {
+  charges?: { id: string; kind: "REMINDER_FEE" | "RETURN_FEE"; amountCents: number; paid: boolean }[];
   id: string;
   year: number;
   purpose: MemberDuePurpose;
@@ -172,6 +173,8 @@ export type DuesStats = {
 
 /** Üyelik türü konfigürasyon satırı (türler ekranı). */
 export type MemberTypeConfigRow = {
+  reminderFeeCents: number[];
+  passOnReturnFees: boolean;
   billingCycle: DuesBillingCycle;
   type: MembershipType;
   /** null = henüz belirlenmedi (aidat üretimi bu türü atlar). */

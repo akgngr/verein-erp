@@ -74,7 +74,7 @@ export async function BankView({
   ] = await Promise.all([
     listBankTransactions({
       status,
-      capabilities: { canMembers, canCourses, canDonations },
+      capabilities: { canMembers, canCourses, canDonations, canReverseMemberDues: can(user.role, memberPaymentsPermissions, "delete") },
     }),
     listAccountOptions(),
     listCategoryOptions(),

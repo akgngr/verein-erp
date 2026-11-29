@@ -9,7 +9,7 @@ import type { Prisma } from "@prisma/client";
 import { getDb } from "@/shared/db";
 import { toCents } from "@/shared/money";
 
-import { listPaymentsForAccounting } from "@/modules/members/server";
+import { listDueChargePaymentsForAccounting, listPaymentsForAccounting } from "@/modules/members/server";
 
 import { PAYMENT_METHOD_ACCOUNT } from "../constants";
 import { allocateBookingNumber } from "./booking-number";
@@ -29,6 +29,14 @@ import { ActionError } from "@/modules/auth/server";
  * ("Betragskorrektur") ve doğru tutarla yeni fiş açılır. @@unique([sourceType, sourceId]) nedeniyle
  * sonraki fişler `<ödemeId>:<n>` kaynak kimliğiyle yazılır; hepsi aynı ödemeye aittir.
  */
+async function listMemberPaymentsForSync() {
+  const [principal, fees] = await Promise.all([listPaymentsForAccounting(), listDueChargePaymentsForAccounting()]);
+  return [
+    ...principal.map((payment) => ({ ...payment, sourceType: "MEMBER_PAYMENT" as const })),
+    ...fees.map((payment) => ({ ...payment, sourceType: "MEMBER_DUE_CHARGE" as const })),
+  ];
+}
+
 type PaymentBooking = { id: string; sourceId: string | null; reversedAt: Date | null; bookingDate: Date; amount: { toString(): string }; accountId: string };
 
 function groupBookingsByPayment(bookings: PaymentBooking[]): Map<string, PaymentBooking[]> {
@@ -97,11 +105,11 @@ export async function previewMemberSync(): Promise<{
   };
   if (!configured) return empty;
 
-  const payments = await listPaymentsForAccounting();
+  const payments = await listMemberPaymentsForSync();
 
   // Var olan kaynak fişleri tek sorguda al (idempotans kontrolü).
   const existingBookings = await db.accountingBooking.findMany({
-    where: { sourceType: "MEMBER_PAYMENT" },
+    where: { sourceType: { in: ["MEMBER_PAYMENT", "MEMBER_DUE_CHARGE"] } },
     select: { id: true, sourceId: true, reversedAt: true, bookingDate: true, amount: true, accountId: true },
   });
   const bookingsByPayment = groupBookingsByPayment(existingBookings);
@@ -205,9 +213,9 @@ export async function runMemberSync(
   };
   await assertSyncConfigured(settings);
 
-  const payments = await listPaymentsForAccounting();
+  const payments = await listMemberPaymentsForSync();
   const existingBookings = await db.accountingBooking.findMany({
-    where: { sourceType: "MEMBER_PAYMENT" },
+    where: { sourceType: { in: ["MEMBER_PAYMENT", "MEMBER_DUE_CHARGE"] } },
     select: { id: true, sourceId: true, reversedAt: true, bookingDate: true, amount: true, accountId: true },
   });
   const bookingsByPayment = groupBookingsByPayment(existingBookings);
@@ -270,7 +278,9 @@ export async function runMemberSync(
           }
 
           const { sequence, bookingNumber } = await allocateBookingNumber(tx, year);
-          const description = `Mitgliedsbeitrag ${payment.dueYear} – Mitglied Nr. ${payment.memberNumber} – ${payment.receiptNumber}`;
+          const description = payment.sourceType === "MEMBER_DUE_CHARGE"
+            ? `Beitragsgebühren ${payment.dueYear} – Mitglied Nr. ${payment.memberNumber}`
+            : `Mitgliedsbeitrag ${payment.dueYear} – Mitglied Nr. ${payment.memberNumber} – ${payment.receiptNumber}`;
 
           const createdBooking = await tx.accountingBooking.create({
             data: {
@@ -285,8 +295,8 @@ export async function runMemberSync(
               // Üye aidatı KDV'siz (ideeller Bereich).
               ...taxColumnsFromGross(payment.amountCents, 0),
               description,
-              receiptReference: payment.receiptNumber,
-              sourceType: "MEMBER_PAYMENT",
+              receiptReference: payment.sourceType === "MEMBER_PAYMENT" ? payment.receiptNumber : null,
+              sourceType: payment.sourceType,
               sourceId: nextSourceId(payment.id, allBookings),
               createdById: actor.id,
               createdByLabel: actor.label,

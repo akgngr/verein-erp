@@ -2,7 +2,7 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security. appVersion: uygulama sürümü (isteğe bağlı).",
   "releases": [
     {
-      "version": "1.29.7",
+      "version": "1.29.8",
       "date": "2026-11-29",
       "title": {
         "tr": "Ücretli etkinlik biletleri",
@@ -13,6 +13,21 @@
           "type": "feature",
           "tr": "Etkinlik bileti için fatura ve ödeme durumu sunucu API'si eklendi.",
           "de": "Server-Schnittstelle für Ticketrechnungen und Zahlungsstatus ergänzt."
+        }
+      ]
+    },
+    {
+      "version": "1.29.7",
+      "date": "2026-11-29",
+      "title": {
+        "tr": "Aidat ek ücretleri",
+        "de": "Beitragsgebühren"
+      },
+      "changes": [
+        {
+          "type": "improvement",
+          "tr": "Aidat ek ücretleri banka eşleştirmesi ve muhasebe aktarımında ayrı kaynak olarak izlenir.",
+          "de": "Beitragsgebühren werden beim Bankabgleich und bei der Buchungsübernahme separat erfasst."
         }
       ]
     },

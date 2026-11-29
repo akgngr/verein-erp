@@ -268,6 +268,9 @@
       "toastCreated": "{count} aidat satırı oluşturuldu."
     },
     "panel": {
+      "voidCharge": "Ek ücreti iptal et",
+      "voidChargeReason": "İptal gerekçesi",
+      "charge": { "REMINDER_FEE": "Hatırlatma ücreti", "RETURN_FEE": "SEPA iade ücreti" },
       "title": "Aidat Satırları",
       "add": "Aidat ekle",
       "addTitle": "Aidat Satırı Ekle",
@@ -325,6 +328,9 @@
     }
   },
   "types": {
+    "reminderFee": "Hatırlatma {level} ücreti",
+    "passOnReturnFees": "SEPA iade masrafını üyeye yansıt",
+    "reminderFeeInvalid": "Geçerli bir ücret girin.",
     "billingCycle": "Aidat dönemi",
     "inheritBillingCycle": "Üyelik türünün ayarı",
     "cycles": {
@@ -416,7 +422,10 @@
     "duesBelowPaid": "Aidat tutarı ödenen tutarın altına düşürülemez.",
     "duesWaiveWithPayments": "Ödemesi olan aidat satırı muaf yapılamaz.",
     "paymentNotFound": "Ödeme bulunamadı.",
+    "voidSplitSettlementAtSource": "Ek ücret içeren tahsilatı banka eşleştirmesi veya SEPA çalıştırması üzerinden geri alın.",
     "paymentAlreadyVoided": "Bu ödeme zaten iptal edilmiş.",
+    "dueChargeCannotVoid": "Ek ücret ödenmiş, zaten iptal edilmiş veya bulunamadı.",
+    "dueHasCharges": "Ek ücret kaydı bulunan aidat silinemez.",
     "dueHasPayments": "Ödeme kaydı olan aidat satırı silinemez. Önce ödemeleri iptal edin.",
     "importMissingColumns": "Zorunlu sütunlar bulunamadı (Ad, Soyad, Üyelik Türü, Üyelik Başlangıç Tarihi). Şablonu indirip doldurun.",
     "dataExportMissing": "Üye bulunamadı veya verileri silinmiş.",
@@ -455,6 +464,7 @@
     "description": "Aynı e-posta veya ad/soyad/doğum tarihi ile eşleşen mevcut kayıtlar: {matches}. Yine de yeni üye oluşturmak için tekrar Kaydet'e basın."
   },
   "validation": {
+    "dueChargeReason": "İptal gerekçesi en az 3 karakter olmalıdır.",
     "yearMinPrev": "Yıl en fazla bir önceki yıl olabilir.",
     "yearMaxNext": "Yıl en fazla gelecek yıl olabilir.",
     "dueDateRequired": "Son ödeme tarihi zorunludur.",

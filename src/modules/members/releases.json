@@ -2,6 +2,21 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security. appVersion: uygulama sürümü (isteğe bağlı).",
   "releases": [
     {
+      "version": "1.19.3",
+      "date": "2026-11-29",
+      "title": {
+        "tr": "Aidat ek ücret kayıtları",
+        "de": "Aufzeichnungen zu Beitragsgebühren"
+      },
+      "changes": [
+        {
+          "type": "improvement",
+          "tr": "Hatırlatma ve SEPA iade ücretleri isteğe bağlıdır. Tahsilat ve iptaller aidat anaparasından ayrı izlenir.",
+          "de": "Mahn- und Rücklastschriftgebühren sind optional. Zahlungen und Stornierungen werden getrennt vom Mitgliedsbeitrag erfasst."
+        }
+      ]
+    },
+    {
       "version": "1.19.2",
       "date": "2026-11-29",
       "title": {

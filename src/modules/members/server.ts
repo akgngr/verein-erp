@@ -296,12 +296,14 @@ export { findMemberIdsByEmail } from "./queries/find-member-ids-by-email";
 export { getMemberMandate, saveMemberMandate } from "./services/sepa-mandate";
 export { getMemberSelfService, applyMemberSelfService } from "./services/online-form";
 export type { MemberSelfService, MemberSelfServiceInput } from "./services/online-form";
-export { listDebitableDues, listSepaDebtorContacts, recordSepaDuePayments, voidSepaDuePayment, type DebitableDue, type SepaDebtorContact } from "./services/sepa-debit";
+export { listDebitableDues, listSepaDebtorContacts, recordSepaDuePayments, voidSepaDuePayment, passOnSepaReturnFee, type DebitableDue, type SepaDebtorContact } from "./services/sepa-debit";
 
 export { describeDuesDataset, streamDuesDataset, duesSnapshotHasher, loadDuesDataset, duesDatasetQuerySchema, parseDuesDatasetQuery, DUES_DATASET_COLUMNS } from "./services/ai-dataset";
 export {
   listOpenMemberDuesForBankMatch,
-  recordBankDuePayment,
+  recordBankDuePayment, voidBankDueSettlement,
   type OpenMemberDueForBankMatch,
 } from "./services/bank-reconciliation";
 export { exportMemberCertificatePdfHandler } from "./handlers/certificate-pdf";
+
+export { listDueChargePaymentsForAccounting } from "./services/due-charge-ledger";
