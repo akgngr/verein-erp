@@ -1,5 +1,7 @@
 import "server-only";
 
+import { getDb } from "@/shared/db";
+
 import type { MemberDueChargeKind, PaymentMethod, Prisma } from "@prisma/client";
 
 import { allocateDuePayment } from "./due-charge-allocation";
@@ -20,6 +22,7 @@ export async function createDueCharge(
   if (!Number.isSafeInteger(input.amountCents) || input.amountCents <= 0 || input.amountCents > 999_999_999) {
     throw new RangeError("Invalid dues charge amount");
   }
+  await lockDueForPayment(tx, input.dueId);
   return tx.memberDueCharge.upsert({
     where: { dueId_kind_sourceKey: { dueId: input.dueId, kind: input.kind, sourceKey: input.sourceKey } },
     create: {
@@ -66,8 +69,8 @@ export async function allocateAndRecordDueChargePayments(
 ) {
   const allocation = allocateDuePayment(input.amountCents, input.principalOpenCents, await listOpenDueCharges(tx, input.dueId));
   if (!allocation) return null;
-  if (allocation.chargePayments.length) {
-    await tx.memberDueChargePayment.createMany({
+  const feePayments = allocation.chargePayments.length
+    ? await tx.memberDueChargePayment.createManyAndReturn({
       data: allocation.chargePayments.map((payment) => ({
         ...payment,
         sourceKey: input.sourceKey,
@@ -75,7 +78,55 @@ export async function allocateAndRecordDueChargePayments(
         paidAt: input.paidAt,
         createdById: input.actorId,
       })),
-    });
-  }
-  return allocation;
+      select: { id: true, amountCents: true },
+    })
+    : [];
+  return { principalCents: allocation.principalCents, feePayments };
+}
+
+
+export const openDueChargeSelection = {
+  where: { voidedAt: null },
+  select: { id: true, kind: true, amountCents: true, payments: { where: { voidedAt: null }, select: { amountCents: true } } },
+} satisfies Prisma.MemberDue$chargesArgs;
+
+export function sumOpenDueCharges(charges: readonly { amountCents: number; payments: readonly { amountCents: number }[] }[]) {
+  return charges.reduce((total, charge) =>
+    total + Math.max(0, charge.amountCents - charge.payments.reduce((paid, payment) => paid + payment.amountCents, 0)), 0);
+}
+
+export async function lockDueForPayment(tx: Transaction, dueId: string) {
+  await tx.$queryRaw`SELECT id FROM "MemberDue" WHERE id = ${dueId} FOR UPDATE`;
+}
+
+export function voidDueChargePayments(
+  tx: Transaction,
+  input: { dueId: string; sourceKey: string; reason: string; actorId: string },
+) {
+  return tx.memberDueChargePayment.updateMany({
+    where: { charge: { dueId: input.dueId }, sourceKey: input.sourceKey, voidedAt: null },
+    data: { voidedAt: new Date(), voidedById: input.actorId, voidReason: input.reason },
+  });
+}
+
+/** Accounting export, separate from contribution payments and their receipts. */
+export async function listDueChargePaymentsForAccounting() {
+  const rows = await getDb().memberDueChargePayment.findMany({
+    orderBy: [{ paidAt: "asc" }, { id: "asc" }],
+    select: {
+      id: true, method: true, amountCents: true, paidAt: true, voidedAt: true, voidReason: true,
+      charge: { select: { due: { select: { year: true, member: { select: { membershipNumber: true } } } } } },
+    },
+  });
+  return rows.map((row) => ({
+    id: row.id,
+    receiptNumber: row.id,
+    memberNumber: row.charge.due.member.membershipNumber,
+    dueYear: row.charge.due.year,
+    amountCents: row.amountCents,
+    paidAt: row.paidAt.toISOString().slice(0, 10),
+    method: row.method,
+    voidedAt: row.voidedAt,
+    voidReason: row.voidReason,
+  }));
 }

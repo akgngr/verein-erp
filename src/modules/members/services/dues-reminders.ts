@@ -7,13 +7,14 @@ import { getDb } from "@/shared/db";
 import type { Recipient } from "@/shared/mailings/define";
 import { formatMoney } from "@/shared/money";
 
+import { createDueCharge, openDueChargeSelection, sumOpenDueCharges } from "./due-charge-ledger";
 import { decimalToCents } from "./dues-calculation";
 import { berlinDay, germanDate, reminderEligibility, type ReminderLevel, type ReminderSkip } from "./dues-reminder-rules";
 
 export type ReminderOptions = { year: number; level: ReminderLevel; days: number; includeSepa: boolean };
 type Actor = { id: string; label: string };
 
-export type ReminderCandidate = { dueId: string; memberId: string; name: string; membershipNumber: string; email: string | null; openCents: number; dueDate: string; /** Bu kademenin kampanyası başarısız olmuş kaydı (yeniden gönderilir) */ retry: { id: string; campaignId: string } | null };
+export type ReminderCandidate = { dueId: string; memberId: string; name: string; membershipNumber: string; email: string | null; openCents: number; newFeeCents: number; dueDate: string; /** Bu kademenin kampanyası başarısız olmuş kaydı (yeniden gönderilir) */ retry: { id: string; campaignId: string } | null };
 export type ReminderPreview = { ready: ReminderCandidate[]; noEmail: number; skipped: Partial<Record<ReminderSkip, number>> };
 
 /** Kademe için gönderilebilir aidat satırları (e-postası olmayanlar ayrıca sayılır). IBAN okunmaz. */
@@ -22,6 +23,8 @@ export async function previewDueReminders(options: ReminderOptions, now = new Da
   const pageSize = 500;
   const today = berlinDay(now);
   const hasMailings = (await listUsableModuleKeys()).includes("mailings");
+  const configs = await db.membershipTypeConfig.findMany({ select: { type: true, reminderFeeCents: true } });
+  const feesByType = new Map(configs.map((config) => [config.type, config.reminderFeeCents[options.level - 1] ?? 0]));
   const ready: ReminderCandidate[] = [];
   const skipped: Partial<Record<ReminderSkip, number>> = {};
   let noEmail = 0;
@@ -37,7 +40,8 @@ export async function previewDueReminders(options: ReminderOptions, now = new Da
       },
       select: {
         id: true, memberId: true, purpose: true, periodKey: true, amountDue: true, status: true, dueDate: true,
-        member: { select: { firstName: true, lastName: true, membershipNumber: true, email: true, sepaMandateReference: true } },
+        charges: openDueChargeSelection,
+        member: { select: { type: true, firstName: true, lastName: true, membershipNumber: true, email: true, sepaMandateReference: true } },
         reminders: { orderBy: { level: "desc" }, select: { id: true, level: true, sentAt: true, campaignId: true } },
       },
       orderBy: { id: "asc" },
@@ -53,7 +57,7 @@ export async function previewDueReminders(options: ReminderOptions, now = new Da
     const paidBy = new Map(paid.map((row) => [`${row.memberId}:${row.duePurpose}:${row.duePeriodKey}`, decimalToCents(row._sum.amount)]));
 
     for (const due of dues) {
-      const openCents = decimalToCents(due.amountDue) - (paidBy.get(`${due.memberId}:${due.purpose}:${due.periodKey}`) ?? 0);
+      const openCents = Math.max(0, decimalToCents(due.amountDue) - (paidBy.get(`${due.memberId}:${due.purpose}:${due.periodKey}`) ?? 0)) + sumOpenDueCharges(due.charges);
       const dueDate = due.dueDate.toISOString().slice(0, 10);
       const reminders = due.reminders.map((row) => ({
         ...row,
@@ -73,7 +77,7 @@ export async function previewDueReminders(options: ReminderOptions, now = new Da
       }
       const email = due.member.email?.trim() || null;
       if (!email) noEmail += 1;
-      ready.push({ dueId: due.id, memberId: due.memberId, name: `${due.member.firstName} ${due.member.lastName}`.trim(), membershipNumber: due.member.membershipNumber, email, openCents, dueDate, retry: failedSameLevel?.campaignId ? { id: failedSameLevel.id, campaignId: failedSameLevel.campaignId } : null });
+      ready.push({ dueId: due.id, memberId: due.memberId, name: `${due.member.firstName} ${due.member.lastName}`.trim(), membershipNumber: due.member.membershipNumber, email, openCents, newFeeCents: failedSameLevel ? 0 : feesByType.get(due.member.type) ?? 0, dueDate, retry: failedSameLevel?.campaignId ? { id: failedSameLevel.id, campaignId: failedSameLevel.campaignId } : null });
     }
     if (dues.length < pageSize) break;
     afterId = dues[dues.length - 1].id;
@@ -139,7 +143,7 @@ export async function sendDueReminders(options: ReminderOptions, actor: Actor, t
     name: row.name,
     // Contractual notice: the bulk-mail objection does not apply.
     optOut: false,
-    vars: { name: row.name, membershipNumber: row.membershipNumber, year: String(options.year), open: formatMoney(row.openCents, "de-DE"), dueDate: germanDate(row.dueDate), organization: org.name },
+    vars: { name: row.name, membershipNumber: row.membershipNumber, year: String(options.year), open: formatMoney(row.openCents + row.newFeeCents, "de-DE"), dueDate: germanDate(row.dueDate), organization: org.name },
   }));
 
   let campaignId: string;
@@ -152,7 +156,15 @@ export async function sendDueReminders(options: ReminderOptions, actor: Actor, t
     throw error;
   }
   try {
-    await db.memberDueReminder.updateMany({ where: { id: { in: claimedIds } }, data: { campaignId: campaignId || null } });
+    await db.$transaction(async (tx) => {
+      await tx.memberDueReminder.updateMany({ where: { id: { in: claimedIds } }, data: { campaignId: campaignId || null } });
+      for (const row of rows) {
+        if (row.newFeeCents > 0) await createDueCharge(tx, {
+          dueId: row.dueId, kind: "REMINDER_FEE", sourceKey: String(options.level), amountCents: row.newFeeCents,
+          reason: "DUE_REMINDER", actorId: actor.id,
+        });
+      }
+    });
   } catch (error) {
     console.error("[members] reminder bookkeeping failed:", error instanceof Error ? error.message : error);
   }

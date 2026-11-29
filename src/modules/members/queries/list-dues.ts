@@ -6,6 +6,7 @@ import { getDb } from "@/shared/db";
 import type { ListParams, ListResult } from "@/shared/list-params";
 
 import { berlinToday } from "../utils";
+import { openDueChargeSelection, sumOpenDueCharges } from "../services/due-charge-ledger";
 import { decimalToCents } from "../services/dues-calculation";
 import type { DuesReportRow } from "../types";
 
@@ -77,6 +78,7 @@ const DUES_SELECT = {
   year: true,
   purpose: true, periodKey: true,
   amountDue: true,
+  charges: openDueChargeSelection,
   status: true,
   dueDate: true,
   member: {
@@ -141,7 +143,7 @@ function toReportRow(
     periodKey: row.periodKey,
     amountDueCents,
     paidCents,
-    remainingCents: Math.max(0, amountDueCents - paidCents),
+    remainingCents: Math.max(0, amountDueCents - paidCents) + sumOpenDueCharges(row.charges),
     status: row.status,
     dueDate: row.dueDate.toISOString().slice(0, 10),
     overdue:

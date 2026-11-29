@@ -11,8 +11,8 @@
       "changes": [
         {
           "type": "improvement",
-          "tr": "Aidat ek ücretleri ve tahsilatları için anaparadan ayrı veri modeli eklendi.",
-          "de": "Ein separates Datenmodell erfasst Gebühren und deren Zahlungen getrennt vom Mitgliedsbeitrag."
+          "tr": "Hatırlatma ve SEPA iade ücretleri isteğe bağlıdır. Tahsilat ve iptaller aidat anaparasından ayrı izlenir.",
+          "de": "Mahn- und Rücklastschriftgebühren sind optional. Zahlungen und Stornierungen werden getrennt vom Mitgliedsbeitrag erfasst."
         }
       ]
     },

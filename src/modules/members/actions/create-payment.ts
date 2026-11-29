@@ -10,6 +10,7 @@ import { ActionError, createAction } from "@/modules/auth/server";
 import { memberPaymentsPermissions } from "../permissions";
 import { paymentCreateSchema } from "../schemas/payment";
 import { allocateReceiptNumber, runWithReceiptNumberRetry } from "../services/receipt-number";
+import { lockDueForPayment } from "../services/due-charge-ledger";
 import { decimalToCents, recalculateDueStatus } from "../services/dues-calculation";
 import { checkDueOverpayment } from "../services/dues-rules";
 import { berlinYear, parseDateOnly } from "../utils";
@@ -82,7 +83,7 @@ export async function createPaymentAction(
                 purpose: input.duePurpose,
               },
             },
-            select: { amountDue: true },
+            select: { id: true, amountDue: true },
           });
           if (!due && input.duePurpose === "ANNUAL") {
             const hasPeriodDues = await tx.memberDue.findFirst({
@@ -92,6 +93,7 @@ export async function createPaymentAction(
             if (periodKey !== "YEAR" || hasPeriodDues) throw new ActionError("members.errors.duesNotFound");
           }
           if (due) {
+            await lockDueForPayment(tx, due.id);
             const paidAgg = await tx.memberPayment.aggregate({
               where: {
                 memberId: member.id,

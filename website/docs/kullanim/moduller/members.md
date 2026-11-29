@@ -52,7 +52,7 @@ Asistanın bu modülde kullanabildiği araçlar (bkz. [Yapay zekâ asistanı](/k
 
 _2026-11-29_
 
-- **İyileştirme:** Aidat ek ücretleri ve tahsilatları için anaparadan ayrı veri modeli eklendi.
+- **İyileştirme:** Hatırlatma ve SEPA iade ücretleri isteğe bağlıdır. Tahsilat ve iptaller aidat anaparasından ayrı izlenir.
 
 ### 1.19.2 — Aidat dönemleri
 

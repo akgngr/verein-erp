@@ -60,6 +60,8 @@ model MembershipTypeConfig {
   // #675: Yıl ortası giriş/çıkışta aylık kıstelyevm (pro-rata) hesaplama.
   proRata           Boolean        @default(false)
   billingCycle      DuesBillingCycle @default(YEARLY)
+  reminderFeeCents  Int[]            @default([0, 0, 0])
+  passOnReturnFees Boolean          @default(false)
   // #675: Üyelik başlangıcında bir kerelik kayıt ücreti (Aufnahmegebühr, integer cent; null/0 = yok).
   admissionFeeCents Int?
   isActive          Boolean        @default(true) // false: yeni üye kaydında seçilemez

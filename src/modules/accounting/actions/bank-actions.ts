@@ -1,5 +1,7 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
+
 import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 
@@ -157,27 +159,38 @@ export async function bookBankTransactionAction(input: unknown): Promise<ActionR
                 amountCents: row.amountCents,
                 paidAt: row.bookingDate,
                 reference: row.reference ?? row.purpose.slice(0, 120),
+                sourceKey: `BANK:${row.id}:${randomUUID()}`,
                 actor,
               },
               tx,
             );
-            // Privacy rule (§ 12): booking description carries membership number + receipt number only (never member name).
-            const booking = await createSourcedBooking({
-              tx,
-              actor,
-              type: "INCOME",
-              sourceType: "MEMBER_PAYMENT",
-              sourceId: settled.paymentId,
-              bookingDate: row.bookingDate,
-              accountId: row.accountId,
-              categoryId: input.categoryId,
-              amountCents: row.amountCents,
-              taxRate: 0,
-              description: `Mitgliedsbeitrag ${settled.dueYear} – Mitglied Nr. ${settled.membershipNumber} – ${settled.receiptNumber}`, // i18n-ignore: Buchungstext
-              receiptReference: settled.receiptNumber,
-            });
-            bookingNumber = booking.bookingNumber;
-            bookingIds = [booking.id];
+
+            const bookings = [];
+            const bookingContext = {
+              tx, actor, type: "INCOME" as const, bookingDate: row.bookingDate, accountId: row.accountId,
+              categoryId: input.categoryId, taxRate: 0,
+            };
+            if (settled.paymentId && settled.receiptNumber) {
+              bookings.push(await createSourcedBooking({
+                ...bookingContext,
+                sourceType: "MEMBER_PAYMENT",
+                sourceId: settled.paymentId,
+                amountCents: settled.principalCents,
+                description: `Mitgliedsbeitrag ${settled.dueYear} – Mitglied Nr. ${settled.membershipNumber} – ${settled.receiptNumber}`, // i18n-ignore: Buchungstext
+                receiptReference: settled.receiptNumber,
+              }));
+            }
+            for (const fee of settled.feePayments) {
+              bookings.push(await createSourcedBooking({
+                ...bookingContext,
+                sourceType: "MEMBER_DUE_CHARGE",
+                sourceId: fee.id,
+                amountCents: fee.amountCents,
+                description: `Beitragsgebühren ${settled.dueYear} – Mitglied Nr. ${settled.membershipNumber}`, // i18n-ignore: Buchungstext
+              }));
+            }
+            bookingNumber = bookings[0]!.bookingNumber;
+            bookingIds = bookings.map((booking) => booking.id);
           } else if (input.mode === "courseCharge") {
             if (row.amountCents <= 0) throw new ActionError("accounting.bank.errors.courseChargeNeedsCredit");
             const { recordBankCourseChargePayment } = await import("@/modules/courses/server");
@@ -289,18 +302,28 @@ export async function reverseBankTransactionAction(input: unknown): Promise<Acti
         if (row.invoiceId) throw new ActionError("accounting.bank.errors.reverseInvoiceManaged");
         const ids = (row.bookingIds ?? "").split(",").filter(Boolean);
         const linkedBookings = ids.length
-          ? await tx.accountingBooking.findMany({ where: { id: { in: ids } }, select: { id: true, sourceType: true } })
+          ? await tx.accountingBooking.findMany({ where: { id: { in: ids } }, select: { id: true, sourceType: true, sourceId: true } })
           : [];
-        if (linkedBookings.some((b) => b.sourceType !== BANK_SOURCE)) {
-          throw new ActionError("accounting.bank.errors.reverseInvoiceManaged");
+        const duesSources = ["MEMBER_PAYMENT", "MEMBER_DUE_CHARGE"];
+        if (linkedBookings.length && linkedBookings.every((booking) => booking.sourceType && duesSources.includes(booking.sourceType))) {
+          const { voidBankDueSettlement } = await import("@/modules/members/server");
+          await voidBankDueSettlement(tx, {
+            paymentIds: linkedBookings.flatMap((booking) => booking.sourceType === "MEMBER_PAYMENT" && booking.sourceId ? [booking.sourceId] : []),
+            bankTransactionId: row.id, reason: input.reason, actor,
+          });
+          for (const booking of linkedBookings) {
+            if (booking.sourceType && booking.sourceId) await reverseSourcedBooking({
+              tx, actor, sourceType: booking.sourceType, sourceId: booking.sourceId, reason: input.reason,
+            });
+          }
+        } else {
+          if (linkedBookings.some((booking) => booking.sourceType !== BANK_SOURCE)) {
+            throw new ActionError("accounting.bank.errors.reverseInvoiceManaged");
+          }
+          await reverseSourcedBooking({
+            tx, actor, sourceType: BANK_SOURCE, sourceId: row.id, reason: input.reason,
+          });
         }
-        await reverseSourcedBooking({
-          tx,
-          actor,
-          sourceType: BANK_SOURCE,
-          sourceId: row.id,
-          reason: input.reason,
-        });
         await assertNoNegativeCash(row.accountId, tx);
         await tx.accountingBankTransaction.update({
           where: { id: row.id },
