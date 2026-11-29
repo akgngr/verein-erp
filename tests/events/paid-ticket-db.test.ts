@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { getDb } from "@/shared/db";
-import { checkInPublicRegistration, confirmPublicRegistration, erasePublicRegistration, loadPublicRegistrationEvent, requestPublicRegistration } from "@/modules/events/services/public-registration";
+import { checkInPublicRegistration, confirmPaidEventRegistrations, confirmPublicRegistration, erasePublicRegistration, loadPublicRegistrationEvent, requestPublicRegistration } from "@/modules/events/services/public-registration";
 
 const enabled = Boolean(process.env.AI_TEST_DATABASE_URL && process.env.DATABASE_URL === process.env.AI_TEST_DATABASE_URL);
 
@@ -51,7 +51,8 @@ if (enabled && process.env.NODE_OPTIONS?.includes("--conditions=react-server")) 
       assert.equal(await confirmPublicRegistration(id, now, accounting), "AWAITING_PAYMENT");
       const invoice = await db.accountingInvoice.findUniqueOrThrow({ where: { id: registration.invoiceId } });
       await db.accountingInvoice.update({ where: { id: invoice.id }, data: { status: "PAID", paidCents: 2500, paidAt: now } });
-      assert.equal(await confirmPublicRegistration(id, now, accounting), "CONFIRMED");
+      assert.equal(await confirmPaidEventRegistrations(now, accounting), 1);
+      assert.equal(await confirmPaidEventRegistrations(now, accounting), 0);
       assert.equal(await checkInPublicRegistration(event.id, id, now, accounting), "checkedIn");
       assert.equal(await erasePublicRegistration(id, now, false, accounting), true);
       assert.equal(await checkInPublicRegistration(event.id, id, now, accounting), "invalid");

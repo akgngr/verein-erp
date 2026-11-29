@@ -7,7 +7,7 @@ import { getDb } from "@/shared/db";
 import { lockEvent } from "./attendee-registration";
 
 type TicketAccounting = Pick<typeof import("@/modules/accounting/server"),
-  "cancelEventTicketInvoice" | "isEventTicketInvoicePaid" | "issueEventTicketInvoice" | "quoteEventTicketPrices">;
+  "cancelEventTicketInvoice" | "isEventTicketInvoicePaid" | "issueEventTicketInvoice" | "listSettledEventTicketInvoiceIds" | "quoteEventTicketPrices">;
 const ticketAccounting = () => import("@/modules/accounting/server");
 
 const DAY = 86_400_000;
@@ -206,6 +206,32 @@ export async function erasePublicRegistration(id: string, now = new Date(), expi
     await fillPublicRegistrationSeats(tx, row.event, now);
     return true;
   });
+}
+
+export async function confirmPaidEventRegistrations(now = new Date(), accounting?: TicketAccounting) {
+  const db = getDb();
+  let confirmed = 0;
+  let afterId: string | undefined;
+  for (;;) {
+    const rows: { id: string; invoiceId: string | null }[] = await db.eventPublicRegistration.findMany({
+      where: {
+        status: "AWAITING_PAYMENT", expiresAt: { gt: now }, invoiceId: { not: null },
+        ...(afterId ? { id: { gt: afterId } } : {}),
+        event: { status: "PUBLISHED", deletedAt: null, publicRegistrationEnabled: true },
+      },
+      orderBy: { id: "asc" }, take: 100, select: { id: true, invoiceId: true },
+    });
+    if (!rows.length) break;
+    const invoices = accounting ?? await ticketAccounting();
+    const settled = await invoices.listSettledEventTicketInvoiceIds(db, rows.flatMap(({ invoiceId }) => invoiceId ? [invoiceId] : []));
+    for (const row of rows) {
+      if (row.invoiceId && settled.has(row.invoiceId) && await confirmPublicRegistration(row.id, now, invoices) === "CONFIRMED") {
+        confirmed += 1;
+      }
+    }
+    afterId = rows.at(-1)?.id;
+  }
+  return confirmed;
 }
 
 export async function purgeExpiredPublicRegistrations(now = new Date()) {

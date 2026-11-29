@@ -73,6 +73,14 @@ export async function isEventTicketInvoicePaid(tx: Prisma.TransactionClient, inv
   return isTicketInvoiceSettled(invoice);
 }
 
+export async function listSettledEventTicketInvoiceIds(tx: Prisma.TransactionClient, invoiceIds: string[]) {
+  const invoices = await tx.accountingInvoice.findMany({
+    where: { id: { in: invoiceIds }, kind: "INVOICE", status: "PAID" },
+    select: { id: true, kind: true, status: true, paidCents: true, skontoCents: true, grossCents: true },
+  });
+  return new Set(invoices.filter(isTicketInvoiceSettled).map(({ id }) => id));
+}
+
 export async function cancelEventTicketInvoice(tx: Prisma.TransactionClient, invoiceId: string) {
   const source = await tx.accountingInvoice.findFirst({
     where: { id: invoiceId, createdById: ticketActor.id, kind: "INVOICE" },
