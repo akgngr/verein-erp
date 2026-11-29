@@ -132,6 +132,11 @@ export async function confirmPublicRegistration(id: string, now = new Date(), ac
     const row = await tx.eventPublicRegistration.findUnique({ where: { id } });
     if (!row || row.expiresAt <= now) return null;
     if (row.status === "AWAITING_PAYMENT" && row.invoiceId) {
+      const event = await tx.event.findFirst({
+        where: { id: row.eventId, deletedAt: null, status: "PUBLISHED", publicRegistrationEnabled: true },
+        select: { id: true },
+      });
+      if (!event) return null;
       const { isEventTicketInvoicePaid } = accounting ?? await ticketAccounting();
       if (!(await isEventTicketInvoicePaid(tx, row.invoiceId))) return row.status;
       await assignSeat(tx, row);

@@ -72,5 +72,7 @@ export async function managePublicEventRegistration(_previous: State, data: Form
   const status = await confirmPublicRegistration(id).catch(() => null);
   if (!status) return "invalid";
   await sendPublicRegistrationMail(id).catch(() => false);
-  return status === "CONFIRMED" ? "confirmed" : status === "AWAITING_PAYMENT" ? "awaitingPayment" : "waitlisted";
+  if (status === "CANCELLED") return "removed";
+  if (status === "CONFIRMED") return "confirmed";
+  return status === "AWAITING_PAYMENT" ? "awaitingPayment" : "waitlisted";
 }
