@@ -188,6 +188,7 @@ export async function recordBankDuePayment(
       dueYear: due.year,
       duePurpose: due.purpose,
       duePeriodKey: due.periodKey,
+      chargeSettlementSourceKey: allocation.feePayments.length ? input.sourceKey : null,
       amount: centsToDecimalString(allocation.principalCents),
       method: "BANK_TRANSFER",
       paidAt: input.paidAt,

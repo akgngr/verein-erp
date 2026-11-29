@@ -107,6 +107,7 @@ export async function recordSepaDuePayments(
     });
     if (existing) return existing.receiptNumber;
     let principalCents = item.amountCents;
+    let chargeSettlementSourceKey: string | null = null;
     if (due) {
       const sourceKey = `SEPA:${item.reference}`;
       const recordedFees = await tx.memberDueChargePayment.findFirst({
@@ -124,6 +125,7 @@ export async function recordSepaDuePayments(
       });
       if (!allocation) throw new Error("members.errors.paymentExceedsOpenDue");
       principalCents = allocation.principalCents;
+      if (allocation.feePayments.length) chargeSettlementSourceKey = sourceKey;
     }
     if (principalCents === 0) return null;
     const { sequence, receiptNumber } = await allocateReceiptNumber(tx, year);
@@ -136,6 +138,7 @@ export async function recordSepaDuePayments(
         dueYear: item.year,
         duePurpose: purpose,
         duePeriodKey: periodKey,
+        chargeSettlementSourceKey,
         amount: centsToDecimalString(principalCents),
         method: "SEPA_DEBIT",
         paidAt,

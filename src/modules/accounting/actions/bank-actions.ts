@@ -306,6 +306,7 @@ export async function reverseBankTransactionAction(input: unknown): Promise<Acti
           : [];
         const duesSources = ["MEMBER_PAYMENT", "MEMBER_DUE_CHARGE"];
         if (linkedBookings.length && linkedBookings.every((booking) => booking.sourceType && duesSources.includes(booking.sourceType))) {
+          if (!can(user.role, memberPaymentsPermissions, "delete")) throw new ActionError("common.errors.forbidden");
           const { voidBankDueSettlement } = await import("@/modules/members/server");
           await voidBankDueSettlement(tx, {
             paymentIds: linkedBookings.flatMap((booking) => booking.sourceType === "MEMBER_PAYMENT" && booking.sourceId ? [booking.sourceId] : []),

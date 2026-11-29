@@ -422,6 +422,7 @@
     "duesBelowPaid": "Der Beitrag darf nicht unter den bereits gezahlten Betrag gesenkt werden.",
     "duesWaiveWithPayments": "Eine Beitragszeile mit Zahlungen kann nicht befreit werden.",
     "paymentNotFound": "Zahlung nicht gefunden.",
+    "voidSplitSettlementAtSource": "Machen Sie die Zahlung mit Gebühren über den Bankabgleich oder den SEPA-Lauf rückgängig.",
     "paymentAlreadyVoided": "Diese Zahlung wurde bereits storniert.",
     "dueChargeCannotVoid": "Die Gebühr wurde bezahlt, bereits storniert oder nicht gefunden.",
     "dueHasCharges": "Ein Beitrag mit Gebührenbuchungen kann nicht gelöscht werden.",
