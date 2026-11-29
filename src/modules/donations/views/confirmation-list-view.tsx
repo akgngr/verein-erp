@@ -15,6 +15,7 @@ import {
 } from "../queries/list-confirmations";
 import { donationsPermissions } from "../permissions";
 import { berlinTodayStart } from "../utils";
+import { BulkReceiptMail } from "../components/bulk-receipt-mail";
 import { ConfirmationTable } from "../components/confirmation-table";
 
 /** Bildirim listesi (§ 15 md. 5). */
@@ -69,6 +70,7 @@ export async function ConfirmationListView({
           </div>
         }
       />
+      {can(user.role, donationsPermissions, "approve") && <BulkReceiptMail initialYear={year} />}
       <ConfirmationTable
         rows={list.rows}
         total={list.total}

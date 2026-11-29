@@ -66,14 +66,15 @@ async function writeLog(
   details: { error?: string; messageId?: string } = {},
 ): Promise<string> {
   const db = getDb();
+  const redact = message.context.redactLog;
   const log = await db.mailLog.create({
     data: {
-      toAddress: message.to.trim().slice(0, 320),
-      toName: emptyToNull(message.toName),
-      subject: message.subject.trim().slice(0, 998),
+      toAddress: redact ? "" : message.to.trim().slice(0, 320),
+      toName: redact ? null : emptyToNull(message.toName),
+      subject: redact ? "" : message.subject.trim().slice(0, 998),
       status,
-      error: details.error ?? null,
-      messageId: details.messageId ?? null,
+      error: redact ? null : details.error ?? null,
+      messageId: redact ? null : details.messageId ?? null,
       module: message.context.module.trim().slice(0, 100) || "unknown",
       reference: emptyToNull(message.context.reference),
     },
@@ -114,6 +115,7 @@ async function deliver(
       subject: valid.subject,
       text: valid.text,
       html: valid.html,
+      attachments: valid.attachments,
       ...(valid.headers ? { headers: valid.headers } : {}),
     });
     const messageId = info.messageId;
@@ -127,7 +129,8 @@ async function deliver(
       moduleKey: valid.context?.module || "mail",
       category: "EMAIL",
       provider: "smtp",
-      volume: Buffer.byteLength(valid.text ?? "") + Buffer.byteLength(valid.html ?? ""),
+      volume: Buffer.byteLength(valid.text) + Buffer.byteLength(valid.html ?? "")
+        + (valid.attachments?.reduce((bytes, attachment) => bytes + attachment.content.length, 0) ?? 0),
       count: 1,
       unit: "bytes",
       legalBasis: "LEGITIMATE_INTEREST",

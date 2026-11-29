@@ -20,7 +20,7 @@ const EGRESS_MODULE_DESCRIPTORS: readonly {
   category: EgressCategory;
   providers: readonly string[];
 }[] = [
-  { moduleKey: "ai", category: "AI_INFERENCE", providers: ["local", "mistral", "anthropic", "openai"] },
+  { moduleKey: "ai", category: "AI_INFERENCE", providers: ["local", "mistral", "anthropic", "openai", "gemini", "openrouter"] },
   { moduleKey: "banking", category: "BANKING", providers: ["gocardless"] },
   { moduleKey: "calendar-apple", category: "CALENDAR_SYNC", providers: ["apple"] },
   { moduleKey: "calendar-google", category: "CALENDAR_SYNC", providers: ["google"] },

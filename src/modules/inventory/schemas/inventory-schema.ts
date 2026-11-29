@@ -1,6 +1,5 @@
 import { z } from "zod";
 import {
-  INVENTORY_CATEGORIES,
   INVENTORY_PRICE_MAX,
   INVENTORY_QUANTITY_MAX,
   INVENTORY_STATUSES,
@@ -15,7 +14,7 @@ const optionalText = (max: number) => z.string().trim().max(max, "validation.too
 
 export const inventoryCreateSchema = z.object({
   name: z.string().trim().min(1, "validation.nameRequired").max(200, "validation.tooLong"),
-  category: z.enum(INVENTORY_CATEGORIES),
+  category: z.string().trim().min(1).max(255),
   serialNumber: optionalText(100),
   location: optionalText(200),
   quantity: z

@@ -13,7 +13,7 @@ Dernek etkinlikleri, seminerler, atölyeler ve katılımcı yönetimi.
 |---|---|
 | Anahtar | `events` |
 | Tür | Resmî modül |
-| Sürüm | 1.2.15 |
+| Sürüm | 1.3.0 |
 | Sayfalar | `/events`, `/events?filter.timeFilter=upcoming`, `/events?filter.timeFilter=past` |
 
 ## Diğer modüllere erişim
@@ -24,6 +24,8 @@ Yönetici, modülü açarken bu erişimleri onaylar (bkz. [Modül yönetimi](/yo
 |---|---|---|
 | [Üyeler](./members) | okuma | Üyeye bağlı katılımcıların iletişim izinlerini (kampanya duyuruları) okumak için. |
 | [Toplu e-posta](./mailings) | okuma | Katılımcılara duyuru için Kampanyalar sihirbazını hazır kaynakla açar. |
+| [E-posta Altyapısı](./mail) | okuma, yazma | Kayıt onayı, bekleme listesi ve QR giriş bağlantıları için işlem e-postaları gönderir. |
+| [Modül Yönetimi](./system) | okuma | Herkese açık kayıtta Etkinlikler ve E-posta modüllerinin kullanılabilirliğini kontrol eder. |
 
 ## Varsayılan yetkiler
 
@@ -40,6 +42,12 @@ Asistanın bu modülde kullanabildiği araçlar (bkz. [Yapay zekâ asistanı](/k
 `list_upcoming_events` · `propose_event`
 
 ## Sürüm notları
+
+### 1.3.0 — Herkese açık etkinlik kaydı
+
+_2026-11-28_
+
+- **Yeni:** Ücretsiz etkinlikler için e-posta onaylı kayıt, bekleme listesi ve QR ile giriş eklendi.
 
 ### 1.2.15 — Yerel tarih alanları
 
@@ -87,10 +95,4 @@ _2026-11-18_
 
 - **İyileştirme:** Düğme ve bağlantılar ortak arayüz kitine taşındı. Görünüm ve davranış değişmedi.
 
-### 1.2.7 — Ortak UI bileşenleri (iç değişiklik)
-
-_2026-11-17_
-
-- **İyileştirme:** Form alanları, pencereler, sekmeler, rozetler ve yükleme göstergeleri ortak UI kitine taşındı; görünüm ve davranış değişmez.
-
-Daha eski 9 herkese açık sürüm notu.
+Daha eski 10 herkese açık sürüm notu.

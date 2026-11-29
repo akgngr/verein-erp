@@ -6,9 +6,7 @@ import { inventoryPermissions } from "../permissions";
 import { MAX_INVENTORY_EXPORT_ROWS } from "../constants";
 import {
   calculatePageCount,
-  summarizeInventoryCategories,
   summarizeInventoryStats,
-  toInventoryCategory,
   toInventoryStatus,
   toIsoDateString,
 } from "../helpers/inventory-helpers";
@@ -24,11 +22,12 @@ type InventoryRecord = NonNullable<
   Awaited<ReturnType<ReturnType<typeof getDb>["inventoryItem"]["findFirst"]>>
 >;
 
-function toInventoryItemRow(item: InventoryRecord): InventoryItemRow {
+function toInventoryItemRow(item: InventoryRecord & { photos?: { id: string }[] }): InventoryItemRow {
   return {
     id: item.id,
     name: item.name,
-    category: toInventoryCategory(item.category),
+    category: item.category,
+    thumbnailId: item.photos?.[0]?.id ?? null,
     serialNumber: item.serialNumber,
     location: item.location,
     quantity: item.quantity,
@@ -102,6 +101,7 @@ export async function listInventoryItems(filters: InventoryFilters): Promise<Inv
       orderBy: buildOrderBy(filters),
       skip: (filters.page - 1) * filters.pageSize,
       take: filters.pageSize,
+      include: { photos: { where: { deletedAt: null }, orderBy: [{ createdAt: "asc" }, { id: "asc" }], take: 1, select: { id: true } } },
     }),
     db.inventoryItem.count({ where }),
   ]);
@@ -153,7 +153,7 @@ export async function getInventoryStats(): Promise<InventoryStats> {
 }
 
 /** Per-category item count and total quantity (all categories, zero-filled). */
-export async function getInventoryCategorySummary(): Promise<InventoryCategorySummary[]> {
+export async function getInventoryCategorySummary(categoryKeys?: string[]): Promise<InventoryCategorySummary[]> {
   await requirePermission(inventoryPermissions, "view");
   const db = getDb();
 
@@ -164,11 +164,10 @@ export async function getInventoryCategorySummary(): Promise<InventoryCategorySu
     _count: { _all: true },
   });
 
-  return summarizeInventoryCategories(
-    groups.map((group) => ({
-      category: group.category,
-      itemCount: group._count._all,
-      totalQuantity: group._sum.quantity ?? 0,
-    })),
-  );
+  const byCategory = new Map(groups.map((group) => [group.category, group]));
+  const keys = categoryKeys ?? (await db.inventoryCategory.findMany({ orderBy: { key: "asc" }, select: { key: true } })).map(({ key }) => key);
+  return keys.map((category) => {
+    const group = byCategory.get(category);
+    return { category, itemCount: group?._count._all ?? 0, totalQuantity: group?._sum.quantity ?? 0 };
+  });
 }

@@ -102,6 +102,7 @@ export const DATA_POLICY = {
   CourseTeacherLink: { owner: "courses", category: "K1", reason: "Öğretmen-kurs ilişkisi", sensitiveFields: [] },
   CourseTeacherPayout: { owner: "courses", category: "K1", reason: "Öğretmen ödemeleri", sensitiveFields: [] },
   Donor: { owner: "donations", category: "K1", reason: "Bağışçı kişisel verisi", sensitiveFields: ["firstName", "lastName", "organizationName", "email", "phone", "street", "postalCode", "city"] },
+  EventPublicRegistration: { owner: "events", category: "K1", reason: "Herkese açık etkinlik kaydı ve bekleme listesi", sensitiveFields: ["email", "firstName", "lastName", "answer"] },
   EventAttendee: { owner: "events", category: "K1", reason: "Katılımcı adları", sensitiveFields: ["email", "firstName", "lastName", "phone"] },
   FeedbackItem: { owner: "feedback", category: "K1", reason: "Hata/öneri metni ve ekran görüntüsü", sensitiveFields: ["reporterLabel", "screenshotPath"] },
   FileGeneration: {owner:"exports",category:"K1",reason:"File request owner, purpose and execution metadata",sensitiveFields:[],personalOwnerField:"ownerId"},
@@ -121,10 +122,11 @@ export const DATA_POLICY = {
   OnlineFormDocument: { owner: "online-forms", category: "K2", reason: "Kurumsal form belgeleri (kişi verisi yok)", sensitiveFields: ["updatedById"] },
   OnlineFormRequest: { owner: "online-forms", category: "K1", reason: "Form bağlantısı kanıtı: maskeli alıcı, imzalayan adı, imza (şifreli), onaylar", sensitiveFields: ["sentTo", "signerName", "signatureEnc", "evidenceEnc", "documentEnc", "documentKey", "tokenHash", "evidenceHash", "textVersion"] },
   SepaDebitRun: { owner: "sepa", category: "K1", reason: "Tahsilat dosyası (IBAN içeren XML şifreli)", sensitiveFields: ["xmlEnc", "createdByLabel"] },
-  SepaDebitItem: { owner: "sepa", category: "K1", reason: "Kişi bazlı tahsilat kalemi (ad, maskeli IBAN, yetki ref.)", sensitiveFields: ["debtorName", "ibanMasked", "mandateReference", "remittance", "sourceKey", "returnReason"] },
+  SepaDebitItem: { owner: "sepa", category: "K1", reason: "Kişi bazlı tahsilat kalemi (ad, maskeli IBAN, yetki ref., ödeyici yumuşak referansı)", sensitiveFields: ["debtorName", "ibanMasked", "ibanHash", "mandateReference", "remittance", "sourceKey", "returnReason", "debtorId"] },
   MeetingAttendee: { owner: "meetings", category: "K1", reason: "Katılımcı adları", sensitiveFields: [ "note"] },
   MeetingVoteEligibility: { owner: "meetings", category: "K1", reason: "Gizli oylama: kim oy pusulası aldı (yoklama gibi; oy içeriği yok)", sensitiveFields: ["memberId"] },
   MemberDue: { owner: "members", category: "K1", reason: "Kişi bazlı aidatlar", sensitiveFields: [] },
+  MemberDueReminder: { owner: "members", category: "K1", reason: "Aidat hatırlatma kaydı (kademe, zaman, kampanya referansı)", sensitiveFields: ["createdByLabel"] },
   MemberPayment: { owner: "members", category: "K1", reason: "Kişi bazlı ödemeler", sensitiveFields: [] },
   ProgressAssessment: { owner: "progress", category: "K1", reason: "Öğrenci bazlı değerlendirmeler", sensitiveFields: [] },
   Sponsor: { owner: "sponsors", category: "K1", reason: "Sponsorluk kayıtları ve iletişim kişisi verisi", sensitiveFields: ["contactName", "contactEmail", "contactPhone"] },
@@ -230,7 +232,11 @@ export const DATA_POLICY = {
   DonationsCounter: { owner: "donations", category: "K2", reason: "Kişi içermeyen kurumsal/yapılandırma verisi", sensitiveFields: [] },
   DonationsSettings: { owner: "donations", category: "K2", reason: "Kişi içermeyen kurumsal/yapılandırma verisi", sensitiveFields: [] },
   Event: { owner: "events", category: "K2", reason: "Kişi içermeyen kurumsal/yapılandırma verisi", sensitiveFields: [] },
+  InventoryCategory: { owner: "inventory", category: "K2", reason: "Envanter kategori ayarları", sensitiveFields: [] },
+  InventoryPhoto: { owner: "inventory", category: "K1", reason: "Envanter fotoğrafı", sensitiveFields: ["storagePath"] },
   InventoryItem: { owner: "inventory", category: "K2", reason: "Kişi içermeyen kurumsal/yapılandırma verisi", sensitiveFields: [] },
+  InventoryLoan: { owner: "inventory", category: "K1", reason: "Ödünç kayıtları: ödünç alanın adı ve üye bağlantısı (kişisel veri; üye silinince iade edilmiş kayıtlarda anonimleşir)", sensitiveFields: ["borrowerName", "borrowerMemberId"] },
+  InventoryMaintenance: { owner: "inventory", category: "K1", reason: "Bakım ve muayene kayıtları (denetçi adı kişisel veridir)", sensitiveFields: ["inspector"] },
   MeetingCounter: { owner: "meetings", category: "K2", reason: "Kişi içermeyen kurumsal/yapılandırma verisi", sensitiveFields: [] },
   MemberCounter: { owner: "members", category: "K2", reason: "Kişi içermeyen kurumsal/yapılandırma verisi", sensitiveFields: [] },
   MemberPaymentCounter: { owner: "members", category: "K2", reason: "Kişi içermeyen kurumsal/yapılandırma verisi", sensitiveFields: [] },
@@ -340,6 +346,8 @@ export const AI_TOOL_POLICY = {
   get_organization_info: { module: "organization", reads: ["OrganizationProfile"], serverReads: ["OrganizationProfile"], modelFields: ["name", "address", "email", "phone", "website", "registerCourt", "registerNumber", "charitablePurposes", "membershipFeesDeductible"] },
   // progress
   get_progress_statistics: {"module": "progress", "reads": [], "serverReads": ["ProgressAttendance", "ProgressAssessment"], "modelFields": ["days", "attendance.present", "attendance.late", "attendance.absent", "attendance.excused", "attendance.ratePercent", "assessments"]},
+  // sponsors
+  get_sponsor_statistics: { module: "sponsors", reads: [], serverReads: ["Sponsor"], modelFields: ["totalCount", "activeCount", "activeAmountEur", "leadCount"] },
   // students
   get_student_statistics: {"module": "students", "reads": [], "serverReads": ["Student", "StudentGuardian"], "modelFields": ["active", "inactive", "guardians", "withSepaMandate"]},
   // tasks

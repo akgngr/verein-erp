@@ -29,6 +29,7 @@ export type AttendeeItem = {
   name: string;
   role: AttendeeRole;
   attendance: AttendanceStatus;
+  proxyToAttendeeId: string | null;
   note: string | null;
 };
 
@@ -110,6 +111,7 @@ export type MeetingDetail = {
   status: MeetingStatus;
   approvedAt: Date | null;
   approvedByLabel: string | null;
+  archivedDocumentId: string | null;
   createdById: string;
   createdByLabel: string;
   createdAt: Date;

@@ -42,6 +42,7 @@ export const dueAddSchema = z.object({
     .int("validation.yearInt")
     .min(2000, "members.validation.yearTooOld")
     .max(CURRENT_YEAR + 1, "members.validation.yearAfterNext"),
+  purpose: z.enum(["ANNUAL", "ADMISSION"]).default("ANNUAL"),
   amount: z
     .string()
     .trim()

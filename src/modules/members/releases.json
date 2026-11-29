@@ -2,6 +2,116 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security. appVersion: uygulama sürümü (isteğe bağlı).",
   "releases": [
     {
+      "version": "1.19.1",
+      "date": "2026-11-29",
+      "title": {
+        "tr": "Portalda giriş ücreti makbuzu",
+        "de": "Aufnahmegebühr auf Portalbelegen"
+      },
+      "changes": [
+        {
+          "type": "fix",
+          "tr": "Portal PDF makbuzları giriş ücreti ile yıllık aidatı ayırt eder.",
+          "de": "PDF-Belege im Portal unterscheiden Aufnahmegebühr und Jahresbeitrag."
+        }
+      ]
+    },
+    {
+      "version": "1.19.0",
+      "date": "2026-11-28",
+      "title": {
+        "tr": "Üyelik türüne göre kıstelyevm (pro-rata) aidat ve kayıt ücreti",
+        "de": "Anteilige Beiträge (Pro-rata) und Aufnahmegebühr je Mitgliedsart"
+      },
+      "changes": [
+        {
+          "type": "feature",
+          "tr": "Üyelik türlerinde kıstelyevm (pro-rata) açıldığında giriş ve ayrılış yılında aidatlar kalan/aktif ay sayısına göre ticari yuvarlama ile hesaplanır.",
+          "de": "Ist Pro-rata für eine Mitgliedsart aktiviert, werden Beiträge im Eintritts- und Austrittsjahr anteilig nach Monaten mit kaufmännischer Rundung berechnet."
+        },
+        {
+          "type": "feature",
+          "tr": "Üyelik türünde kayıt ücreti (Aufnahmegebühr) tanımlıysa yeni aktif üye kaydında tek seferlik ayrı açık aidat satırı oluşturulur; üye aidatları, SEPA adayları ve banka eşleştirmede görünür.",
+          "de": "Ist für eine Mitgliedsart eine Aufnahmegebühr hinterlegt, wird beim Beitritt eines aktiven Mitglieds automatisch eine separate offene Beitragszeile angelegt, die in Beiträgen, SEPA-Kandidaten und im Bankabgleich erscheint."
+        }
+      ]
+    },
+    {
+      "version": "1.18.0",
+      "date": "2026-11-28",
+      "title": {
+        "tr": "Aidat hatırlatma ve ihtar",
+        "de": "Zahlungserinnerung und Mahnung für Beiträge"
+      },
+      "changes": [
+        {
+          "type": "feature",
+          "tr": "Aidat raporunda 'Hatırlatma gönder': açık aidatlara ödeme hatırlatması, 1. ihtar ve son ihtar e-postası. Önizleme gösterilir; kademeler sırayla gider, aynı kademe iki kez gönderilmez, SEPA yetkisi olan üyeler varsayılan olarak atlanır.",
+          "de": "Im Beitragsbericht 'Erinnerung senden': Zahlungserinnerung, 1. Mahnung und letzte Mahnung per E-Mail für offene Beiträge. Mit Vorschau; die Stufen folgen aufeinander, keine Stufe wird zweimal versendet, Mitglieder mit SEPA-Mandat werden standardmäßig ausgelassen."
+        },
+        {
+          "type": "improvement",
+          "tr": "Gönderimi başarısız olan üyeler için aynı kademe yeniden denenebilir. Önizleme tüm açık aidatları tarar ve e-postası olmayan üyeleri mektup için sayar.",
+          "de": "Bei fehlgeschlagenem Versand kann dieselbe Stufe für das betroffene Mitglied erneut gesendet werden. Die Vorschau erfasst alle offenen Beiträge und zählt Mitglieder ohne E-Mail für den Briefversand."
+        },
+        {
+          "type": "security",
+          "tr": "E-postada IBAN yok; e-posta adresleri istemciye gönderilmez; denetim kaydı yalnız sayıları tutar.",
+          "de": "Keine IBAN in der E-Mail; E-Mail-Adressen werden nicht an den Browser übertragen; das Audit-Protokoll enthält nur Anzahlen."
+        }
+      ]
+    },
+    {
+      "version": "1.17.0",
+      "date": "2026-11-28",
+      "title": {
+        "tr": "SEPA ön bildirimi için iletişim bilgisi",
+        "de": "Kontaktdaten für die SEPA-Vorabankündigung"
+      },
+      "changes": [
+        {
+          "type": "feature",
+          "tr": "SEPA modülü ön bildirim (Vorabankündigung) e-postası için borçlu üyenin e-postasını ve hesap sahibi adını okuyabilir (yalnız okuma).",
+          "de": "Das SEPA-Modul kann für die Vorabankündigung E-Mail-Adresse und Kontoinhaber des Mitglieds lesen (nur lesend)."
+        }
+      ]
+    },
+    {
+      "version": "1.16.3",
+      "date": "2026-11-28",
+      "title": {
+        "tr": "Üye silinince modül kancaları",
+        "de": "Modul-Hooks beim Löschen eines Mitglieds"
+      },
+      "changes": [
+        {
+          "type": "security",
+          "tr": "Üye silindiğinde diğer modüllerin onMemberDeleted kancaları çalışır (ör. envanter ödünç kayıtları anonimleşir); başarısız modüller denetim kaydına yazılır.",
+          "de": "Beim Löschen eines Mitglieds laufen die onMemberDeleted-Hooks der anderen Module (z. B. werden Inventar-Ausleihen anonymisiert); fehlgeschlagene Module werden im Audit vermerkt."
+        }
+      ]
+    },
+    {
+      "version": "1.16.2",
+      "date": "2026-11-28",
+      "title": {
+        "tr": "Üyelik belgesi ve üye kartı PDF çıktısı",
+        "de": "Mitgliedsbescheinigung & Mitgliedsausweis als PDF"
+      },
+      "changes": [
+        {
+          "type": "feature",
+          "tr": "Üye detay sayfasından iki dilli (TR/DE) Üyelik Belgesi ve Üye Kartı PDF'i indirme özelliği eklendi.",
+          "de": "Zweisprachige Mitgliedsbescheinigung inkl. Mitgliedsausweis als PDF auf der Mitgliedsdetailseite ergänzt."
+        },
+        {
+          "type": "fix",
+          "tr": "Belgedeki üyelik türü gerçek türlere (Asıl, Onursal, Fahri, Destekçi) göre yazılır; giriş cümlesi türden bağımsızdır, onursal veya destekçi üye 'asıl üye' olarak belgelenmez.",
+          "de": "Die Mitgliedsart in der Bescheinigung folgt den tatsächlichen Arten (ordentlich, Ehren-, ehrenamtlich, Förder-); der Einleitungssatz ist neutral, Ehren- oder Fördermitglieder werden nicht als ordentliche Mitglieder bescheinigt."
+        }
+      ]
+    },
+    {
       "version": "1.16.1",
       "date": "2026-11-26",
       "title": {

@@ -132,8 +132,8 @@ export async function exportMemberDataHandler(_request: Request, ctx: { id: stri
     }),
     db.memberDue.findMany({
       where: { memberId: member.id },
-      orderBy: { year: "asc" },
-      select: { year: true, amountDue: true, status: true, dueDate: true, note: true },
+      orderBy: [{ year: "asc" }, { purpose: "asc" }],
+      select: { year: true, purpose: true, amountDue: true, status: true, dueDate: true, note: true },
     }),
     db.memberCorrectionProposal.findMany({
       where: { memberId: member.id },
@@ -153,6 +153,7 @@ export async function exportMemberDataHandler(_request: Request, ctx: { id: stri
     ...payload,
     dues: dues.map((due) => ({
       year: due.year,
+      purpose: due.purpose,
       amountDue: due.amountDue.toFixed(2),
       status: due.status,
       dueDate: due.dueDate.toISOString().slice(0, 10),

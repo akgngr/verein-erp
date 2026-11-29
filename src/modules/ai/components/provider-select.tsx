@@ -17,7 +17,7 @@ import {
   setAiProviderAction,
 } from "../actions/consent-actions";
 
-type ProviderId = "local" | "mistral" | "anthropic" | "openai";
+type ProviderId = "local" | "mistral" | "anthropic" | "openai" | "gemini" | "openrouter";
 export type ProviderStatus = {
   id: ProviderId;
   hasKey: boolean;
@@ -46,6 +46,7 @@ function ProviderCard({
   const [baseUrl, setBaseUrl] = useState(provider.baseUrl ?? "");
   const [busy, setBusy] = useState<"save" | "use" | null>(null);
   const isLocal = provider.id === "local";
+  const isGateway = provider.id === "openrouter";
 
   const save = async () => {
     setBusy("save");
@@ -97,7 +98,7 @@ function ProviderCard({
 
       {canChange ? (
         <div className="flex flex-col gap-2">
-          {isLocal ? (
+          {isLocal || isGateway ? (
             <TextField
               value={baseUrl}
               onChange={setBaseUrl}
@@ -105,10 +106,10 @@ function ProviderCard({
             >
               <Label>{t("fields.baseUrl")}</Label>
               <Input
-                placeholder="http://ollama:11434/v1"
+                placeholder={isGateway ? "https://openrouter.ai/api/v1" : "http://ollama:11434/v1"}
                 className={["h-9 text-sm"].filter(Boolean).join(" ")}
               />
-              <Description>{t("fields.baseUrlHelp")}</Description>
+              <Description>{isGateway ? t("fields.baseUrlGatewayHelp") : t("fields.baseUrlHelp")}</Description>
             </TextField>
           ) : null}
           <TextField

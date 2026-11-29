@@ -29,7 +29,7 @@ model AiSettings {
 
 /// Sağlayıcı bağlantı bilgisi. API anahtarı AES-256-GCM ile ŞİFRELİ saklanır, istemciye asla dönmez.
 model AiProviderCredential {
-  provider  String   @id // local | mistral | anthropic | openai
+  provider  String   @id // local | mistral | anthropic | openai | gemini | openrouter
   apiKeyEnc String?
   model     String?
   baseUrl   String?

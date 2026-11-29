@@ -12,7 +12,10 @@ import { getDb } from "@/shared/db";
 import { openSecret, sealSecret } from "@/shared/security/secret-box";
 
 import { checkMandate, DEFAULT_MAX_RETURNS, isReturnCode, type HealthIssue } from "../lib/mandate-health";
-import { buildPain008, isValidCreditorId, isValidIban, sepaText, type DebitTransaction } from "../lib/pain008";
+import { buildPain008, detectMandateIbanChange, isValidCreditorId, isValidIban, sepaText, type DebitTransaction } from "../lib/pain008";
+import { ibanFingerprint } from "../lib/iban-fingerprint";
+import { preNotificationLeadDays } from "../lib/pre-notification";
+import { preNotificationDelivery } from "./pre-notification";
 import { loadMandateHistory } from "./history";
 
 const XML_PURPOSE = "sepa-debit-xml";
@@ -42,15 +45,54 @@ export async function creditorProblems(): Promise<string[]> {
   return problems;
 }
 
-export async function candidates(source: Source, param: string, labels: { dues: (year: number) => string; course: (code: string, label: string) => string }): Promise<Candidate[]> {
+/** Parses member-due SEPA sourceKey: `<memberId>:<year>` (ANNUAL) or `<memberId>:<year>:ADMISSION`. */
+export function parseMemberDueSourceKey(sourceKey: string): {
+  memberId: string;
+  year: number;
+  purpose: "ANNUAL" | "ADMISSION";
+} {
+  const [memberId, yearStr, purposeRaw] = sourceKey.split(":");
+  return {
+    memberId,
+    year: Number(yearStr),
+    purpose: purposeRaw === "ADMISSION" ? "ADMISSION" : "ANNUAL",
+  };
+}
+
+export async function candidates(
+  source: Source,
+  param: string,
+  labels: {
+    dues: (year: number) => string;
+    admission?: (year: number) => string;
+    course: (code: string, label: string) => string;
+  },
+): Promise<Candidate[]> {
   const usable = new Set(await listUsableModuleKeys());
   if (source === "MEMBER_DUES") {
     if (!usable.has("members")) return [];
     const year = Number(param);
-    return (await listDebitableDues(year)).map((due) => ({
-      subject: { kind: "MEMBER" as const, subjectId: due.memberId }, sourceKey: `${due.memberId}:${year}`, debtorName: due.accountHolder ?? due.name, label: `${due.membershipNumber} ${due.name}`, amountCents: due.openCents,
-      iban: due.iban, bic: due.bic, holder: due.accountHolder, mandateReference: due.mandateReference, mandateDate: due.mandateDate, remittance: `${labels.dues(year)} ${due.membershipNumber}`,
-    }));
+    return (await listDebitableDues(year)).map((due) => {
+      const isAdmission = due.purpose === "ADMISSION";
+      const remittanceBase = isAdmission
+        ? (labels.admission ? labels.admission(year) : `${labels.dues(year)} (Aufnahme)`) // i18n-ignore: SEPA fallback
+        : labels.dues(year);
+      return {
+        subject: { kind: "MEMBER" as const, subjectId: due.memberId },
+        sourceKey: isAdmission ? `${due.memberId}:${year}:ADMISSION` : `${due.memberId}:${year}`,
+        debtorName: due.accountHolder ?? due.name,
+        label: isAdmission
+          ? `${due.membershipNumber} ${due.name} · ${remittanceBase}`
+          : `${due.membershipNumber} ${due.name}`,
+        amountCents: due.openCents,
+        iban: due.iban,
+        bic: due.bic,
+        holder: due.accountHolder,
+        mandateReference: due.mandateReference,
+        mandateDate: due.mandateDate,
+        remittance: `${remittanceBase} ${due.membershipNumber}`,
+      };
+    });
   }
   if (!usable.has("courses") || !usable.has("students")) return [];
   const charges = await listDebitableCharges(new Date(`${param}T23:59:59Z`));
@@ -77,8 +119,25 @@ export async function previewRun(source: Source, param: string, labels: Paramete
     const issues = checkMandate(item, { today, maxReturns, ...history.for(item) });
     return HEALTH_SKIPS.find((issue) => issues.includes(issue)) as SkipReason | undefined;
   };
+  const mandateRefs = [...new Set(list.map((item) => item.mandateReference).filter((ref): ref is string => Boolean(ref)))];
+  const previousMandateItems = mandateRefs.length
+    ? await getDb().sepaDebitItem.findMany({
+        where: { mandateReference: { in: mandateRefs }, run: { status: "COLLECTED" } },
+        // #669 review: the baseline follows the actual collection history (collectedAt), not creation order;
+        // runs created earlier can be collected later. createdAt only breaks same-day ties.
+        orderBy: [{ run: { collectedAt: "desc" } }, { run: { createdAt: "desc" } }],
+        distinct: ["mandateReference"],
+        select: { mandateReference: true, ibanMasked: true, ibanHash: true },
+      })
+    : [];
+  const previousByMandate = new Map(
+    previousMandateItems.map((row) => [
+      row.mandateReference,
+      { ibanMasked: row.ibanMasked, ibanHash: row.ibanHash },
+    ]),
+  );
   const pending = new Set((await getDb().sepaDebitItem.findMany({ where: { sourceKey: { in: list.map((item) => item.sourceKey) }, status: "PENDING", run: { status: "CREATED" } }, select: { sourceKey: true } })).map((row) => row.sourceKey));
-  const ready: (Omit<Candidate, "iban" | "bic" | "subject"> & { ibanMasked: string })[] = [];
+  const ready: (Omit<Candidate, "iban" | "bic" | "subject"> & { ibanMasked: string; ibanAmended: boolean })[] = [];
   const skipped: { label: string; amountCents: number; reason: SkipReason }[] = [];
   for (const item of list) {
     const skipHealth = healthSkip(item);
@@ -89,7 +148,14 @@ export async function previewRun(source: Source, param: string, labels: Paramete
     else if (skipHealth) skipped.push({ label: item.label, amountCents: item.amountCents, reason: skipHealth });
     else {
       const { iban, bic: _bic, subject: _subject, ...rest } = item;
-      ready.push({ ...rest, ibanMasked: mask(iban) });
+      const ibanMasked = mask(iban);
+      const ibanHash = ibanFingerprint(iban);
+      const ibanAmended = detectMandateIbanChange(
+        { ibanHash, ibanMasked },
+        previousByMandate,
+        item.mandateReference,
+      );
+      ready.push({ ...rest, ibanMasked, ibanAmended });
     }
   }
   return { ready, skipped, totalCents: ready.reduce((sum, item) => sum + item.amountCents, 0) };
@@ -102,8 +168,8 @@ export async function createRun(source: Source, param: string, collectionDate: s
   const preview = await previewRun(source, param, labels, maxReturns);
   const wanted = sourceKeys ? new Set(sourceKeys) : null;
   const all = await candidates(source, param, labels);
-  const readyKeys = new Set(preview.ready.map((ready) => ready.sourceKey));
-  const initialChosen = all.filter((item) => readyKeys.has(item.sourceKey) && (!wanted || wanted.has(item.sourceKey)));
+  const readyByKey = new Map(preview.ready.map((ready) => [ready.sourceKey, ready]));
+  const initialChosen = all.filter((item) => readyByKey.has(item.sourceKey) && (!wanted || wanted.has(item.sourceKey)));
   if (!initialChosen.length) return null;
   const db = getDb();
   const year = Number(collectionDate.slice(0, 4));
@@ -135,6 +201,7 @@ export async function createRun(source: Source, param: string, collectionDate: s
           debtorIban: item.iban!,
           debtorBic: item.bic,
           remittance: item.remittance,
+          amendment: readyByKey.get(item.sourceKey)?.ibanAmended ? {} : undefined,
         }));
         const xml = buildPain008({
           messageId: number,
@@ -159,8 +226,12 @@ export async function createRun(source: Source, param: string, collectionDate: s
             items: {
               create: chosen.map((item, index) => ({
                 sourceKey: item.sourceKey,
+                // #672: soft reference to the payer, used later to resolve the pre-notification contact.
+                debtorKind: item.subject?.kind ?? null,
+                debtorId: item.subject?.subjectId ?? null,
                 debtorName: item.label,
                 ibanMasked: mask(item.iban!),
+                ibanHash: ibanFingerprint(item.iban!),
                 mandateReference: item.mandateReference!,
                 amountCents: item.amountCents,
                 endToEndId: transactions[index].endToEndId,
@@ -201,6 +272,10 @@ export async function getRun(id: string) {
   const { xmlEnc: _xml, items, ...rest } = row;
   return {
     ...rest, collectionDate: row.collectionDate.toISOString().slice(0, 10), collectedAt: row.collectedAt?.toISOString().slice(0, 10) ?? null, createdAt: row.createdAt.toISOString(),
+    preNotifiedAt: row.preNotifiedAt?.toISOString() ?? null,
+    // Lead time of the sent pre-notification, or the lead time if it were sent today (server time, not render time).
+    preNotificationLeadDays: preNotificationLeadDays(row.preNotifiedAt ?? new Date(), row.collectionDate.toISOString().slice(0, 10)),
+    preNotificationDelivery: await preNotificationDelivery(row.preNotificationCampaignId),
     items: items.map((item) => ({ id: item.id, debtorName: item.debtorName, ibanMasked: item.ibanMasked, mandateReference: item.mandateReference, amountCents: item.amountCents, endToEndId: item.endToEndId, status: item.status, receipt: item.receipt, returnReason: item.returnReason, returnCode: item.returnCode, returnFeeCents: item.returnFeeCents })),
   };
 }
@@ -228,8 +303,8 @@ export async function markCollected(id: string, collectedAt: string, actor: Acto
         run.source === "MEMBER_DUES"
           ? await recordSepaDuePayments(
               run.items.map((item) => {
-                const [memberId, year] = item.sourceKey.split(":");
-                return { memberId, year: Number(year), amountCents: item.amountCents, reference: item.endToEndId };
+                const { memberId, year, purpose } = parseMemberDueSourceKey(item.sourceKey);
+                return { memberId, year, purpose, amountCents: item.amountCents, reference: item.endToEndId };
               }),
               paidAt,
               actor,
@@ -284,8 +359,8 @@ export async function markReturned(
     if (claimed.count !== 1) return false;
 
     if (item.run.source === "MEMBER_DUES") {
-      const [memberId, year] = item.sourceKey.split(":");
-      await voidSepaDuePayment(memberId, Number(year), item.endToEndId, reason, actor, tx);
+      const { memberId, year, purpose } = parseMemberDueSourceKey(item.sourceKey);
+      await voidSepaDuePayment(memberId, year, item.endToEndId, reason, actor, tx, purpose);
     } else {
       await voidSepaChargePayment(item.sourceKey, item.endToEndId, reason, actor, tx);
     }

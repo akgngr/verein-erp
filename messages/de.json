@@ -2237,7 +2237,8 @@
       "staleProposal": "Der Datensatz wurde geändert oder der Vorschlag ist abgelaufen. Bitte erstellen Sie einen neuen Vorschlag.",
       "cloudIntentRequired": "Beim Cloud-Anbieter sind nur feste Anfragen wie „Mitgliederstatistik 2026“, „Spendenübersicht 2026“ oder „Beitragsdatei 2026“ verfügbar. Wählen Sie für Freitext einen lokalen Anbieter.",
       "cloudDisabled": "Die Cloud-Verarbeitung ist ausgeschaltet. Die Administration kann ein lokales Modell wählen oder Einstellungen → KI-Assistent → Cloud-Datenrichtlinie ändern.",
-      "providerNotAllowed": "Dieser Anbieter ist durch die angewendete Datenschutz-Voreinstellung nicht erlaubt (Einstellungen → Datenschutz)."
+      "providerNotAllowed": "Dieser Anbieter ist durch die angewendete Datenschutz-Voreinstellung nicht erlaubt (Einstellungen → Datenschutz).",
+      "baseUrlNotCloud": "Die Gateway-Adresse muss mit https beginnen und öffentlich erreichbar sein (für lokale Server „Eigener Server“ verwenden)."
     },
     "panel": {
       "title": "Assistent",
@@ -2375,7 +2376,8 @@
         "clearKey": "Gespeicherten Schlüssel löschen",
         "model": "Modell",
         "baseUrl": "Serveradresse",
-        "baseUrlHelp": "Nur Adressen im Vereinsnetz werden akzeptiert (z. B. localhost, 192.168.x.x, Docker-Dienstname)."
+        "baseUrlHelp": "Nur Adressen im Vereinsnetz werden akzeptiert (z. B. localhost, 192.168.x.x, Docker-Dienstname).",
+        "baseUrlGatewayHelp": "Leer lassen für OpenRouter. Für ein anderes OpenAI-kompatibles Gateway dessen Adresse eintragen (z. B. https://api.together.xyz/v1)."
       },
       "matrix": {
         "operations": {
@@ -2431,7 +2433,7 @@
       "deleteHistory": "Gesamten Chatverlauf löschen",
       "historyDeleted": "{count} Chats gelöscht.",
       "cloudPolicyTitle": "Cloud-Datenrichtlinie",
-      "cloudPolicyHelp": "Legt fest, was an einen Cloud-Anbieter (Mistral, Anthropic, OpenAI) gesendet werden darf. Ein lokales Modell ist davon nicht betroffen."
+      "cloudPolicyHelp": "Legt fest, was an einen Cloud-Anbieter (Mistral, Anthropic, OpenAI, Gemini, OpenRouter) gesendet werden darf. Ein lokales Modell ist davon nicht betroffen."
     },
     "providers": {
       "local": {
@@ -2453,6 +2455,16 @@
         "name": "OpenAI (ChatGPT)",
         "where": "USA — AVV, Option zur Datenresidenz in der EU.",
         "defaultModel": "z. B. Modellname"
+      },
+      "gemini": {
+        "name": "Google Gemini",
+        "where": "USA/global — Google-Cloud-AVV und DPF; kostenpflichtiger API-Schlüssel empfohlen.",
+        "defaultModel": "gemini-flash-latest"
+      },
+      "openrouter": {
+        "name": "OpenRouter / OpenAI-kompatibles Gateway",
+        "where": "Abhängig vom Gateway und gewählten Anbieter — AVV selbst prüfen.",
+        "defaultModel": "openrouter/auto"
       }
     },
     "report": {
@@ -5338,6 +5350,8 @@
       "feesOff": "Bestätigungen für Mitgliedsbeiträge deaktiviert (membershipFeesDeductible = false; § 10b Abs. 1 Satz 8 EStG)."
     },
     "access": {
+      "system": "Prüft vor dem Bestätigungsversand, ob das E-Mail-Modul verfügbar ist.",
+      "mail": "Zum Versand jährlicher Sammelbestätigungen als PDF-Anhang.",
       "accounting": "Bucht Spenden als Einnahmen und storniert sie.",
       "members": "Liest Mitgliedsanschrift und Beitragszahlungen für Zuwendungsbestätigungen.",
       "organization": "Verwendet Vereinsdaten in Zuwendungsbestätigungen."
@@ -5380,6 +5394,22 @@
           }
         }
       }
+    },
+    "bulkReceiptMail": {
+      "title": "Jährliche Sammelbestätigungen per E-Mail senden",
+      "year": "Spendenjahr",
+      "preview": "Vorschau",
+      "counts": "Bereit: {ready}. Bereits gesendet: {sent}. Ohne E-Mail, Briefversand nötig: {noEmail}. PDF nicht verfügbar: {unavailable}. Versandstatus ausstehend: {inProgress}.",
+      "send": "Senden",
+      "resend": "Bereits gesendete erneut senden",
+      "confirmSend": "{count} Bestätigungen per E-Mail senden?",
+      "confirmResend": "{count} bereits versandte Bestätigungen erneut senden?",
+      "confirm": "Bestätigen",
+      "cancel": "Abbrechen",
+      "result": "Gesendet: {sent}. Fehlgeschlagen: {failed}. Übersprungen: {skipped}.",
+      "unconfigured": "Richten Sie zuerst den E-Mail-Kanal ein.",
+      "mailSubject": "Ihre Sammelbestätigung für {year}",
+      "mailBody": "Ihre Sammelbestätigung für das Jahr {year} finden Sie im Anhang. Vielen Dank für Ihre Unterstützung."
     }
   },
   "events": {
@@ -5636,10 +5666,58 @@
       }
     },
     "access": {
+      "system": "Prüft für öffentliche Anmeldungen, ob Veranstaltungen und E-Mail verfügbar sind.",
+      "mail": "Versendet Bestätigungs-, Wartelisten- und QR-Einlasslinks per E-Mail.",
       "members": "Um Kommunikationseinwilligungen mitgliedsverknüpfter Teilnehmender (Kampagnen) zu lesen.",
       "mailings": "Öffnet den Kampagnen-Assistenten mit den Teilnehmenden als Zielgruppe."
     },
-    "announce": "Teilnehmende benachrichtigen"
+    "announce": "Teilnehmende benachrichtigen",
+    "publicRegistration": {
+      "title": "Öffentliche Veranstaltungsanmeldung",
+      "firstName": "Vorname",
+      "lastName": "Nachname",
+      "email": "E-Mail",
+      "honeypot": "Dieses Feld leer lassen",
+      "privacy": "Ihre Daten dienen nur der Anmeldung und dem Einlass. Über den Link in der E-Mail können Sie Ihre Anmeldung und Daten löschen. Unbestätigte Anmeldungen werden innerhalb eines Tages gelöscht, übrige 90 Tage nach der Veranstaltung.",
+      "register": "Anmeldung anfordern",
+      "submitted": "Wenn eine Anmeldung möglich ist, erhalten Sie einen Bestätigungslink per E-Mail.",
+      "invalid": "Bitte prüfen Sie Ihre Angaben oder den Link.",
+      "rateLimited": "Zu viele Versuche. Bitte versuchen Sie es später erneut.",
+      "unavailable": "Die öffentliche Anmeldung ist derzeit nicht verfügbar.",
+      "confirm": "E-Mail-Adresse bestätigen",
+      "remove": "Anmeldung und Daten löschen",
+      "confirmed": "Ihre Anmeldung ist bestätigt. Sie erhalten Ihren Einlasslink per E-Mail.",
+      "waitlisted": "Sie stehen auf der Warteliste. Sobald ein Platz frei wird, erhalten Sie eine E-Mail.",
+      "removed": "Ihre Anmeldung und Anmeldedaten wurden gelöscht.",
+      "ticketHint": "Zeigen Sie diesen QR-Code beim Einlass. Er ist 15 Minuten gültig. Laden Sie die Seite für einen neuen Code neu.",
+      "ticketAlt": "QR-Code für den Veranstaltungseinlass",
+      "enabled": "Öffentliche Anmeldung aktivieren",
+      "questionTr": "Optionale Frage (TR)",
+      "questionDe": "Optionale Frage (DE)",
+      "save": "Einstellungen speichern",
+      "saved": "Die Anmeldeeinstellungen wurden gespeichert.",
+      "publicLink": "Anmeldeseite öffnen",
+      "waitlistCount": "Personen auf der Warteliste: {count}",
+      "code": "Einlasscode",
+      "checkIn": "Einchecken",
+      "invalidCode": "Dieser Einlasscode ist ungültig oder abgelaufen.",
+      "checkedIn": "Einlass wurde erfasst.",
+      "already": "Der Einlass wurde bereits erfasst.",
+      "mail": {
+        "PENDING": {
+          "subject": "Veranstaltungsanmeldung bestätigen",
+          "body": "Bestätigen Sie Ihre Anmeldung über den folgenden Link."
+        },
+        "WAITLISTED": {
+          "subject": "Warteliste für die Veranstaltung",
+          "body": "Sie stehen auf der Warteliste. Über den folgenden Link können Sie Ihre Anmeldung verwalten."
+        },
+        "CONFIRMED": {
+          "subject": "Ihre Veranstaltungsanmeldung ist bestätigt",
+          "body": "Öffnen Sie den QR-Code für den Einlass über den folgenden Link."
+        }
+      }
+    }
   },
   "exports": {
     "module": {
@@ -6144,12 +6222,59 @@
       "total": "Gesamt"
     },
     "menu": {
+      "operations": "Ausleihe & Wartung",
       "categories": "Kategorien",
       "export": "Excel-Export"
     },
     "meta": {
       "list": "Inventar",
-      "categories": "Inventarkategorien"
+      "categories": "Inventarkategorien",
+      "operations": "Ausleihe & Wartung"
+    },
+    "operations": {
+      "pageTitle": "Ausleihe & Wartung",
+      "pageDescription": "Ausleihhistorie und DGUV V3 / TÜV-Prüftermine.",
+      "inspectionsTitle": "Anstehende und überfällige Prüfungen",
+      "inspectionsDescription": "Geräte mit hinterlegtem nächstem Prüftermin.",
+      "noInspections": "Keine Prüftermine hinterlegt.",
+      "inspectionStatuses": {
+        "overdue": "Überfällig",
+        "due_soon": "Bald fällig",
+        "ok": "Aktuell",
+        "none": "—"
+      },
+      "lendingTitle": "Ausleihhistorie",
+      "item": "Gegenstand",
+      "borrower": "Entleiher",
+      "borrowerMember": "Mitglied auswählen (optional)",
+      "borrowerExternal": "Extern / Freitext",
+      "lentAt": "Ausgeliehen am",
+      "dueAt": "Rückgabe bis",
+      "lendSubmit": "Ausleihe erfassen",
+      "lentToast": "Ausleihe gespeichert.",
+      "noLoans": "Noch keine Ausleihen erfasst.",
+      "markReturned": "Zurückgegeben",
+      "returnedToast": "Rückgabe gespeichert.",
+      "returnedOn": "Zurück: {date}",
+      "openLoan": "Ausgeliehen",
+      "maintenanceTitle": "Wartungs- & Prüfprotokolle",
+      "kind": "Prüfart",
+      "kinds": {
+        "DGUV_V3": "DGUV V3",
+        "TUV": "TÜV",
+        "SERVICE": "Wartung / Service",
+        "OTHER": "Sonstiges"
+      },
+      "performedAt": "Durchgeführt am",
+      "nextDueAt": "Nächste Prüfung",
+      "inspector": "Prüfer / Firma",
+      "passed": "Prüfung bestanden",
+      "maintenanceSubmit": "Wartung speichern",
+      "maintenanceToast": "Wartungseintrag gespeichert.",
+      "noMaintenances": "Noch keine Wartungen erfasst.",
+      "nextShort": "Nächste",
+      "passedBadge": "Bestanden",
+      "failedBadge": "Nicht bestanden"
     },
     "module": {
       "label": "Inventar",
@@ -6180,7 +6305,29 @@
     },
     "access": {
       "accounting": "Führt markierte Gegenstände als Anlagen (AfA) in der Buchhaltung und hält sie synchron.",
+      "members": "Liest die Mitgliederliste zur Auswahl von Entleihern bei der Ausleihe.",
       "system": "Liest, ob das Buchhaltungsmodul aktiv ist."
+    },
+    "categoryEditor": {
+      "nameTr": "Türkischer Name",
+      "nameDe": "Deutscher Name",
+      "active": "Aktiv",
+      "inactive": "Inaktiv",
+      "add": "Kategorie hinzufügen",
+      "edit": "Kategorie bearbeiten",
+      "save": "Speichern",
+      "saved": "Kategorie gespeichert."
+    },
+    "photos": {
+      "title": "Fotos ({count}/{limit})",
+      "back": "Zurück zum Inventar",
+      "alt": "Inventarfoto {number}",
+      "remove": "Foto löschen",
+      "upload": "Foto hochladen",
+      "limit": "Das Fotolimit ist erreicht.",
+      "invalid": "Laden Sie eine JPEG-, PNG- oder WebP-Datei bis 5 MB hoch.",
+      "failed": "Die Fotoaktion ist fehlgeschlagen.",
+      "saved": "Fotos aktualisiert."
     }
   },
   "mail": {
@@ -6947,7 +7094,11 @@
       "invitationPdf": "Einladung & TOP (PDF)",
       "statusButton": "Status",
       "minutesPdfAria": "PDF-Sprache für Protokoll wählen",
-      "invitationPdfAria": "PDF-Sprache für Einladung wählen"
+      "invitationPdfAria": "PDF-Sprache für Einladung wählen",
+      "archiveMinutes": "Im Dokumentenregister archivieren",
+      "viewArchivedDocument": "Im Dokumentenregister öffnen",
+      "archivedSuccess": "Freigegebenes Protokoll im Dokumentenregister archiviert.",
+      "archivedSuccessNumber": "Protokoll unter {number} im Dokumentenregister archiviert."
     },
     "statusMenu": {
       "button": "Status",
@@ -7099,7 +7250,10 @@
       "markedToast": "{count} Teilnehmer als „anwesend“ markiert",
       "namePlaceholder": "Vor- und Nachname",
       "member": "Vereinsmitglied",
-      "openMember": "Mitgliedsdatensatz öffnen"
+      "openMember": "Mitgliedsdatensatz öffnen",
+      "proxy": "Stimmrechtsübertragung",
+      "noProxy": "Keine Übertragung",
+      "proxyWeight": "Stimmgewicht: {weight}"
     },
     "attendeeAdd": {
       "title": "Teilnehmer hinzufügen",
@@ -7261,12 +7415,24 @@
       "forbidden": "Für diese Aktion fehlt Ihnen die Berechtigung.",
       "approveNeedsAgenda": "Zur Freigabe ist mindestens ein Tagesordnungspunkt erforderlich.",
       "approveNeedsPresent": "Zur Freigabe muss mindestens ein Teilnehmer als „anwesend“ markiert sein.",
+      "proxySelf": "Ein Teilnehmer kann sich nicht selbst bevollmächtigen.",
+      "proxySourceNoMember": "Nur Vereinsmitglieder können ihr Stimmrecht übertragen.",
+      "proxySourcePresent": "Ein anwesender Teilnehmer kann sein Stimmrecht nicht übertragen.",
+      "proxyTargetNotPresent": "Das Stimmrecht kann nur an ein anwesendes Mitglied übertragen werden.",
+      "proxyTargetNoMember": "Das Stimmrecht kann nur an ein Vereinsmitglied übertragen werden.",
+      "proxyTargetHasProxy": "Der Bevollmächtigte darf sein eigenes Stimmrecht nicht weiterübertragen haben.",
+      "proxyLockedByOpenVote": "Für dieses Mitglied wurden bereits Stimmrechte in einer offenen Abstimmung reserviert; Anwesenheit oder Vollmacht können nicht mehr geändert werden.",
+      "documentsOff": "Das Dokumentenregister-Modul ist deaktiviert.",
+      "archiveRequiresApproved": "Nur freigegebene Sitzungsprotokolle können archiviert werden.",
       "meetingNotFound2": "Sitzung nicht gefunden.",
       "notEditable": "Die Sitzung kann nicht bearbeitet werden.",
       "memberNotFound": "Das ausgewählte Mitglied wurde nicht gefunden oder ist ausgetreten.",
       "membersAlreadyAdded": "Die ausgewählten Mitglieder sind bereits in dieser Sitzung.",
       "assigneeNotAttendee": "Die ausgewählte verantwortliche Person nimmt nicht an dieser Sitzung teil.",
-      "approveHasOpenVotes": "Das Protokoll kann nicht freigegeben werden, solange geheime Abstimmungen offen sind; bitte zuerst alle Abstimmungen schließen."
+      "approveHasOpenVotes": "Das Protokoll kann nicht freigegeben werden, solange geheime Abstimmungen offen sind; bitte zuerst alle Abstimmungen schließen.",
+      "archiveInProgress": "Dieses Protokoll wird gerade archiviert. Bitte versuchen Sie es gleich erneut.",
+      "archiveFailed": "Das Protokoll-PDF konnte nicht gespeichert werden; die Sitzung gilt nicht als archiviert. Bitte erneut versuchen.",
+      "archiveTooLarge": "Das Protokoll-PDF überschreitet das Upload-Limit und kann nicht archiviert werden."
     },
     "validation": {
       "taskMin": "Die Aufgabenbeschreibung muss mindestens 3 Zeichen lang sein.",
@@ -7344,7 +7510,9 @@
       "members": "Liest die Mitgliederliste, um Teilnehmende hinzuzufügen. Liest für Ankündigungskampagnen Kontaktdaten und Einwilligungen teilnehmender Mitglieder.",
       "organization": "Verwendet den Vereinsbriefkopf im Protokoll-PDF.",
       "mailings": "Öffnet den Kampagnen-Assistenten mit den Teilnehmenden als Zielgruppe.",
-      "notifications": "Benachrichtigt Nutzer, die als Teilnehmende zu einer Sitzung hinzugefügt werden."
+      "notifications": "Benachrichtigt Nutzer, die als Teilnehmende zu einer Sitzung hinzugefügt werden.",
+      "documents": "Archiviert freigegebene Sitzungsprotokolle als PDF im Dokumentenregister.",
+      "system": "Prüft, ob das Dokumentenregister-Modul aktiv ist."
     },
     "ai": {
       "create": {
@@ -7449,6 +7617,7 @@
         "CLOSED": "Geschlossen"
       },
       "issuedCount": "{count} Codes ausgegeben",
+      "proxyWeight": "×{weight} Stimmen",
       "minBallotsInfo": "mindestens {count} Stimmen",
       "issued": "Code ausgegeben",
       "issue": "Code ausgeben",
@@ -7792,7 +7961,9 @@
       "edit": "Bearbeiten",
       "delete": "Löschen",
       "changeStatus": "Status ändern",
-      "currentStatus": "Aktueller Status"
+      "currentStatus": "Aktueller Status",
+      "certificatePdf": "Mitgliedsbescheinigung (PDF)",
+      "certificatePdfAria": "PDF-Sprache für Mitgliedsbescheinigung wählen"
     },
     "statusChange": {
       "resignedTitle": "Ausgetretenes Mitglied",
@@ -7854,6 +8025,7 @@
       "form": {
         "title": "Neuer Mitgliedsbeitrag",
         "dueYear": "Beitragsjahr",
+        "duePurpose": "Beitragsart",
         "amount": "Betrag (€)",
         "method": "Zahlungsart",
         "paidAt": "Zahlungsdatum",
@@ -7893,9 +8065,14 @@
         "FAHRI": "Ehrenamtlich",
         "DESTEKCI": "Fördermitglied"
       },
+      "purpose": {
+        "ANNUAL": "Jahresbeitrag",
+        "ADMISSION": "Aufnahmegebühr"
+      },
       "colMemberNumber": "Mitgl.-Nr.",
       "colFullName": "Name",
       "colType": "Mitgliedsart",
+      "colPurpose": "Art",
       "colAmountDue": "Betrag",
       "colPaid": "Bezahlt",
       "colRemaining": "Offen",
@@ -7935,6 +8112,7 @@
         "addTitle": "Beitragszeile hinzufügen",
         "editTitle": "Beitrag {year} bearbeiten",
         "colYear": "Jahr",
+        "colPurpose": "Art",
         "colAmountDue": "Betrag",
         "colPaid": "Bezahlt",
         "colRemaining": "Offen",
@@ -7954,23 +8132,60 @@
         "toastAdded": "Beitragszeile hinzugefügt.",
         "toastUpdated": "Beitragszeile aktualisiert.",
         "toastDeleted": "Beitragszeile gelöscht."
+      },
+      "reminders": {
+        "open": "Erinnerung senden",
+        "title": "Beitragserinnerung {year}",
+        "description": "Für offene Beiträge wird eine Zahlungserinnerung oder Mahnung per E-Mail versendet. Die Stufen folgen aufeinander, dieselbe Stufe wird nie zweimal versendet. Mitglieder ohne E-Mail bitte per Brief benachrichtigen.",
+        "level": "Stufe",
+        "levels": {
+          "1": "Zahlungserinnerung",
+          "2": "1. Mahnung",
+          "3": "Letzte Mahnung"
+        },
+        "daysAfterDue": "Mindestens Tage nach Fälligkeit",
+        "daysAfterLast": "Mindestens Tage nach der vorigen Erinnerung",
+        "includeSepa": "Auch Mitglieder mit SEPA-Mandat einbeziehen",
+        "ready": "Zu versenden",
+        "noEmail": "{count} Mitglieder ohne E-Mail",
+        "skip": {
+          "notDue": "Frist noch nicht erreicht",
+          "tooSoon": "Vorige Erinnerung zu kurz her",
+          "wrongLevel": "Andere Stufe",
+          "sepa": "SEPA-Mandat vorhanden"
+        },
+        "letter": "Brief",
+        "check": "Prüfen",
+        "send": "Senden",
+        "cancel": "Abbrechen",
+        "confirm": "Erinnerung per E-Mail an {count} Mitglieder senden?",
+        "sentToast": "{sent} Erinnerungen in die Warteschlange gestellt.",
+        "noEmailToast": "{count} Mitglieder ohne E-Mail; bitte per Brief benachrichtigen."
       }
     },
     "types": {
       "title": "Mitgliedsarten",
-      "description": "Jährliche Beitragssätze und Verfügbarkeit. Arten können nicht hinzugefügt oder entfernt werden; eine inaktive Art wird nur bei neuen Mitgliedern ausgeblendet.",
+      "description": "Jährliche Beitragssätze, Pro-rata-Berechnung, Aufnahmegebühr und Verfügbarkeit. Arten können nicht hinzugefügt oder entfernt werden; eine inaktive Art wird nur bei neuen Mitgliedern ausgeblendet.",
       "backToMembers": "Zurück zu den Mitgliedern",
       "colType": "Art",
       "colAnnualDue": "Jahresbeitrag",
+      "colProRata": "Pro-rata",
+      "colAdmissionFee": "Aufnahmegebühr",
       "colMemberCount": "Mitglieder",
       "colStatus": "Status",
       "notSet": "Nicht festgelegt",
       "noDue": "Beitragsfrei",
+      "proRataOn": "Anteilig",
+      "proRataOff": "Volles Jahr",
+      "noAdmissionFee": "Keine",
       "active": "Aktiv",
       "passive": "Inaktiv",
       "edit": "Bearbeiten",
       "editTitle": "Mitgliedsart bearbeiten",
       "annualDueHint": "Leer = noch nicht festgelegt (wird bei der Beitragserstellung übersprungen); 0 = beitragsfrei. Eine Änderung wirkt sich nicht auf bestehende Beitragszeilen aus.",
+      "admissionFeeHint": "Leer oder 0 = keine Aufnahmegebühr. Beim Beitritt eines aktiven Mitglieds wird automatisch eine einmalige offene Beitragszeile angelegt; bestehende Mitglieder bleiben unverändert.",
+      "proRataLabel": "Anteilige Berechnung (Pro-rata)",
+      "proRataHint": "Ist diese Option aktiv, wird der Beitrag im Eintritts- und Austrittsjahr anteilig nach Monaten berechnet (Betrag × Monate / 12, kaufmännische Rundung).",
       "isActive": "Bei neuen Mitgliedern wählbar",
       "save": "Speichern",
       "cancel": "Abbrechen",
@@ -8044,7 +8259,12 @@
       "paymentNotFound2": "Zahlung nicht gefunden.",
       "datesInvalid": "Die Datumsangaben sind nicht stimmig; bitte markierte Felder prüfen.",
       "exitDateRequired": "Für ausgetretene oder verstorbene Mitglieder ist ein Austrittsdatum erforderlich.",
-      "paymentExceedsOpenDue": "Der Zahlungsbetrag darf den offenen Beitragsbetrag ({remaining} €) nicht überschreiten."
+      "paymentExceedsOpenDue": "Der Zahlungsbetrag darf den offenen Beitragsbetrag ({remaining} €) nicht überschreiten.",
+      "reminders": {
+        "unavailable": "Für Erinnerungen müssen die Module Kampagnen, E-Mail und Automatisierung aktiv sein.",
+        "channelNotConfigured": "Der E-Mail-Kanal ist nicht konfiguriert (Kampagnen → Kanäle); es wurde keine Erinnerung versendet.",
+        "nothingToSend": "Für diese Stufe gibt es keine Beiträge (mit E-Mail-Adresse) zum Versand."
+      }
     },
     "corrections": {
       "title": "Offene Änderungsvorschläge aus dem Mitgliederportal",
@@ -8110,6 +8330,7 @@
       "paymentExceedsOpenDue": "Der Zahlungsbetrag darf den offenen Beitrag nicht überschreiten.",
       "amountInvalid": "Bitte einen Betrag größer 0 eingeben (höchstens 2 Nachkommastellen).",
       "annualDueInvalid": "Bitte einen gültigen Betrag eingeben (höchstens 2 Nachkommastellen, nicht negativ).",
+      "admissionFeeInvalid": "Bitte eine gültige Aufnahmegebühr eingeben (höchstens 2 Nachkommastellen, nicht negativ).",
       "birthDateFuture": "Das Geburtsdatum darf nicht in der Zukunft liegen.",
       "dateTooOld": "Datumsangaben vor 1900 sind nicht zulässig.",
       "dueDateBeforeYear": "Die Fälligkeit muss im Beitragsjahr oder danach liegen.",
@@ -8124,7 +8345,8 @@
       "paymentDateFuture": "Das Zahlungsdatum darf nicht in der Zukunft liegen.",
       "waiveHasPayments": "Bitte zuerst die Zahlungen stornieren oder die Zeile nicht befreien.",
       "yearTooFarFuture": "Das Beitragsjahr darf nicht nach dem nächsten Jahr liegen.",
-      "yearTooOld": "Das Jahr darf nicht vor 2000 liegen."
+      "yearTooOld": "Das Jahr darf nicht vor 2000 liegen.",
+      "reminderLevel": "Ungültige Mahnstufe."
     },
     "module": {
       "label": "Mitglieder",
@@ -8135,6 +8357,7 @@
         "membershipNumber": "Mitgliedsnr.",
         "fullName": "Name",
         "type": "Mitgliedsart",
+        "purpose": "Art",
         "year": "Jahr",
         "amountDue": "Betrag",
         "paid": "Bezahlt",
@@ -8206,7 +8429,9 @@
     "access": {
       "organization": "Verwendet den Vereinsbriefkopf in Quittungen und Dokumenten.",
       "online-forms": "Um von der Mitgliederseite E-Signatur-/Online-Formular-Links zu senden, signierte Dokumente anzuzeigen und beim Löschen offene Einladungen zu stornieren.",
-      "member-portal": "Widerruft aktive Mitgliederportal-Sitzungen, wenn ein Mitglied gelöscht wird."
+      "member-portal": "Widerruft aktive Mitgliederportal-Sitzungen, wenn ein Mitglied gelöscht wird.",
+      "system": "Lässt beim Löschen eines Mitglieds die anderen Module dessen personenbezogene Daten bereinigen (z. B. Inventar-Ausleihen anonymisieren).",
+      "mailings": "Versendet Zahlungserinnerungen und Mahnungen über den Massenversand und liest deren Versandstatus."
     },
     "permissions": {
       "memberPayments": {
@@ -8355,6 +8580,20 @@
     },
     "secretary": {
       "overdueDues": "{count, plural, one {# überfälliger Mitgliedsbeitrag} other {# überfällige Mitgliedsbeiträge}}"
+    },
+    "reminderMail": {
+      "level1": {
+        "subject": "Zahlungserinnerung: Mitgliedsbeitrag {year}",
+        "body": "Guten Tag {name},\n\nsicher ist es Ihrer Aufmerksamkeit entgangen: Ihr Mitgliedsbeitrag {year} (Mitgliedsnummer {membershipNumber}) war am {dueDate} fällig. Offen ist noch ein Betrag von {open}.\n\nBitte überweisen Sie den Betrag in den nächsten Tagen. Sollte sich Ihre Zahlung mit diesem Schreiben überschnitten haben, betrachten Sie es bitte als gegenstandslos.\n\nMit freundlichen Grüßen\n{organization}"
+      },
+      "level2": {
+        "subject": "1. Mahnung: Mitgliedsbeitrag {year}",
+        "body": "Guten Tag {name},\n\nleider konnten wir trotz unserer Zahlungserinnerung noch keinen Eingang Ihres Mitgliedsbeitrags {year} (Mitgliedsnummer {membershipNumber}, fällig am {dueDate}) feststellen. Offen ist ein Betrag von {open}.\n\nBitte begleichen Sie den Betrag innerhalb von 14 Tagen. Bei Fragen oder Zahlungsschwierigkeiten sprechen Sie uns gerne an.\n\nMit freundlichen Grüßen\n{organization}"
+      },
+      "level3": {
+        "subject": "Letzte Mahnung: Mitgliedsbeitrag {year}",
+        "body": "Guten Tag {name},\n\ntrotz zweifacher Erinnerung ist Ihr Mitgliedsbeitrag {year} (Mitgliedsnummer {membershipNumber}, fällig am {dueDate}) in Höhe von {open} weiterhin offen.\n\nBitte überweisen Sie den Betrag innerhalb von 14 Tagen. Andernfalls behält sich der Vorstand die in der Satzung vorgesehenen Maßnahmen vor.\n\nMit freundlichen Grüßen\n{organization}"
+      }
     }
   },
   "notifications": {
@@ -9503,6 +9742,7 @@
     "collectionDate": "Fälligkeitsdatum (Einzug)",
     "collectionHelp": "Mindestens 2 Bankarbeitstage Vorlauf empfohlen.",
     "preview": "Vorschau",
+    "ibanAmended": "IBAN geändert (AmdmntInd)",
     "previewSummary": "{count} Posten über {total} einziehbar; {skipped} Posten übersprungen.",
     "skippedTitle": "{count} übersprungene Posten",
     "skip": {
@@ -9556,6 +9796,7 @@
     "collectedOn": "Eingezogen am {date}",
     "remittance": {
       "dues": "Mitgliedsbeitrag {year}",
+      "admission": "Aufnahmegebuehr {year}",
       "course": "Kursgebuehr {code} {label}"
     },
     "errors": {
@@ -9575,7 +9816,19 @@
       "renewalTarget": "Für diesen Eintrag wurde keine Person gefunden.",
       "renewalForbidden": "Sie dürfen dieser Person keinen Formular-Link senden.",
       "renewalNoAddress": "Für diesen Kanal gibt es keine Adresse.",
-      "renewalFailed": "Der Link konnte nicht gesendet werden."
+      "renewalFailed": "Der Link konnte nicht gesendet werden.",
+      "preNotification": {
+        "notOpen": "Eine Vorabankündigung ist nur für erstellte (noch nicht eingereichte) Läufe möglich.",
+        "alreadySent": "Für diesen Lauf wurde die Vorabankündigung bereits versendet.",
+        "unavailable": "Für die Vorabankündigung müssen die Module Kampagnen, E-Mail und Automatisierung aktiv sein.",
+        "creditorId": "Gläubiger-ID fehlt (Buchhaltung → Rechnungen → Einstellungen).",
+        "noRecipients": "Kein Zahler mit E-Mail-Adresse; bitte die Vorabankündigung per Brief versenden.",
+        "channelNotConfigured": "Der E-Mail-Kanal ist nicht konfiguriert (Kampagnen → Kanäle); die Vorabankündigung wurde nicht versendet."
+      },
+      "camt": {
+        "tooLarge": "Die Datei ist zu groß (höchstens 950 KB). Bitte die Rückgabe-Benachrichtigung (camt.054) oder einen kürzeren Kontoauszug hochladen.",
+        "format": "Die Datei ist keine camt.053- oder camt.054-Nachricht."
+      }
     },
     "access": {
       "accounting": "Liest Vereins-IBAN und Gläubiger-ID.",
@@ -9584,7 +9837,8 @@
       "students": "Liest das SEPA-Mandat der zahlenden Erziehungsberechtigten.",
       "organization": "Verwendet den Vereinsnamen in der Datei.",
       "system": "Prüft, ob die Quellmodule aktiv sind.",
-      "online-forms": "Um Zahlungspflichtigen, die ein neues SEPA-Mandat brauchen, einen E-Signatur-Link über das bestehende Online-Formular zu senden und dessen Status anzuzeigen."
+      "online-forms": "Um Zahlungspflichtigen, die ein neues SEPA-Mandat brauchen, einen E-Signatur-Link über das bestehende Online-Formular zu senden und dessen Status anzuzeigen.",
+      "mailings": "Versendet vor dem Einzug die gesetzlich vorgesehene SEPA-Vorabankündigung per E-Mail und liest deren Zustellstatus."
     },
     "health": {
       "title": "Mandatsprüfung und Rücklastschrift-Coach",
@@ -9672,6 +9926,48 @@
         "CANCELLED": "Link storniert ({date})",
         "EXPIRED": "Link abgelaufen ({date})"
       }
+    },
+    "preNotification": {
+      "title": "Vorabankündigung (Pre-Notification)",
+      "hint": "SEPA-Regel: Zahlungspflichtige müssen mindestens {days} Tage vor Fälligkeit über Betrag und Termin informiert werden. Positionen desselben Zahlers werden in einer E-Mail gebündelt.",
+      "send": "Vorabankündigung senden",
+      "confirm": "Vorabankündigung per E-Mail an die Zahler senden? Je Lauf wird nur einmal versendet.",
+      "sentToast": "Vorabankündigung für {recipients} Zahler in die Warteschlange gestellt.",
+      "missingToast": "{missing} Zahler ohne E-Mail; bitte per Brief benachrichtigen.",
+      "sentAt": "Versendet: {date} · {recipients} Zahler",
+      "missing": "{missing} Zahler ohne E-Mail sind per Brief zu benachrichtigen.",
+      "late": "Die Fälligkeit liegt nur {days} Tage nach der Vorabankündigung; erforderlich sind mindestens {min} Tage (sofern keine kürzere Frist vereinbart ist, Fälligkeit verschieben).",
+      "delivery": "Zugestellt: {sent}/{total} · fehlgeschlagen: {failed}",
+      "failed": "Der Versand der Vorabankündigung ist fehlgeschlagen; nach Korrektur der Einstellungen kann erneut gesendet werden.",
+      "partial": "An {failed} Zahler konnte keine E-Mail zugestellt werden; bitte per Brief benachrichtigen.",
+      "resend": "Erneut senden"
+    },
+    "preNotificationMail": {
+      "subject": "SEPA-Lastschrift: Vorabankündigung ({runNumber})",
+      "body": "Guten Tag {name},\n\nwir kündigen Ihnen hiermit den Einzug folgender Beträge per SEPA-Lastschrift an:\n\n{lines}\n\nGesamtbetrag: {total}\nFälligkeitstag: {collectionDate}\nGläubiger-ID: {creditorId}\n\nBitte sorgen Sie für ausreichende Deckung Ihres Kontos. Bei Fragen wenden Sie sich bitte an uns.\n\nMit freundlichen Grüßen\n{organization}",
+      "line": "{amount} · Mandatsreferenz {mandateReference} · {remittance}"
+    },
+    "camtReturns": {
+      "title": "Rücklastschriften aus Bankdatei (CAMT)",
+      "hint": "Laden Sie den camt.053-Kontoauszug oder die camt.054-Benachrichtigung der Bank hoch. Rücklastschriften werden über EndToEndId und Betrag den Positionen zugeordnet; die Zahlung wird storniert und die Forderung wieder geöffnet.",
+      "file": "CAMT-Datei",
+      "upload": "Datei verarbeiten",
+      "none": "Die Datei enthält keine Rücklastschriften.",
+      "summary": "{returned} Positionen zurückgebucht · {already} bereits zurück · {manual} manuell prüfen",
+      "endToEndId": "EndToEndId",
+      "code": "Code",
+      "amount": "Betrag",
+      "fee": "Gebühr",
+      "run": "Lauf",
+      "outcome": "Ergebnis",
+      "outcomes": {
+        "returned": "Zurückgebucht",
+        "alreadyReturned": "Bereits zurück",
+        "notCollected": "Nicht eingezogen",
+        "amountMismatch": "Betrag abweichend",
+        "unknown": "Keine Zuordnung"
+      },
+      "tooLarge": "Die Datei ist zu groß (höchstens 950 KB). Bitte die Rückgabe-Benachrichtigung (camt.054) oder einen kürzeren Kontoauszug hochladen."
     }
   },
   "social-login": {
@@ -9821,6 +10117,48 @@
       "dateInvalid": "Bitte wählen Sie ein gültiges Datum.",
       "endBeforeStart": "Das Enddatum darf nicht vor dem Beginn liegen.",
       "notesMax": "Notizen dürfen höchstens 2000 Zeichen lang sein."
+    },
+    "cards": {
+      "overview": {
+        "title": "Sponsoren",
+        "description": "Anzahl aktiver Sponsoren, aktive Jahreszusage und Interessenten.",
+        "active": "aktive Sponsoren",
+        "activeAmount": "Aktive Jahreszusage",
+        "leads": "Interessenten",
+        "total": "Einträge gesamt"
+      }
+    },
+    "automation": {
+      "events": {
+        "created": {
+          "label": "Wenn ein neuer Sponsor angelegt wird",
+          "fields": {
+            "sponsorId": "Sponsor-ID",
+            "tier": "Förderstufe",
+            "status": "Status"
+          },
+          "options": {
+            "tier": {
+              "PLATINUM": "Platin",
+              "GOLD": "Gold",
+              "SILVER": "Silber",
+              "BRONZE": "Bronze",
+              "SUPPORTER": "Förderer"
+            },
+            "status": {
+              "LEAD": "Interessent",
+              "ACTIVE": "Aktiv",
+              "PAUSED": "Pausiert",
+              "ENDED": "Beendet"
+            }
+          },
+          "variables": {
+            "name": "Sponsorname",
+            "tier": "Förderstufe",
+            "status": "Status"
+          }
+        }
+      }
     }
   },
   "students": {

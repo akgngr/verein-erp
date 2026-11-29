@@ -147,6 +147,7 @@ export async function addDueAction(
           data: {
             memberId: member.id,
             year: input.year,
+            purpose: input.purpose,
             amountDue: centsToDecimalString(cents),
             dueDate,
             note: input.note,
@@ -155,7 +156,7 @@ export async function addDueAction(
           },
         });
       } catch (error) {
-        // KARAR: @@unique([memberId, year]) çakışması kullanıcı hatasıdır —
+        // KARAR: @@unique([memberId, year, purpose]) çakışması kullanıcı hatasıdır —
         // P2002'yi anlamlı Türkçe mesaja çeviriyoruz.
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
           throw new ActionError("members.errors.duesExists", {
@@ -172,6 +173,7 @@ export async function addDueAction(
         after: {
           memberNumber: member.membershipNumber,
           year: created.year,
+          purpose: created.purpose,
           amountCents: cents,
           dueDate: input.dueDate,
         },
@@ -214,7 +216,12 @@ export async function updateDueAction(input: unknown): Promise<ActionResult> {
         if (!existing) throw new ActionError("members.errors.duesNotFound");
 
         const paidAggregate = await tx.memberPayment.aggregate({
-          where: { memberId: existing.memberId, dueYear: existing.year, voidedAt: null },
+          where: {
+            memberId: existing.memberId,
+            dueYear: existing.year,
+            duePurpose: existing.purpose,
+            voidedAt: null,
+          },
           _sum: { amount: true },
         });
         const paidCents = Number(paidAggregate._sum.amount?.mul(100).toFixed(0) ?? 0);
@@ -244,7 +251,7 @@ export async function updateDueAction(input: unknown): Promise<ActionResult> {
             status: input.waived ? "WAIVED" : "OPEN",
           },
         });
-        await recalculateDueStatus(tx, existing.memberId, existing.year);
+        await recalculateDueStatus(tx, existing.memberId, existing.year, existing.purpose);
         return existing;
       });
 
@@ -255,11 +262,13 @@ export async function updateDueAction(input: unknown): Promise<ActionResult> {
         before: {
           memberNumber: due.member.membershipNumber,
           year: due.year,
+          purpose: due.purpose,
           status: due.status,
         },
         after: {
           memberNumber: due.member.membershipNumber,
           year: due.year,
+          purpose: due.purpose,
           amountCents: cents,
           dueDate: input.dueDate,
           waived: input.waived,
@@ -289,7 +298,12 @@ export async function deleteDueAction(input: unknown): Promise<ActionResult> {
         if (!existing) throw new ActionError("members.errors.duesNotFound");
 
         const paymentCount = await tx.memberPayment.count({
-          where: { memberId: existing.memberId, dueYear: existing.year, voidedAt: null },
+          where: {
+            memberId: existing.memberId,
+            dueYear: existing.year,
+            duePurpose: existing.purpose,
+            voidedAt: null,
+          },
         });
         // İş emri: ödemesi olan satır silinmez (önce ödemeler iptal edilmeli).
         if (paymentCount > 0) {
@@ -307,6 +321,7 @@ export async function deleteDueAction(input: unknown): Promise<ActionResult> {
         before: {
           memberNumber: due.member.membershipNumber,
           year: due.year,
+          purpose: due.purpose,
           status: due.status,
         },
       });

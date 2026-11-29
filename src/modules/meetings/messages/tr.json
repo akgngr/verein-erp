@@ -140,7 +140,11 @@
     "invitationPdf": "Davetiye & Gündem (PDF)",
     "statusButton": "Durum",
     "minutesPdfAria": "Tutanak PDF dili seçimi",
-    "invitationPdfAria": "Davetiye PDF dili seçimi"
+    "invitationPdfAria": "Davetiye PDF dili seçimi",
+    "archiveMinutes": "Evrak'a Arşivle",
+    "viewArchivedDocument": "Evrak'ta Görüntüle",
+    "archivedSuccess": "Onaylı tutanak Evrak Kayıt'a arşivlendi.",
+    "archivedSuccessNumber": "Tutanak {number} numarasıyla Evrak Kayıt'a arşivlendi."
   },
   "statusMenu": {
     "button": "Durum",
@@ -292,7 +296,10 @@
     "markedToast": "{count} katılımcı 'Katıldı' olarak işaretlendi",
     "namePlaceholder": "Ad Soyad",
     "member": "Dernek üyesi",
-    "openMember": "Üye kaydını aç"
+    "openMember": "Üye kaydını aç",
+    "proxy": "Vekâlet",
+    "noProxy": "Vekâlet yok",
+    "proxyWeight": "Oy gücü: {weight}"
   },
   "attendeeAdd": {
     "title": "Katılımcı ekle",
@@ -457,12 +464,24 @@
     "forbidden": "Bu işlem için yetkiniz yok.",
     "approveNeedsAgenda": "Onaylamak için en az bir gündem maddesi gereklidir.",
     "approveNeedsPresent": "Onaylamak için en az bir katılımcının 'Katıldı' olarak işaretlenmesi gereklidir.",
+    "proxySelf": "Katılımcı kendi kendine vekâlet veremez.",
+    "proxySourceNoMember": "Yalnızca dernek üyesi olan katılımcılar vekâlet verebilir.",
+    "proxySourcePresent": "Toplantıda hazır bulunan katılımcı vekâlet veremez.",
+    "proxyTargetNotPresent": "Vekâlet yalnızca toplantıda 'Katıldı' olarak işaretli üyeye verilebilir.",
+    "proxyTargetNoMember": "Vekâlet yalnızca dernek üyesi olan katılımcıya verilebilir.",
+    "proxyTargetHasProxy": "Vekâlet alan katılımcı aynı anda başkasına vekâlet vermiş olamaz.",
+    "proxyLockedByOpenVote": "Açık bir oylama için oy hakkı zaten ayrılmış katılımcının katılım veya vekâlet durumu değiştirilemez.",
+    "documentsOff": "Evrak Kayıt modülü kapalı.",
+    "archiveRequiresApproved": "Yalnızca onaylanmış toplantı tutanakları arşivlenebilir.",
     "meetingNotFound2": "Toplantı bulunamadı.",
     "notEditable": "Toplantı düzenlenemez.",
     "memberNotFound": "Seçilen üye bulunamadı veya üyeliği sona ermiş.",
     "membersAlreadyAdded": "Seçilen üyeler bu toplantıda zaten mevcut.",
     "assigneeNotAttendee": "Seçilen sorumlu bu toplantının katılımcısı değil.",
-    "approveHasOpenVotes": "Açık gizli oylama varken toplantı tutanağı onaylanamaz; önce tüm oylamaları kapatın."
+    "approveHasOpenVotes": "Açık gizli oylama varken toplantı tutanağı onaylanamaz; önce tüm oylamaları kapatın.",
+    "archiveInProgress": "Bu tutanak şu anda arşivleniyor. Lütfen biraz sonra tekrar deneyin.",
+    "archiveFailed": "Tutanak PDF'i saklanamadı; toplantı arşivlenmiş sayılmadı. Lütfen tekrar deneyin.",
+    "archiveTooLarge": "Tutanak PDF'i yükleme sınırını aşıyor; arşivlenemedi."
   },
   "validation": {
     "taskMin": "Görev açıklaması en az 3 karakter olmalıdır.",
@@ -540,7 +559,9 @@
     "members": "Toplantıya katılımcı eklemek için üye listesini okur. Duyuru kampanyalarında üye katılımcıların iletişim bilgilerini ve izinlerini okur.",
     "organization": "Tutanak PDF'inde dernek antetini kullanır.",
     "mailings": "Katılımcılara duyuru için Kampanyalar sihirbazını hazır kaynakla açar.",
-    "notifications": "Toplantıya katılımcı eklendiğinde ilgili kullanıcıya bildirim gönderir."
+    "notifications": "Toplantıya katılımcı eklendiğinde ilgili kullanıcıya bildirim gönderir.",
+    "documents": "Onaylı toplantı tutanağı PDF'ini Evrak Kayıt modülüne arşivler.",
+    "system": "Evrak Kayıt modülünün açık olup olmadığını kontrol eder."
   },
   "ai": {
     "create": {
@@ -645,6 +666,7 @@
       "CLOSED": "Kapandı"
     },
     "issuedCount": "{count} kod verildi",
+    "proxyWeight": "×{weight} oy",
     "minBallotsInfo": "en az {count} oy",
     "issued": "Kod verildi",
     "issue": "Kod ver",
