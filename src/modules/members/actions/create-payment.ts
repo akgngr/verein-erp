@@ -74,7 +74,8 @@ export async function createPaymentAction(
           // Fazla ödeme koruması (#578, #675): ilgili (yıl, amaç) aidat satırı varsa ödeme kalan açık tutarı aşamaz.
           const due = await tx.memberDue.findUnique({
             where: {
-              memberId_year_purpose: {
+              memberId_year_purpose_periodKey: {
+                periodKey: "YEAR",
                 memberId: member.id,
                 year: input.dueYear,
                 purpose: input.duePurpose,
@@ -88,6 +89,7 @@ export async function createPaymentAction(
                 memberId: member.id,
                 dueYear: input.dueYear,
                 duePurpose: input.duePurpose,
+                duePeriodKey: "YEAR",
                 voidedAt: null,
               },
               _sum: { amount: true },

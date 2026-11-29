@@ -40,15 +40,16 @@ export async function recalculateDueStatus(
   memberId: string,
   year: number,
   purpose: MemberDuePurpose = "ANNUAL",
+  periodKey = "YEAR",
 ): Promise<void> {
   const due = await tx.memberDue.findUnique({
-    where: { memberId_year_purpose: { memberId, year, purpose } },
+    where: { memberId_year_purpose_periodKey: { memberId, year, purpose, periodKey } },
     select: { id: true, status: true, amountDue: true },
   });
   if (!due) return;
 
   const aggregate = await tx.memberPayment.aggregate({
-    where: { memberId, dueYear: year, duePurpose: purpose, voidedAt: null },
+    where: { memberId, dueYear: year, duePurpose: purpose, duePeriodKey: periodKey, voidedAt: null },
     _sum: { amount: true },
   });
 

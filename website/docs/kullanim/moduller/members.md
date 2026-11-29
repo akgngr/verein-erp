@@ -13,7 +13,7 @@ slug: /kullanim/moduller/members
 |---|---|
 | Anahtar | `members` |
 | Tür | Resmî modül |
-| Sürüm | 1.19.1 |
+| Sürüm | 1.19.2 |
 | Sayfalar | `/uyeler`, `/uyeler/aidat`, `/uyeler/turler`, `/toplu-eposta?kaynak=members:members`, `/uyeler/ice-aktar` |
 | Önerir | [e-Sign](./online-forms) |
 
@@ -47,6 +47,12 @@ Asistanın bu modülde kullanabildiği araçlar (bkz. [Yapay zekâ asistanı](/k
 `create_dataset` · `create_dues_dataset` · `get_member_profile` · `get_member_statistics` · `list_dues_by_person` · `query_dataset`
 
 ## Sürüm notları
+
+### 1.19.2 — Aidat dönemleri
+
+_2026-11-29_
+
+- **İyileştirme:** Aidat ve ödeme kayıtlarında faturalandırma dönemi desteği eklendi.
 
 ### 1.19.1 — Portalda giriş ücreti makbuzu
 
@@ -94,12 +100,4 @@ _2026-11-26_
 
 - **Yeni:** Muhasebe banka ekstre eşleştirmesi için açık aidat listeleme ve tek işlemde atomik aidat tahsilatı kaydetme sunucu sözleşmesi eklendi.
 
-### 1.16.0 — Katılım tarihi esaslı sayılar, doğum günleri ve yıldönümleri
-
-_2026-11-26_
-
-- **Düzeltme:** "Bu ay yeni" sayısı üyelik başlangıcına (katılım tarihi) göre hesaplanır; toplu içe aktarma veya geç kayıt sayıyı artık şişirmez.
-- **İyileştirme:** Yeni üyelik numaralarındaki yıl katılım yılıdır (ör. 1998'de katılan üye UYE-1998-…). Mevcut numaralar değişmez.
-- **Yeni:** Panelde yeni kart: önümüzdeki 30 gündeki doğum günleri ve 10/25/40/50/60. üyelik yılları (yalnız etkin/pasif üyeler; üye düzenleme yetkisi olanlar görür).
-
-Daha eski 44 herkese açık sürüm notu.
+Daha eski 45 herkese açık sürüm notu.

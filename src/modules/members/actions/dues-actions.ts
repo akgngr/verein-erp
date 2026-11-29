@@ -62,13 +62,14 @@ export async function generateDuesAction(
       }
 
       if (input.dryRun) {
-        const preview = await getDuesGenerationPreview(input.year);
+        const preview = await getDuesGenerationPreview(input.year, input.periodKey);
         return { mode: "preview" as const, ...preview, created: null };
       }
 
       const result = await generateDues({
         year: input.year,
         dueDate,
+        periodKey: input.periodKey,
         userId: user.id,
         userLabel: buildUserLabel(user.name, user.email),
       });
@@ -156,7 +157,7 @@ export async function addDueAction(
           },
         });
       } catch (error) {
-        // KARAR: @@unique([memberId, year, purpose]) çakışması kullanıcı hatasıdır —
+        // KARAR: @@unique([memberId, year, purpose, periodKey]) çakışması kullanıcı hatasıdır —
         // P2002'yi anlamlı Türkçe mesaja çeviriyoruz.
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
           throw new ActionError("members.errors.duesExists", {
@@ -220,6 +221,7 @@ export async function updateDueAction(input: unknown): Promise<ActionResult> {
             memberId: existing.memberId,
             dueYear: existing.year,
             duePurpose: existing.purpose,
+            duePeriodKey: existing.periodKey,
             voidedAt: null,
           },
           _sum: { amount: true },
@@ -251,7 +253,7 @@ export async function updateDueAction(input: unknown): Promise<ActionResult> {
             status: input.waived ? "WAIVED" : "OPEN",
           },
         });
-        await recalculateDueStatus(tx, existing.memberId, existing.year, existing.purpose);
+        await recalculateDueStatus(tx, existing.memberId, existing.year, existing.purpose, existing.periodKey);
         return existing;
       });
 
@@ -302,6 +304,7 @@ export async function deleteDueAction(input: unknown): Promise<ActionResult> {
             memberId: existing.memberId,
             dueYear: existing.year,
             duePurpose: existing.purpose,
+            duePeriodKey: existing.periodKey,
             voidedAt: null,
           },
         });

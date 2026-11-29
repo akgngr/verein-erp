@@ -16,6 +16,7 @@ export type DebitableDue = {
   name: string;
   year: number;
   purpose: MemberDuePurpose;
+  periodKey: string;
   openCents: number;
   iban: string | null;
   bic: string | null;
@@ -24,23 +25,23 @@ export type DebitableDue = {
   mandateDate: string | null;
 };
 
-export async function listDebitableDues(year: number): Promise<DebitableDue[]> {
+export async function listDebitableDues(year: number, periodKey?: string): Promise<DebitableDue[]> {
   const db = getDb();
   const dues = await db.memberDue.findMany({
-    where: { year, status: { in: ["OPEN", "PARTIAL"] }, member: { deletedAt: null, status: { in: ["ACTIVE", "PASSIVE"] } } },
-    select: { id: true, memberId: true, purpose: true, amountDue: true, member: { select: { membershipNumber: true, firstName: true, lastName: true, sepaIban: true, sepaBic: true, sepaAccountHolder: true, sepaMandateReference: true, sepaMandateDate: true } } },
+    where: { year, ...(periodKey ? { periodKey } : {}), status: { in: ["OPEN", "PARTIAL"] }, member: { deletedAt: null, status: { in: ["ACTIVE", "PASSIVE"] } } },
+    select: { id: true, memberId: true, purpose: true, periodKey: true, amountDue: true, member: { select: { membershipNumber: true, firstName: true, lastName: true, sepaIban: true, sepaBic: true, sepaAccountHolder: true, sepaMandateReference: true, sepaMandateDate: true } } },
     orderBy: [{ member: { membershipNumber: "asc" } }, { purpose: "asc" }],
     take: 5000,
   });
   const memberIds = [...new Set(dues.map((due) => due.memberId))];
   const paid = memberIds.length
     ? await db.memberPayment.groupBy({
-        by: ["memberId", "duePurpose"],
+        by: ["memberId", "duePurpose", "duePeriodKey"],
         where: { dueYear: year, voidedAt: null, memberId: { in: memberIds } },
         _sum: { amount: true },
       })
     : [];
-  const paidBy = new Map(paid.map((row) => [`${row.memberId}:${row.duePurpose}`, decimalToCents(row._sum.amount)]));
+  const paidBy = new Map(paid.map((row) => [`${row.memberId}:${row.duePurpose}:${row.duePeriodKey}`, decimalToCents(row._sum.amount)]));
   return dues
     .map((due) => ({
       dueId: due.id,
@@ -49,7 +50,8 @@ export async function listDebitableDues(year: number): Promise<DebitableDue[]> {
       name: `${due.member.firstName} ${due.member.lastName}`.trim(),
       year,
       purpose: due.purpose,
-      openCents: decimalToCents(due.amountDue) - (paidBy.get(`${due.memberId}:${due.purpose}`) ?? 0),
+      periodKey: due.periodKey,
+      openCents: decimalToCents(due.amountDue) - (paidBy.get(`${due.memberId}:${due.purpose}:${due.periodKey}`) ?? 0),
       iban: due.member.sepaIban,
       bic: due.member.sepaBic,
       accountHolder: due.member.sepaAccountHolder,
@@ -78,7 +80,7 @@ export async function listSepaDebtorContacts(memberIds: string[]): Promise<SepaD
  * İsteğe bağlı `tx` verilirse çağıranın transaction'ı içinde atomik çalışır.
  */
 export async function recordSepaDuePayments(
-  items: { memberId: string; year: number; purpose?: MemberDuePurpose; amountCents: number; reference: string }[],
+  items: { memberId: string; year: number; purpose?: MemberDuePurpose; periodKey?: string; amountCents: number; reference: string }[],
   paidAt: Date,
   actor: { id: string; label: string },
   externalTx?: Prisma.TransactionClient,
@@ -89,11 +91,12 @@ export async function recordSepaDuePayments(
 
   const applyOne = async (
     tx: Prisma.TransactionClient,
-    item: { memberId: string; year: number; purpose?: MemberDuePurpose; amountCents: number; reference: string },
+    item: { memberId: string; year: number; purpose?: MemberDuePurpose; periodKey?: string; amountCents: number; reference: string },
   ): Promise<string> => {
     const purpose: MemberDuePurpose = item.purpose ?? "ANNUAL";
+    const periodKey = item.periodKey ?? "YEAR";
     const existing = await tx.memberPayment.findFirst({
-      where: { memberId: item.memberId, dueYear: item.year, duePurpose: purpose, reference: item.reference, voidedAt: null },
+      where: { memberId: item.memberId, dueYear: item.year, duePurpose: purpose, duePeriodKey: periodKey, reference: item.reference, voidedAt: null },
       select: { receiptNumber: true },
     });
     if (existing) return existing.receiptNumber;
@@ -106,6 +109,7 @@ export async function recordSepaDuePayments(
         memberId: item.memberId,
         dueYear: item.year,
         duePurpose: purpose,
+        duePeriodKey: periodKey,
         amount: centsToDecimalString(item.amountCents),
         method: "SEPA_DEBIT",
         paidAt,
@@ -114,7 +118,7 @@ export async function recordSepaDuePayments(
         createdByLabel: actor.label,
       },
     });
-    await recalculateDueStatus(tx, item.memberId, item.year, purpose);
+    await recalculateDueStatus(tx, item.memberId, item.year, purpose, periodKey);
     return created.receiptNumber;
   };
 
@@ -135,12 +139,13 @@ export async function voidSepaDuePayment(
   actor: { id: string; label: string },
   externalTx?: Prisma.TransactionClient,
   purpose: MemberDuePurpose = "ANNUAL",
+  periodKey = "YEAR",
 ): Promise<boolean> {
   const run = async (tx: Prisma.TransactionClient) => {
     const payment = await tx.memberPayment.findFirst({ where: { memberId, dueYear: year, duePurpose: purpose, reference, voidedAt: null }, select: { id: true } });
     if (!payment) return false;
     await tx.memberPayment.update({ where: { id: payment.id }, data: { voidedAt: new Date(), voidedById: actor.id, voidedByLabel: actor.label, voidReason: reason } });
-    await recalculateDueStatus(tx, memberId, year, purpose);
+    await recalculateDueStatus(tx, memberId, year, purpose, periodKey);
     return true;
   };
   return externalTx ? run(externalTx) : getDb().$transaction(run);

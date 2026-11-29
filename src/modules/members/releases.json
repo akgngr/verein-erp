@@ -2,6 +2,21 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security. appVersion: uygulama sürümü (isteğe bağlı).",
   "releases": [
     {
+      "version": "1.19.2",
+      "date": "2026-11-29",
+      "title": {
+        "tr": "Aidat dönemleri",
+        "de": "Beitragszeiträume"
+      },
+      "changes": [
+        {
+          "type": "improvement",
+          "tr": "Aidat ve ödeme kayıtlarında faturalandırma dönemi desteği eklendi.",
+          "de": "Beitrags- und Zahlungssätze unterstützen Abrechnungszeiträume."
+        }
+      ]
+    },
+    {
       "version": "1.19.1",
       "date": "2026-11-29",
       "title": {
