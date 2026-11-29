@@ -408,9 +408,22 @@ export async function markAllAttendeesPresentAction(
       assertMeetingEditable(meeting, "content", user.role, meetingsPermissions);
 
       // KARAR: yalnızca INVITED katılımcılar PRESENT'e çekilir; Mazeretli/Katılmadı korunur.
-      const result = await db.meetingAttendee.updateMany({
-        where: { meetingId: meeting.id, attendance: "INVITED" },
-        data: { attendance: "PRESENT" },
+      const result = await db.$transaction(async (tx) => {
+        const invited = await tx.meetingAttendee.findMany({
+          where: { meetingId: meeting.id, attendance: "INVITED" },
+          select: { id: true, memberId: true },
+        });
+        const memberIds = invited.flatMap(({ memberId }) => memberId === null ? [] : [memberId]);
+        const reserved = await tx.meetingVoteEligibility.findFirst({
+          where: { memberId: { in: memberIds }, vote: { meetingId: meeting.id, status: "OPEN" } },
+          select: { voteId: true },
+        });
+        if (reserved) throw new ActionError("meetings.errors.proxyLockedByOpenVote");
+
+        return tx.meetingAttendee.updateMany({
+          where: { meetingId: meeting.id, attendance: "INVITED", id: { in: invited.map(({ id }) => id) } },
+          data: { attendance: "PRESENT", proxyToAttendeeId: null },
+        });
       });
 
       await audit({
