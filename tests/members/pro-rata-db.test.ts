@@ -227,6 +227,27 @@ describe("Pro-rata dues & admission fee DB integration (#675)", () => {
       assert.equal(afterBank.find((row) => row.purpose === "ADMISSION")?.status, "PAID");
       assert.equal(afterBank.find((row) => row.purpose === "ANNUAL")?.status, "OPEN");
       assert.equal(afterBank.find((row) => row.purpose === "ANNUAL")?.remainingCents, 6000);
+
+      await db.member.update({ where: { id: member.id }, data: { billingCycle: "QUARTERLY" } });
+      const periodYear = testYear + 1;
+      const actor = { id: "synthetic", label: "Synthetic Admin" };
+      const paidAt = new Date(Date.UTC(periodYear, 0, 31));
+      await generateDues({ year: periodYear, dueDate: paidAt, userId: actor.id, userLabel: actor.label });
+      const periods = (await listMemberDues(member.id)).filter((row) => row.year === periodYear);
+      assert.deepEqual(periods.map((row) => row.periodKey).sort(), ["Q1", "Q2", "Q3", "Q4"]);
+      assert.equal((await listDebitableDues(periodYear, "Q1")).filter((row) => row.memberId === member.id).length, 1);
+      const periodReference = `LS-${periodYear}-Q1-${tag}`;
+      await recordSepaDuePayments(
+        [{ memberId: member.id, year: periodYear, periodKey: "Q1", amountCents: 3000, reference: periodReference }],
+        paidAt,
+        actor,
+      );
+      let periodDues = (await listMemberDues(member.id)).filter((row) => row.year === periodYear);
+      assert.equal(periodDues.find((row) => row.periodKey === "Q1")?.status, "PAID");
+      assert.equal(periodDues.find((row) => row.periodKey === "Q2")?.status, "OPEN");
+      assert.equal(await voidSepaDuePayment(member.id, periodYear, periodReference, "Synthetic return", actor, undefined, "ANNUAL", "Q1"), true);
+      periodDues = (await listMemberDues(member.id)).filter((row) => row.year === periodYear);
+      assert.equal(periodDues.find((row) => row.periodKey === "Q1")?.status, "OPEN");
     },
   );
 });

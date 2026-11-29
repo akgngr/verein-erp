@@ -2,6 +2,21 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security. appVersion: uygulama sürümü (isteğe bağlı).",
   "releases": [
     {
+      "version": "1.29.6",
+      "date": "2026-11-29",
+      "title": {
+        "tr": "Banka eşleştirmede aidat dönemi",
+        "de": "Beitragszeitraum im Bankabgleich"
+      },
+      "changes": [
+        {
+          "type": "improvement",
+          "tr": "Aidat eşleştirme seçenekleri dönemi gösterir ve açıklamadaki dönem kodunu dikkate alır.",
+          "de": "Zuordnungsoptionen zeigen den Beitragszeitraum und berücksichtigen den Zeitraumscode im Verwendungszweck."
+        }
+      ]
+    },
+    {
       "version": "1.29.5",
       "date": "2026-11-28",
       "title": {

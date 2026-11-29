@@ -142,6 +142,14 @@ export async function addDueAction(
         });
       }
 
+      if (input.purpose === "ANNUAL") {
+        const periodDue = await db.memberDue.findFirst({
+          where: { memberId: member.id, year: input.year, purpose: "ANNUAL", periodKey: { not: "YEAR" } },
+          select: { id: true },
+        });
+        if (periodDue) throw new ActionError("members.errors.duesExists");
+      }
+
       let created;
       try {
         created = await db.memberDue.create({

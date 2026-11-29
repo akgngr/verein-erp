@@ -24,7 +24,7 @@ import { cancelRun, candidates, createRun, creditorProblems, markCollected, mark
 const id = z.string().min(1).max(64);
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "sepa.errors.date");
 const source = z.discriminatedUnion("source", [
-  z.object({ source: z.literal("MEMBER_DUES"), param: z.string().regex(/^\d{4}$/, "sepa.errors.year") }),
+  z.object({ source: z.literal("MEMBER_DUES"), param: z.string().regex(/^\d{4}(?::(?:YEAR|H[12]|Q[1-4]|M(?:0[1-9]|1[0-2])))?$/, "sepa.errors.year") }),
   z.object({ source: z.literal("COURSE_FEES"), param: date }),
 ]);
 /** İade eşiği: kaç iadeden sonra tahsilat duraklatılır (12 ay içinde). */

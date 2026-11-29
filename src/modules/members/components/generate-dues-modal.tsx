@@ -1,5 +1,7 @@
 "use client";
 
+import { DUES_PERIOD_KEYS } from "../services/dues-periods";
+
 import { notify } from "@/shared/components/ui/notify";
 import { DateInput, Dialog, Label, Select, Spinner, Button } from "@/shared/components/kit";
 
@@ -29,6 +31,7 @@ export function GenerateDuesModal({ currentYear }: { currentYear: number }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [year, setYear] = useState(String(currentYear));
+  const [periodKey, setPeriodKey] = useState("ALL");
   const [dueDate, setDueDate] = useState(`${currentYear}-12-31`);
   const [preview, setPreview] = useState<GenerateDuesResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -46,7 +49,7 @@ export function GenerateDuesModal({ currentYear }: { currentYear: number }) {
     setError(null);
     setBusy(true);
     try {
-      const result = await generateDuesAction({ year, dueDate, dryRun });
+      const result = await generateDuesAction({ year, dueDate, dryRun, periodKey: periodKey === "ALL" ? undefined : periodKey });
       if (!result.ok) {
         setError(result.error);
         return;
@@ -111,6 +114,11 @@ export function GenerateDuesModal({ currentYear }: { currentYear: number }) {
                                 <Label>{option}</Label>
                               </Select.Item>
                             ))}
+                      </Select>
+                      <Select value={periodKey} onChange={(value) => { if (value !== null) setPeriodKey(String(value)); setPreview(null); }}>
+                        <Label>{t("period")}</Label>
+                        <Select.Item id="ALL" textValue={t("allPeriods")}><Label>{t("allPeriods")}</Label></Select.Item>
+                        {DUES_PERIOD_KEYS.map((key) => <Select.Item id={key} key={key} textValue={key}><Label>{key}</Label></Select.Item>)}
                       </Select>
                       <DateInput label={t("dueDate")} ariaLabel={String(t("dueDate"))} value={dueDate} onChange={setDueDate} />
                     </div>

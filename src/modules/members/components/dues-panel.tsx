@@ -185,7 +185,7 @@ export function DuesPanel({
                   key={row.id}
                   className="border-b border-ink-100 last:border-none"
                 >
-                  <td className="py-2 pr-3 font-medium">{row.year}</td>
+                  <td className="py-2 pr-3 font-medium">{row.year}{row.periodKey && row.periodKey !== "YEAR" ? ` · ${row.periodKey}` : ""}</td>
                   <td className="py-2 pr-3">
                     {row.purpose === "ADMISSION" ? (
                       <StatusChip tone="secondary">

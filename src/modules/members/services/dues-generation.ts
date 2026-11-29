@@ -55,12 +55,17 @@ async function loadGenerationPlan(
   year: number,
   periodKey?: string,
 ) {
-  const [configs, existing, candidates] = await Promise.all([
+  const [configs, existing, candidates, existingPayments] = await Promise.all([
     db.membershipTypeConfig.findMany(),
     db.memberDue.findMany({ where: { year, purpose: "ANNUAL" }, select: { memberId: true, periodKey: true } }),
     db.member.findMany({
       where: candidateWhere(year),
       select: { id: true, type: true, status: true, joinDate: true, exitDate: true, billingCycle: true },
+    }),
+    db.memberPayment.findMany({
+      where: { dueYear: year, duePurpose: "ANNUAL", voidedAt: null },
+      select: { memberId: true, duePeriodKey: true },
+      distinct: ["memberId", "duePeriodKey"],
     }),
   ]);
   const configByType = new Map(configs.map((config) => [config.type, config]));
@@ -69,6 +74,13 @@ async function loadGenerationPlan(
     const keys = existingKeys.get(row.memberId) ?? new Set<string>();
     keys.add(row.periodKey);
     existingKeys.set(row.memberId, keys);
+  }
+
+  const paidKeys = new Map<string, Set<string>>();
+  for (const payment of existingPayments) {
+    const keys = paidKeys.get(payment.memberId) ?? new Set<string>();
+    keys.add(payment.duePeriodKey);
+    paidKeys.set(payment.memberId, keys);
   }
 
   const rows: { memberId: string; periodKey: string; endMonth: number; amountCents: number }[] = [];
@@ -86,7 +98,7 @@ async function loadGenerationPlan(
 
     // Once a year has dues, retain that layout. A cycle change applies to future unbilled years.
     const billed = existingKeys.get(member.id);
-    if (billed && [...billed].some((key) => !periods.some((period) => period.key === key))) {
+    if ([...(billed ?? []), ...(paidKeys.get(member.id) ?? [])].some((key) => !periods.some((period) => period.key === key))) {
       skippedExistingCount += 1;
       continue;
     }

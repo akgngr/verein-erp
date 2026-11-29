@@ -41,6 +41,7 @@ export async function listMemberDues(memberId: string): Promise<DueRow[]> {
       id: due.id,
       year: due.year,
       purpose: due.purpose,
+    periodKey: due.periodKey,
       amountDueCents,
       paidCents,
       remainingCents: Math.max(0, amountDueCents - paidCents),

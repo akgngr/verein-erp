@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { DUES_PERIOD_KEY_PATTERN } from "../services/dues-periods";
+
 /**
  * Aidat ödemesi doğrulama şemaları (Faz 4, 4.6 — KARAR: aidat altyapısı Faz 3'te
  * inşa edilmemişti; minimum ödeme + makbuz + iptal burada kurulur).
@@ -29,6 +31,7 @@ const dueYearSchema = z.coerce
 export const paymentCreateSchema = z.object({
   memberId: z.string().min(1),
   dueYear: dueYearSchema,
+  duePeriodKey: z.string().regex(DUES_PERIOD_KEY_PATTERN, "members.validation.dueDateInvalid").default("YEAR"),
   duePurpose: z.enum(["ANNUAL", "ADMISSION"]).default("ANNUAL"),
   /** Formda "12,50" / "12.50" string; sunucuda toCents ile doğrulanır. */
   amount: z

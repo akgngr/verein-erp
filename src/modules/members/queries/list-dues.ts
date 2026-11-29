@@ -138,6 +138,7 @@ function toReportRow(
     type: row.member.type,
     year: row.year,
     purpose: row.purpose,
+    periodKey: row.periodKey,
     amountDueCents,
     paidCents,
     remainingCents: Math.max(0, amountDueCents - paidCents),

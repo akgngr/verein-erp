@@ -1,5 +1,7 @@
 import type { DuesBillingCycle } from "@prisma/client";
 
+export const DUES_BILLING_CYCLES = ["YEARLY", "HALF_YEARLY", "QUARTERLY", "MONTHLY"] as const;
+
 export const DUES_PERIOD_KEY_PATTERN = /^(YEAR|H[12]|Q[1-4]|M(0[1-9]|1[0-2]))$/;
 
 const monthsPerPeriod = { YEARLY: 12, HALF_YEARLY: 6, QUARTERLY: 3, MONTHLY: 1 };
@@ -17,6 +19,8 @@ export function listDuesPeriods(cycle: DuesBillingCycle) {
     return { key, startMonth: index * length, endMonth: periodNumber * length - 1 };
   });
 }
+
+export const DUES_PERIOD_KEYS = DUES_BILLING_CYCLES.flatMap((cycle) => listDuesPeriods(cycle).map(({ key }) => key));
 
 export function calculatePeriodDueCents(input: {
   annualCents: number;

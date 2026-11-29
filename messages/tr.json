@@ -8023,6 +8023,7 @@
         "OTHER": "Diğer (Sonstige)"
       },
       "form": {
+        "period": "Aidat dönemi",
         "title": "Yeni aidat ödemesi (Mitgliedsbeitrag)",
         "dueYear": "Aidat yılı (Beitrag für das Jahr)",
         "duePurpose": "Kalem türü",
@@ -8092,6 +8093,8 @@
         "title": "Adetler"
       },
       "generate": {
+        "period": "Aidat dönemi",
+        "allPeriods": "Tüm dönemler",
         "open": "Aidat oluştur",
         "title": "Toplu Aidat Üretimi",
         "description": "Seçilen yıl için uygun aktif üyelere tek tek aidat satırı oluşturulur. Önce 'Kontrol et' ile önizleyin; ikinci çalıştırmada mükerrer satır oluşmaz.",
@@ -8164,6 +8167,14 @@
       }
     },
     "types": {
+      "billingCycle": "Aidat dönemi",
+      "inheritBillingCycle": "Üyelik türünün ayarı",
+      "cycles": {
+        "YEARLY": "Yıllık",
+        "HALF_YEARLY": "Altı aylık",
+        "QUARTERLY": "Üç aylık",
+        "MONTHLY": "Aylık"
+      },
       "title": "Üyelik Türleri",
       "description": "Yıllık aidat tutarları, kıstelyevm (pro-rata), kayıt ücreti ve tür aktifliği. Tür ekleme/silme yapılmaz; pasif tür yalnız yeni üye kaydında gizlenir.",
       "backToMembers": "Üyelere dön",
@@ -9718,6 +9729,8 @@
     }
   },
   "sepa": {
+    "period": "Aidat dönemi",
+    "allPeriods": "Tüm dönemler",
     "module": {
       "label": "SEPA otomatik ödeme",
       "description": "Aidat ve kurs ücretleri için SEPA-Lastschrift (pain.008) tahsilatı."
