@@ -1,7 +1,7 @@
 "use client";
 
 import { notify } from "@/shared/components/ui/notify";
-import { Description, Dialog, Input, Label, Spinner, StatusChip, Switch, Table, TextField, Button } from "@/shared/components/kit";
+import { Description, Dialog, Input, Label, Select, Spinner, StatusChip, Switch, Table, TextField, Button } from "@/shared/components/kit";
 
 import { DialogDismissButton } from "@/shared/components/ui/dialog-dismiss-button";
 
@@ -16,6 +16,7 @@ import { describeActionError } from "@/shared/components/forms/action-result";
 import { formatMoney } from "@/shared/money";
 
 import { updateMembershipTypeConfigAction } from "../actions/member-type-actions";
+import { DUES_BILLING_CYCLES } from "../services/dues-periods";
 import { TypeBadge } from "./type-badge";
 import type { MemberTypeConfigRow } from "../types";
 
@@ -39,6 +40,7 @@ export function MemberTypesTable({
     null,
   );
   const [annualDue, setAnnualDue] = useState("");
+  const [billingCycle, setBillingCycle] = useState<MemberTypeConfigRow["billingCycle"]>("YEARLY");
   const [proRata, setProRata] = useState(false);
   const [admissionFee, setAdmissionFee] = useState("");
   const [isActive, setIsActive] = useState(true);
@@ -52,6 +54,7 @@ export function MemberTypesTable({
         ? ""
         : (row.annualDueCents / 100).toFixed(2).replace(".", ","),
     );
+    setBillingCycle(row.billingCycle);
     setProRata(row.proRata);
     setAdmissionFee(
       row.admissionFeeCents === null || row.admissionFeeCents === 0
@@ -70,6 +73,7 @@ export function MemberTypesTable({
       const result = await updateMembershipTypeConfigAction({
         type: editTarget.type,
         annualDue,
+        billingCycle,
         proRata,
         admissionFee,
         isActive,
@@ -200,6 +204,17 @@ export function MemberTypesTable({
                         <Input placeholder="0,00" />
                         <Description>{t("admissionFeeHint")}</Description>
                       </TextField>
+                      <Select value={billingCycle} onChange={(value) => {
+                        const cycle = DUES_BILLING_CYCLES.find((option) => option === value);
+                        if (cycle) setBillingCycle(cycle);
+                      }}>
+                        <Label>{t("billingCycle")}</Label>
+                        {DUES_BILLING_CYCLES.map((cycle) => (
+                          <Select.Item key={cycle} id={cycle} textValue={t(`cycles.${cycle}`)}>
+                            <Label>{t(`cycles.${cycle}`)}</Label>
+                          </Select.Item>
+                        ))}
+                      </Select>
                       <div className="flex flex-col gap-1">
                         <Switch
                           isSelected={proRata}

@@ -1,4 +1,6 @@
 {
+  "period": "Aidat dönemi",
+  "allPeriods": "Tüm dönemler",
   "module": {
     "label": "SEPA otomatik ödeme",
     "description": "Aidat ve kurs ücretleri için SEPA-Lastschrift (pain.008) tahsilatı."

@@ -75,7 +75,7 @@ export function buildDuesWhere(
 const DUES_SELECT = {
   id: true,
   year: true,
-  purpose: true,
+  purpose: true, periodKey: true,
   amountDue: true,
   status: true,
   dueDate: true,
@@ -108,11 +108,11 @@ async function loadPaymentSums(
       voidedAt: null,
       memberId: { in: memberIds },
     },
-    select: { memberId: true, duePurpose: true, amount: true, paidAt: true },
+    select: { memberId: true, duePurpose: true, duePeriodKey: true, amount: true, paidAt: true },
   });
 
   for (const payment of payments) {
-    const key = `${payment.memberId}:${payment.duePurpose}`;
+    const key = `${payment.memberId}:${payment.duePurpose}:${payment.duePeriodKey}`;
     const cents = decimalToCents(payment.amount);
     paidByKey.set(key, (paidByKey.get(key) ?? 0) + cents);
     const iso = payment.paidAt.toISOString().slice(0, 10);
@@ -138,6 +138,7 @@ function toReportRow(
     type: row.member.type,
     year: row.year,
     purpose: row.purpose,
+    periodKey: row.periodKey,
     amountDueCents,
     paidCents,
     remainingCents: Math.max(0, amountDueCents - paidCents),
@@ -175,7 +176,7 @@ export async function listDues(
 
   return {
     rows: rows.map((row) => {
-      const key = `${row.member.id}:${row.purpose}`;
+      const key = `${row.member.id}:${row.purpose}:${row.periodKey}`;
       return toReportRow(row, paidByKey.get(key) ?? 0, lastPaymentByKey.get(key) ?? null, today);
     }),
     total,
@@ -200,7 +201,7 @@ export async function listDuesForExport(
   const { paidByKey, lastPaymentByKey } = await loadPaymentSums(rows, year);
   const today = berlinToday();
   return rows.map((row) => {
-    const key = `${row.member.id}:${row.purpose}`;
+    const key = `${row.member.id}:${row.purpose}:${row.periodKey}`;
     return toReportRow(row, paidByKey.get(key) ?? 0, lastPaymentByKey.get(key) ?? null, today);
   });
 }
@@ -229,9 +230,9 @@ export async function* iterateDuesForDataset(params:ListParams<DuesListFilterKey
       await tx.$executeRaw`SET LOCAL statement_timeout = '5000ms'`;
       const rows=await tx.memberDue.findMany({where:after?{AND:[where,{id:{gt:after}}]}:where,select:DUES_SELECT,orderBy:{id:"asc"},take:500});
       const ids=rows.map(row=>row.member.id);
-      const payments=ids.length?await tx.memberPayment.groupBy({by:["memberId","duePurpose"],where:{dueYear:year,voidedAt:null,memberId:{in:ids}},_sum:{amount:true},_max:{paidAt:true}}):[];
-      const sums=new Map(payments.map(p=>[`${p.memberId}:${p.duePurpose}`,p]));
-      return rows.map(row=>{const p=sums.get(`${row.member.id}:${row.purpose}`);return toReportRow(row,p?decimalToCents(p._sum.amount):0,p?._max.paidAt?.toISOString().slice(0,10)??null,today);});
+      const payments=ids.length?await tx.memberPayment.groupBy({by:["memberId","duePurpose","duePeriodKey"],where:{dueYear:year,voidedAt:null,memberId:{in:ids}},_sum:{amount:true},_max:{paidAt:true}}):[];
+      const sums=new Map(payments.map(p=>[`${p.memberId}:${p.duePurpose}:${p.duePeriodKey}`,p]));
+      return rows.map(row=>{const p=sums.get(`${row.member.id}:${row.purpose}:${row.periodKey}`);return toReportRow(row,p?decimalToCents(p._sum.amount):0,p?._max.paidAt?.toISOString().slice(0,10)??null,today);});
     },{isolationLevel:"RepeatableRead",maxWait:5000,timeout:12000});
     options.signal.throwIfAborted();await options.beforeBatch?.();
     if(!batch.length)return;

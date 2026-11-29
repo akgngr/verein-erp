@@ -8023,6 +8023,7 @@
         "OTHER": "Sonstige"
       },
       "form": {
+        "period": "Beitragszeitraum",
         "title": "Neuer Mitgliedsbeitrag",
         "dueYear": "Beitragsjahr",
         "duePurpose": "Beitragsart",
@@ -8092,6 +8093,8 @@
         "title": "Anzahlen"
       },
       "generate": {
+        "period": "Beitragszeitraum",
+        "allPeriods": "Alle Zeiträume",
         "open": "Beiträge erstellen",
         "title": "Beiträge stapelweise erstellen",
         "description": "Für das gewählte Jahr werden für geeignete aktive Mitglieder einzelne Beitragszeilen erstellt. Zuerst mit „Prüfen“ eine Vorschau ansehen; ein erneutes Ausführen erzeugt keine doppelten Zeilen.",
@@ -8164,6 +8167,14 @@
       }
     },
     "types": {
+      "billingCycle": "Beitragsrhythmus",
+      "inheritBillingCycle": "Einstellung der Mitgliedsart",
+      "cycles": {
+        "YEARLY": "Jährlich",
+        "HALF_YEARLY": "Halbjährlich",
+        "QUARTERLY": "Vierteljährlich",
+        "MONTHLY": "Monatlich"
+      },
       "title": "Mitgliedsarten",
       "description": "Jährliche Beitragssätze, Pro-rata-Berechnung, Aufnahmegebühr und Verfügbarkeit. Arten können nicht hinzugefügt oder entfernt werden; eine inaktive Art wird nur bei neuen Mitgliedern ausgeblendet.",
       "backToMembers": "Zurück zu den Mitgliedern",
@@ -9718,6 +9729,8 @@
     }
   },
   "sepa": {
+    "period": "Beitragszeitraum",
+    "allPeriods": "Alle Zeiträume",
     "module": {
       "label": "SEPA-Lastschrift",
       "description": "Einzug von Mitgliedsbeiträgen und Kursgebühren per SEPA-Lastschrift (pain.008)."

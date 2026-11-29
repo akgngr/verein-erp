@@ -167,7 +167,7 @@ export async function listBankTransactions(filters: {
   const memberDueLabel = new Map(
     openDues.map((due) => [
       due.dueId,
-      `${due.membershipNumber} (${due.year}) · ${due.name}`,
+      `${due.membershipNumber} (${due.year}${due.periodKey === "YEAR" ? "" : ` ${due.periodKey}`}) · ${due.name}`,
     ]),
   );
   const courseChargeLabel = new Map(

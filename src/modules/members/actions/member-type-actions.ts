@@ -74,6 +74,7 @@ export async function updateMembershipTypeConfigAction(
         where: { type: input.type },
         update: {
           annualDue: annualDueCents === null ? null : centsToDecimalString(annualDueCents),
+          billingCycle: input.billingCycle,
           proRata: input.proRata,
           admissionFeeCents,
           isActive: input.isActive,
@@ -81,6 +82,7 @@ export async function updateMembershipTypeConfigAction(
         create: {
           type: input.type,
           annualDue: annualDueCents === null ? null : centsToDecimalString(annualDueCents),
+          billingCycle: input.billingCycle,
           proRata: input.proRata,
           admissionFeeCents,
           isActive: input.isActive,
@@ -101,6 +103,7 @@ export async function updateMembershipTypeConfigAction(
           : null,
         after: {
           annualDueCents,
+          billingCycle: input.billingCycle,
           proRata: input.proRata,
           admissionFeeCents,
           isActive: input.isActive,

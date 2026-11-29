@@ -72,7 +72,8 @@ export async function exportReceiptPdfHandler(
     getOrganizationLogoDataUri(),
     db.memberDue.findUnique({
       where: {
-        memberId_year_purpose: {
+        memberId_year_purpose_periodKey: {
+          periodKey: payment.duePeriodKey,
           memberId: payment.memberId,
           year: payment.dueYear,
           purpose: payment.duePurpose,

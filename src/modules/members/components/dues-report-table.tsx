@@ -92,7 +92,7 @@ export function DuesReportTable({
         row.purpose === "ADMISSION" ? (
           <StatusChip tone="secondary">{t(`purpose.${row.purpose}`)}</StatusChip>
         ) : (
-          <span className="text-ink-600">{t(`purpose.${row.purpose}`)}</span>
+          <span className="text-ink-600">{t(`purpose.${row.purpose}`)}{row.periodKey && row.periodKey !== "YEAR" ? ` · ${row.periodKey}` : ""}</span>
         ),
     },
     {

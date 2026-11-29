@@ -1,4 +1,6 @@
 {
+  "period": "Beitragszeitraum",
+  "allPeriods": "Alle Zeiträume",
   "module": {
     "label": "SEPA-Lastschrift",
     "description": "Einzug von Mitgliedsbeiträgen und Kursgebühren per SEPA-Lastschrift (pain.008)."

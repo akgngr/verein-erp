@@ -69,12 +69,14 @@ export async function createPaymentAction(
       const createdByLabel = buildUserLabel(user.name, user.email);
       const year = berlinYear(paidAt);
 
+      const periodKey = input.duePurpose === "ADMISSION" ? "YEAR" : input.duePeriodKey;
       const created = await runWithReceiptNumberRetry(() =>
         db.$transaction(async (tx) => {
           // Fazla ödeme koruması (#578, #675): ilgili (yıl, amaç) aidat satırı varsa ödeme kalan açık tutarı aşamaz.
           const due = await tx.memberDue.findUnique({
             where: {
-              memberId_year_purpose: {
+              memberId_year_purpose_periodKey: {
+                periodKey,
                 memberId: member.id,
                 year: input.dueYear,
                 purpose: input.duePurpose,
@@ -82,12 +84,20 @@ export async function createPaymentAction(
             },
             select: { amountDue: true },
           });
+          if (!due && input.duePurpose === "ANNUAL") {
+            const hasPeriodDues = await tx.memberDue.findFirst({
+              where: { memberId: member.id, year: input.dueYear, purpose: "ANNUAL" },
+              select: { id: true },
+            });
+            if (periodKey !== "YEAR" || hasPeriodDues) throw new ActionError("members.errors.duesNotFound");
+          }
           if (due) {
             const paidAgg = await tx.memberPayment.aggregate({
               where: {
                 memberId: member.id,
                 dueYear: input.dueYear,
                 duePurpose: input.duePurpose,
+                duePeriodKey: periodKey,
                 voidedAt: null,
               },
               _sum: { amount: true },
@@ -116,6 +126,7 @@ export async function createPaymentAction(
               memberId: member.id,
               dueYear: input.dueYear,
               duePurpose: input.duePurpose,
+              duePeriodKey: periodKey,
               amount: centsToDecimalString(cents),
               method: input.method,
               paidAt,
@@ -126,7 +137,7 @@ export async function createPaymentAction(
           });
           // Faz 3 eklemeleri: ilgili aidat satırının durumu aynı
           // transaction içinde yeniden hesaplanır (satır yoksa işlem yok).
-          await recalculateDueStatus(tx, member.id, input.dueYear, input.duePurpose);
+          await recalculateDueStatus(tx, member.id, input.dueYear, input.duePurpose, periodKey);
           return payment;
         }),
       );

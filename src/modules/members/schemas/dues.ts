@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { DUES_PERIOD_KEY_PATTERN } from "../services/dues-periods";
+
 /**
  * Yıllık aidat satırı doğrulama şemaları (Faz 3 eklemeleri).
  *
@@ -32,6 +34,7 @@ export const generateDuesSchema = z.object({
     .trim()
     .min(1, "members.validation.dueDateRequired")
     .regex(DATE_ONLY, "members.validation.dueDateInvalid"),
+  periodKey: z.string().regex(DUES_PERIOD_KEY_PATTERN, "members.validation.dueDateInvalid").optional(),
   dryRun: z.boolean(),
 });
 
