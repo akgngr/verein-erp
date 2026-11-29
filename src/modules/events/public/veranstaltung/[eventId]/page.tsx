@@ -35,12 +35,16 @@ export default async function PublicEventRegistrationPage({ params, searchParams
     where: { id: registrationId, eventId, expiresAt: { gt: now } },
     select: {
       status: true,
+      invoiceId: true,
       attendee: { select: { status: true } },
       event: { select: { title: true, startDate: true, endDate: true, status: true, deletedAt: true } },
     },
   }) : null;
   const event = available && !purpose ? await loadPublicRegistrationEvent(eventId, now) : null;
-  const ticket = row && purpose === "manage" && row.status === "CONFIRMED" && row.attendee?.status !== "CANCELLED"
+  const paid = row?.invoiceId
+    ? await (await import("@/modules/accounting/server")).isEventTicketInvoicePaid(getDb(), row.invoiceId)
+    : true;
+  const ticket = paid && row && purpose === "manage" && row.status === "CONFIRMED" && row.attendee?.status !== "CANCELLED"
     && row.attendee && !row.event.deletedAt && ["PUBLISHED", "COMPLETED"].includes(row.event.status);
   const code = ticket && registrationId ? createEventRegistrationToken(secret, "check-in", registrationId, new Date(now.getTime() + 15 * 60_000)) : null;
 
@@ -52,7 +56,7 @@ export default async function PublicEventRegistrationPage({ params, searchParams
           <p>{new Intl.DateTimeFormat(locale, { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Berlin" }).format(event.startDate)}</p>
           {event.location && !event.isOnline && <p>{event.location}</p>}
           {event.description && <p className="whitespace-pre-wrap">{event.description}</p>}
-          <PublicRegistrationForm eventId={eventId} question={locale === "tr" ? event.publicRegistrationQuestionTr : event.publicRegistrationQuestionDe} />
+          <PublicRegistrationForm eventId={eventId} tickets={event.ticketTypes} question={locale === "tr" ? event.publicRegistrationQuestionTr : event.publicRegistrationQuestionDe} />
         </>
       ) : row && purpose && token ? (
         <>
@@ -63,7 +67,7 @@ export default async function PublicEventRegistrationPage({ params, searchParams
               <code className="block break-all text-sm">{code}</code>
             </div>
           )}
-          <PublicRegistrationLinkForm token={token} intent={purpose} />
+          <PublicRegistrationLinkForm token={token} intent={purpose === "manage" && row.status === "AWAITING_PAYMENT" ? "refresh-payment" : purpose} />
         </>
       ) : <p>{t("unavailable")}</p>}
     </main>

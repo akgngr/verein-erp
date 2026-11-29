@@ -5,7 +5,7 @@ import { eventsPermissions } from "./permissions";
 export const moduleConfig: ModuleConfig = {
   key: "events",
   // Modül sürümü: releases.json en üstteki sürümle aynı olmalı (modülde her değişiklikte artırın).
-  version: "1.3.0",
+  version: "1.4.0",
   dependencies: { qrcode: "^1.5.4" },
   label: "Etkinlikler",
   description:
@@ -14,6 +14,7 @@ export const moduleConfig: ModuleConfig = {
   hasSchema: true,
   // Üyeye bağlı katılımcıların iletişim izinleri (kampanya duyuruları) üyeler modülünden okunur.
   access: [
+    { module: "accounting", operations: ["read", "write"] },
     { module: "members", operations: ["read"] },
     { module: "mailings", operations: ["read"] },
     { module: "mail", operations: ["read", "write"] },
