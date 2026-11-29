@@ -2,6 +2,91 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security.",
   "releases": [
     {
+      "version": "1.6.0",
+      "date": "2026-11-28",
+      "title": {
+        "tr": "Üye kayıt ücreti (Aufnahmegebühr) SEPA tahsilatı",
+        "de": "SEPA-Einzug für Aufnahmegebühren"
+      },
+      "changes": [
+        {
+          "type": "feature",
+          "tr": "Üyelik girişinde oluşan kayıt ücreti (ADMISSION) aidatları yıllık aidatlarla çakışmadan SEPA adaylarında ayrı kalem olarak listelenir, tahsil edilir ve geri dönüşte (Rücklastschrift) yeniden açılır.",
+          "de": "Bei Beitritt angelegte Aufnahmegebühren (ADMISSION) erscheinen ohne Konflikt mit dem Jahresbeitrag als eigene Positionen in den SEPA-Kandidaten, werden eingezogen und bei Rücklastschrift wieder geöffnet."
+        }
+      ]
+    },
+    {
+      "version": "1.5.0",
+      "date": "2026-11-28",
+      "title": {
+        "tr": "CAMT iade dosyasıyla otomatik Rücklastschrift",
+        "de": "Automatische Rücklastschriften aus CAMT-Dateien"
+      },
+      "changes": [
+        {
+          "type": "feature",
+          "tr": "Bankanın camt.053/054 dosyası yüklenince iade (Rücklastschrift) kayıtları EndToEndId ve tutarla tahsilat kalemlerine eşlenir; ödeme iptal edilir, borç yeniden açılır, iade kodu ve banka ücreti kaydedilir. Eşleşmeyenler elle kontrol için listelenir.",
+          "de": "Nach dem Hochladen der camt.053/054-Datei der Bank werden Rücklastschriften über EndToEndId und Betrag den Positionen zugeordnet; die Zahlung wird storniert, die Forderung wieder geöffnet und Rückgabecode sowie Bankgebühr gespeichert. Nicht zugeordnete Einträge werden zur manuellen Prüfung aufgelistet."
+        },
+        {
+          "type": "security",
+          "tr": "Dosya yalnız iade bilgisi için okunur (ad ve IBAN alınmaz, DTD/varlık çözümlemesi yok); denetim kaydı yalnız sayıları tutar.",
+          "de": "Die Datei wird nur auf Rückgabeinformationen gelesen (keine Namen und IBANs, keine DTD-/Entity-Auflösung); das Audit-Protokoll enthält nur Anzahlen."
+        }
+      ]
+    },
+    {
+      "version": "1.4.0",
+      "date": "2026-11-28",
+      "title": {
+        "tr": "SEPA ön bildirimi (Vorabankündigung)",
+        "de": "SEPA-Vorabankündigung"
+      },
+      "changes": [
+        {
+          "type": "feature",
+          "tr": "Oluşturulmuş tahsilatta borçlulara ön bildirim e-postası gönderilir: tutar, vade, yetki referansı ve alacaklı kimliği. Aynı ödeyicinin kalemleri tek e-postada toplanır; her tahsilat için bir kez gönderilir.",
+          "de": "Für einen erstellten Lauf wird die Vorabankündigung per E-Mail versendet: Betrag, Fälligkeit, Mandatsreferenz und Gläubiger-ID. Positionen desselben Zahlers werden in einer E-Mail gebündelt; je Lauf wird nur einmal versendet."
+        },
+        {
+          "type": "improvement",
+          "tr": "Vade, ön bildirimden 14 günden kısa sonraysa uyarı gösterilir; e-postası olmayan ödeyiciler sayılır (mektupla bildirilmeli).",
+          "de": "Liegt die Fälligkeit weniger als 14 Tage nach der Vorabankündigung, erscheint ein Hinweis; Zahler ohne E-Mail werden gezählt (per Brief zu benachrichtigen)."
+        },
+        {
+          "type": "improvement",
+          "tr": "Gönderim öncesi e-posta kanalı denetlenir; teslim durumu (iletilen/hatalı) gösterilir ve kampanya bütünüyle başarısız olduysa ön bildirim yeniden gönderilebilir. Kuyruğa alınmış bir gönderim asla ikinci kez gönderilmez.",
+          "de": "Vor dem Versand wird der E-Mail-Kanal geprüft; der Zustellstatus (zugestellt/fehlgeschlagen) wird angezeigt, und bei vollständig fehlgeschlagener Kampagne kann erneut gesendet werden. Ein eingereihter Versand wird nie ein zweites Mal ausgelöst."
+        },
+        {
+          "type": "security",
+          "tr": "Ön bildirim e-postasına ve saklanan e-posta değişkenlerine IBAN yazılmaz.",
+          "de": "In die Vorabankündigung und die gespeicherten E-Mail-Variablen wird keine IBAN geschrieben."
+        }
+      ]
+    },
+    {
+      "version": "1.3.0",
+      "date": "2026-11-28",
+      "title": {
+        "tr": "IBAN değişikliğinde SEPA yetki değişikliği (AmdmntInd) desteği (#588)",
+        "de": "SEPA-Mandatsänderung (AmdmntInd) bei IBAN-Wechsel (#588)"
+      },
+      "changes": [
+        {
+          "type": "feature",
+          "tr": "Aynı yetki referansıyla önceki tahsilatlara göre IBAN değiştiğinde önizlemede uyarı rozeti gösterilir ve pain.008.001.08 XML dosyasına AmdmntInd/SMNDA (veya bilinen eski IBAN) eklenir.",
+          "de": "Bei abweichender IBAN gegenüber früheren Einzügen mit derselben Mandatsreferenz wird in der Vorschau ein Hinweis angezeigt und in pain.008.001.08 das AmdmntInd/SMNDA-Element (bzw. die vorherige IBAN) ausgegeben."
+        },
+        {
+          "type": "security",
+          "tr": "IBAN değişikliği karşılaştırması için yalnız sunucu anahtarlı bir parmak izi (HMAC) saklanır; düz IBAN veya geri çözülebilir bir hash veritabanına yazılmaz.",
+          "de": "Für den IBAN-Vergleich wird nur ein mit Serverschlüssel gebildeter Fingerabdruck (HMAC) gespeichert; weder die IBAN im Klartext noch ein rückrechenbarer Hash landen in der Datenbank."
+        }
+      ]
+    },
+    {
       "version": "1.2.3",
       "date": "2026-11-25",
       "title": {

@@ -32,7 +32,7 @@ export type RegistrationResult = { ok: true; id: string } | { ok: false; reason:
 
 type Tx = Prisma.TransactionClient;
 
-async function lockEvent(tx: Tx, eventId: string): Promise<void> {
+export async function lockEvent(tx: Tx, eventId: string): Promise<void> {
   await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`events:attendees:${eventId}`}))::text AS locked`;
 }
 
@@ -98,7 +98,7 @@ export async function changeAttendeeStatus(
     await lockEvent(tx, current.eventId);
     const attendee = await tx.eventAttendee.findUnique({
       where: { id: attendeeId },
-      select: { eventId: true, memberId: true, status: true, event: { select: { capacity: true, deletedAt: true } } },
+      select: { eventId: true, memberId: true, status: true, event: { select: { id: true, capacity: true, deletedAt: true, status: true, startDate: true, publicRegistrationEnabled: true } } },
     });
     if (!attendee || attendee.event.deletedAt) return { ok: false, reason: "notFound" } as const;
 
@@ -114,6 +114,10 @@ export async function changeAttendeeStatus(
     }
 
     await tx.eventAttendee.update({ where: { id: attendeeId }, data: { status } });
+    if (status === "CANCELLED" && attendee.status !== "CANCELLED") {
+      const { fillPublicRegistrationSeats } = await import("./public-registration");
+      await fillPublicRegistrationSeats(tx, attendee.event);
+    }
     return { ok: true, eventId: attendee.eventId, previous: attendee.status as AttendeeStatusValue } as const;
   });
 }

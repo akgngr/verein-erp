@@ -13,7 +13,7 @@ Bağış kayıtları, bağış makbuzu (Zuwendungsbestätigung) ve bağışçı 
 |---|---|
 | Anahtar | `donations` |
 | Tür | Resmî modül |
-| Sürüm | 1.2.0 |
+| Sürüm | 1.3.0 |
 | Sayfalar | `/bagislar`, `/bagislar/bagiscilar`, `/bagislar/bildirimler`, `/bagislar/bildirimler/olustur`, `/bagislar/ayarlar` |
 
 ## Diğer modüllere erişim
@@ -25,6 +25,8 @@ Yönetici, modülü açarken bu erişimleri onaylar (bkz. [Modül yönetimi](/yo
 | [Muhasebe](./accounting) | okuma, yazma | Bağışları gelir fişi olarak yazar ve iptal eder. |
 | [Üyeler](./members) | okuma | Bağış makbuzu için üye adresini ve aidat ödemelerini okur. |
 | [Dernek Bilgileri](./organization) | okuma | Bağış makbuzunda dernek bilgilerini kullanır. |
+| [E-posta Altyapısı](./mail) | okuma, yazma | Yıllık bağış makbuzlarını PDF ekiyle göndermek için. |
+| [Modül Yönetimi](./system) | okuma | Makbuzları göndermeden E-posta modülünün kullanılabilirliğini kontrol eder. |
 
 ## Varsayılan yetkiler
 
@@ -41,6 +43,18 @@ Asistanın bu modülde kullanabildiği araçlar (bkz. [Yapay zekâ asistanı](/k
 `get_donation_statistics`
 
 ## Sürüm notları
+
+### 1.3.0 — Yıllık bağış makbuzlarının e-postayla gönderilmesi
+
+_2026-11-28_
+
+- **Yeni:** Kesinleşmiş yıllık PDF makbuzları bağışçılara önizlemeli toplu gönderimle iletilebilir.
+
+### 1.2.1 — Bağış düzeltmesinde banka eşleşmesi korunur
+
+_2026-11-28_
+
+- **Düzeltme:** Nakdi bağış düzeltildiğinde (ör. tarih) banka hareketi açılmaz; eşleşme yeni gelir fişine taşınır, aynı tahsilat ikinci kez eşleştirilemez. Bağış ayni bağışa çevrilirse banka hareketi yeniden açılır.
 
 ### 1.2.0 — Ayni bağış (Sachzuwendung), 300 € basitleştirilmiş kanıt ve EPC-QR (GiroCode)
 
@@ -79,16 +93,4 @@ _2026-11-23_
 
 - **Güvenlik:** TAX_ADVISOR sistem rolü için varsayılan kapalı (erişimsiz) izin kaydı eklendi.
 
-### 1.1.9 — Kod bakımı
-
-_2026-11-19_
-
-- **İyileştirme:** Kullanılmayan kod temizlendi; formlar alan değişikliklerini React Compiler ile uyumlu şekilde izliyor. Görünüm ve davranış değişmedi.
-
-### 1.1.8 — Arayüz altyapısı
-
-_2026-11-18_
-
-- **İyileştirme:** Düğme ve bağlantılar ortak arayüz kitine taşındı. Görünüm ve davranış değişmedi.
-
-Daha eski 8 herkese açık sürüm notu.
+Daha eski 10 herkese açık sürüm notu.

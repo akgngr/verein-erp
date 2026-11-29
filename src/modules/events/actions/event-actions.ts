@@ -17,7 +17,8 @@ import {
   eventUpdateSchema,
   isEndBeforeStart,
 } from "../schemas/event-schema"
-import { changeAttendeeStatus, registerAttendee, type RegistrationFailure } from "../services/attendee-registration"
+import { changeAttendeeStatus, lockEvent, registerAttendee, type RegistrationFailure } from "../services/attendee-registration"
+import { fillPublicRegistrationSeats, reconcilePublicRegistrationDates } from "../services/public-registration"
 
 /**
  * #584: Tüm yazma işlemleri createAction ile çalışır: yetki, Zod doğrulaması ve denetim kaydı (A-*).
@@ -103,10 +104,17 @@ export async function updateEventAction(rawInput: unknown): Promise<ActionResult
       if (changes.onlineUrl !== undefined) data.onlineUrl = emptyToNull(changes.onlineUrl)
       if (changes.capacity !== undefined) data.capacity = changes.capacity ?? null
 
-      const after = await db.event.update({
-        where: { id },
-        data,
-        select: { title: true, type: true, status: true, startDate: true, endDate: true, capacity: true, location: true, isOnline: true },
+      const after = await db.$transaction(async (tx) => {
+        await lockEvent(tx, id)
+        const current = await tx.event.findFirst({ where: { id, deletedAt: null }, select: { startDate: true, endDate: true } })
+        if (!current) throw new ActionError("events.errors.notFound")
+        const updated = await tx.event.update({ where: { id, deletedAt: null }, data })
+        if (current.startDate.getTime() !== updated.startDate.getTime() || current.endDate?.getTime() !== updated.endDate?.getTime()) {
+          await reconcilePublicRegistrationDates(tx, updated)
+        }
+        await fillPublicRegistrationSeats(tx, updated)
+        const { title, type, status, startDate, endDate, capacity, location, isOnline } = updated
+        return { title, type, status, startDate, endDate, capacity, location, isOnline }
       })
       await audit({ action: "UPDATE", entity: "Event", entityId: id, before, after })
       revalidatePath(EVENTS_PATH)
@@ -210,7 +218,13 @@ export async function deleteAttendeeAction(rawInput: unknown): Promise<ActionRes
         select: { eventId: true, memberId: true, status: true },
       })
       if (!attendee) throw new ActionError("events.errors.invalidAttendeeId")
-      await db.eventAttendee.delete({ where: { id: input.attendeeId } })
+      await db.$transaction(async (tx) => {
+        await lockEvent(tx, attendee.eventId)
+        await tx.eventPublicRegistration.deleteMany({ where: { attendeeId: input.attendeeId } })
+        await tx.eventAttendee.delete({ where: { id: input.attendeeId } })
+        const event = await tx.event.findUniqueOrThrow({ where: { id: attendee.eventId } })
+        await fillPublicRegistrationSeats(tx, event)
+      })
       await audit({ action: "DELETE", entity: "EventAttendee", entityId: input.attendeeId, before: attendee })
       revalidatePath(EVENTS_PATH)
       return undefined

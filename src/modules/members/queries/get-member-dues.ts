@@ -17,28 +17,30 @@ export async function listMemberDues(memberId: string): Promise<DueRow[]> {
   const [dues, payments] = await Promise.all([
     db.memberDue.findMany({
       where: { memberId },
-      orderBy: { year: "desc" },
+      orderBy: [{ year: "desc" }, { purpose: "asc" }],
     }),
     db.memberPayment.findMany({
       where: { memberId, voidedAt: null },
-      select: { dueYear: true, amount: true },
+      select: { dueYear: true, duePurpose: true, amount: true },
     }),
   ]);
 
-  const paidByYear = new Map<number, number>();
+  const paidByKey = new Map<string, number>();
   for (const payment of payments) {
     const cents = decimalToCents(payment.amount);
-    paidByYear.set(payment.dueYear, (paidByYear.get(payment.dueYear) ?? 0) + cents);
+    const key = `${payment.dueYear}:${payment.duePurpose}`;
+    paidByKey.set(key, (paidByKey.get(key) ?? 0) + cents);
   }
 
   const today = berlinToday();
 
   return dues.map((due) => {
     const amountDueCents = decimalToCents(due.amountDue);
-    const paidCents = paidByYear.get(due.year) ?? 0;
+    const paidCents = paidByKey.get(`${due.year}:${due.purpose}`) ?? 0;
     return {
       id: due.id,
       year: due.year,
+      purpose: due.purpose,
       amountDueCents,
       paidCents,
       remainingCents: Math.max(0, amountDueCents - paidCents),

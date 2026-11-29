@@ -2,6 +2,21 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security. appVersion: uygulama sürümü (isteğe bağlı).",
   "releases": [
     {
+      "version": "1.16.0",
+      "date": "2026-11-28",
+      "title": {
+        "tr": "Gemini ve OpenRouter sağlayıcıları",
+        "de": "Anbieter Gemini und OpenRouter"
+      },
+      "changes": [
+        {
+          "type": "feature",
+          "tr": "Yapay zekâ ayarlarına Google Gemini ve OpenRouter (veya adresi girilebilen başka bir OpenAI uyumlu ağ geçidi) sağlayıcıları eklendi.",
+          "de": "In den KI-Einstellungen stehen Google Gemini und OpenRouter (oder ein anderes OpenAI-kompatibles Gateway mit eigener Adresse) als Anbieter zur Verfügung."
+        }
+      ]
+    },
+    {
       "version": "1.15.13",
       "date": "2026-11-26",
       "title": {

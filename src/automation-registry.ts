@@ -13,14 +13,17 @@ import * as systemAutomationExports from "@/modules/system/automation";
 import * as aiAutomationExports from "@/modules/ai/automation";
 import * as calendarAutomationExports from "@/modules/calendar/automation";
 import * as crmAutomationExports from "@/modules/crm/automation";
+import * as eventsAutomationExports from "@/modules/events/automation";
 import * as exportsAutomationExports from "@/modules/exports/automation";
 import * as feedbackAutomationExports from "@/modules/feedback/automation";
+import * as inventoryAutomationExports from "@/modules/inventory/automation";
 import * as mailAutomationExports from "@/modules/mail/automation";
 import * as mailingsAutomationExports from "@/modules/mailings/automation";
 import * as notificationsAutomationExports from "@/modules/notifications/automation";
 import * as onlineformsAutomationExports from "@/modules/online-forms/automation";
 import * as secretaryAutomationExports from "@/modules/secretary/automation";
 import * as securitymonitorAutomationExports from "@/modules/security-monitor/automation";
+import * as sponsorsAutomationExports from "@/modules/sponsors/automation";
 import * as studentsAutomationExports from "@/modules/students/automation";
 import * as tasksAutomationExports from "@/modules/tasks/automation";
 import * as youthprotectionAutomationExports from "@/modules/youth-protection/automation";
@@ -49,14 +52,17 @@ export const moduleAutomationTasks: TaskDefinition[] = [
   ...tasksOf("ai", aiAutomationExports),
   ...tasksOf("calendar", calendarAutomationExports),
   ...tasksOf("crm", crmAutomationExports),
+  ...tasksOf("events", eventsAutomationExports),
   ...tasksOf("exports", exportsAutomationExports),
   ...tasksOf("feedback", feedbackAutomationExports),
+  ...tasksOf("inventory", inventoryAutomationExports),
   ...tasksOf("mail", mailAutomationExports),
   ...tasksOf("mailings", mailingsAutomationExports),
   ...tasksOf("notifications", notificationsAutomationExports),
   ...tasksOf("online-forms", onlineformsAutomationExports),
   ...tasksOf("secretary", secretaryAutomationExports),
   ...tasksOf("security-monitor", securitymonitorAutomationExports),
+  ...tasksOf("sponsors", sponsorsAutomationExports),
   ...tasksOf("students", studentsAutomationExports),
   ...tasksOf("tasks", tasksAutomationExports),
   ...tasksOf("youth-protection", youthprotectionAutomationExports),
@@ -74,14 +80,17 @@ export const moduleAutomationEvents: EventDefinition[] = [
   ...eventsOf("ai", aiAutomationExports),
   ...eventsOf("calendar", calendarAutomationExports),
   ...eventsOf("crm", crmAutomationExports),
+  ...eventsOf("events", eventsAutomationExports),
   ...eventsOf("exports", exportsAutomationExports),
   ...eventsOf("feedback", feedbackAutomationExports),
+  ...eventsOf("inventory", inventoryAutomationExports),
   ...eventsOf("mail", mailAutomationExports),
   ...eventsOf("mailings", mailingsAutomationExports),
   ...eventsOf("notifications", notificationsAutomationExports),
   ...eventsOf("online-forms", onlineformsAutomationExports),
   ...eventsOf("secretary", secretaryAutomationExports),
   ...eventsOf("security-monitor", securitymonitorAutomationExports),
+  ...eventsOf("sponsors", sponsorsAutomationExports),
   ...eventsOf("students", studentsAutomationExports),
   ...eventsOf("tasks", tasksAutomationExports),
   ...eventsOf("youth-protection", youthprotectionAutomationExports),

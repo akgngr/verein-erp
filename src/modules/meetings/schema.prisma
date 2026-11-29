@@ -68,9 +68,10 @@ model Meeting {
   invitationSentAt DateTime? @db.Date
   status           MeetingStatus @default(PLANNED)
 
-  approvedAt      DateTime?
-  approvedById    String?
-  approvedByLabel String?
+  approvedAt         DateTime?
+  approvedById       String?
+  approvedByLabel    String?
+  archivedDocumentId String? // Evrak Kayıt'a arşivlenen onaylı tutanak belgesi (yumuşak referans)
 
   createdById    String
   createdByLabel String
@@ -122,13 +123,15 @@ model MeetingAttendee {
   memberId   String? // FK DEĞİL (yumuşak referans); dernek üyesi. İkisi de null = dış konuk
   name       String // görüntülenen ad anlık görüntüsü
   role       AttendeeRole     @default(MEMBER)
-  attendance AttendanceStatus @default(INVITED)
-  note       String?
-  createdAt  DateTime         @default(now())
+  attendance        AttendanceStatus @default(INVITED)
+  proxyToAttendeeId String? // Stimmrechtsübertragung: vekâlet verilen katılımcı id'si (aynı toplantıda)
+  note              String?
+  createdAt         DateTime         @default(now())
 
   @@unique([meetingId, userId])
   @@unique([meetingId, memberId])
   @@index([meetingId])
+  @@index([proxyToAttendeeId])
 }
 
 model MeetingDecision {

@@ -2,11 +2,11 @@ import "server-only";
 
 import { recordEgress } from "@/shared/egress/record-egress";
 
-import { createLocalFetch } from "./secure-fetch";
+import { createCloudGatewayFetch, createLocalFetch } from "./secure-fetch";
 import { anthropicAdapter } from "./anthropic";
 import { mistralAdapter } from "./mistral";
 import { openAiCompatibleAdapter } from "./openai-compatible";
-import type { ProviderSettings } from "./registry";
+import { GEMINI_BASE_URL, OPENROUTER_BASE_URL, type ProviderSettings } from "./registry";
 import type { ProviderAdapter } from "./types";
 
 /** Ayarlardan (veritabanı) kurulan bağlayıcı; anahtar istemciye hiç çıkmaz. */
@@ -22,6 +22,14 @@ export function adapterFor(settings: ProviderSettings): ProviderAdapter {
     case "openai":
       inner = openAiCompatibleAdapter({ apiKey: settings.apiKey ?? "" });
       break;
+    case "gemini":
+      inner = openAiCompatibleAdapter({ apiKey: settings.apiKey ?? "", baseURL: GEMINI_BASE_URL });
+      break;
+    case "openrouter": {
+      const baseURL = settings.baseURL || OPENROUTER_BASE_URL;
+      inner = openAiCompatibleAdapter({ apiKey: settings.apiKey ?? "", baseURL, fetch: createCloudGatewayFetch(baseURL) });
+      break;
+    }
     case "local":
       inner = openAiCompatibleAdapter({
         apiKey: settings.apiKey || "local",
@@ -63,5 +71,5 @@ export function adapterFor(settings: ProviderSettings): ProviderAdapter {
 }
 
 export { getProviderSettings, isProviderReady, listProviderStatus, saveProviderCredential } from "./credentials";
-export { AI_PROVIDER_IDS, isPrivateEndpoint, type AiProviderId, type ProviderSettings } from "./registry";
+export { AI_PROVIDER_IDS, isCloudGatewayUrl, isPrivateEndpoint, type AiProviderId, type ProviderSettings } from "./registry";
 export { ProviderError } from "./types";

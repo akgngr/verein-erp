@@ -24,6 +24,7 @@ export interface MailMessage {
   text: string;
   /** Optional HTML body. */
   html?: string;
+  attachments?: { filename: string; content: Buffer; contentType: "application/pdf" }[];
   replyTo?: string;
   /**
    * #581: Ek başlıklar. Yalnız izinli adlar (List-Unsubscribe, List-Unsubscribe-Post) kabul edilir;
@@ -31,7 +32,7 @@ export interface MailMessage {
    */
   headers?: Partial<Record<"List-Unsubscribe" | "List-Unsubscribe-Post", string>>;
   /** Logged with the attempt: which module sent it and for which record. */
-  context: { module: string; reference?: string };
+  context: { module: string; reference?: string; redactLog?: boolean };
 }
 
 export type MailSendResult =

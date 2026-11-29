@@ -3,12 +3,13 @@ import "server-only";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ForbiddenError, requirePermission } from "@/modules/auth/server";
 import { inventoryPermissions } from "../permissions";
-import { INVENTORY_CATEGORY_LABEL_KEYS, INVENTORY_STATUS_LABEL_KEYS } from "../constants";
+import { INVENTORY_STATUS_LABEL_KEYS } from "../constants";
 import {
   formatDecimalForExport,
   parseInventoryFilters,
   toCsvLine,
 } from "../helpers/inventory-helpers";
+import { listInventoryCategories } from "../queries/categories";
 import { listInventoryItemsForExport } from "../queries/list-inventory";
 import type { InventoryAbilities, InventoryExportFile, InventorySearchParams } from "../types";
 
@@ -43,7 +44,8 @@ export async function getInventoryAbilities(): Promise<InventoryAbilities> {
 export async function exportInventoryCsv(
   searchParams: InventorySearchParams,
 ): Promise<InventoryExportFile> {
-  const filters = parseInventoryFilters(searchParams);
+  const categories = await listInventoryCategories();
+  const filters = parseInventoryFilters(searchParams, categories.map(({ key }) => key));
   const [items, t, locale] = await Promise.all([
     listInventoryItemsForExport(filters),
     getTranslations("inventory"),
@@ -63,10 +65,11 @@ export async function exportInventoryCsv(
     t("fields.description"),
   ]);
 
+  const categoryNames = new Map(categories.map((category) => [category.key, locale === "tr" ? category.nameTr : category.nameDe]));
   const rows = items.map((item) =>
     toCsvLine([
       item.name,
-      t(INVENTORY_CATEGORY_LABEL_KEYS[item.category]),
+      categoryNames.get(item.category) ?? item.category,
       item.serialNumber,
       item.location,
       item.quantity,

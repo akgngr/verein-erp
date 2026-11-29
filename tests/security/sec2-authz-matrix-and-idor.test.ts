@@ -35,6 +35,8 @@ const PUBLIC_OR_CREDENTIAL_ACTIONS = new Set([
   "src/modules/auth/actions/logout.ts",
   "src/modules/meetings/actions/public-vote-actions.ts",
   "src/modules/online-forms/actions/public-actions.ts",
+  // #679: Rate-limited registration with bot filtering and signed confirmation/deletion links.
+  "src/modules/events/actions/public-registration-actions.ts",
   // #603: "Forgot password" request and reset (pre-login); guarded by rate limits and one-time hashed tokens.
   "src/modules/users/actions/password-reset.ts",
 ]);
@@ -130,6 +132,7 @@ test("SEC2 IDOR: every module with [id] record pages enforces permission/ownersh
     "donations",
     "feedback",
     "grants",
+    "inventory",
     "meetings",
     "members",
     "sepa",

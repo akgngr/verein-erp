@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 
 import { getDb } from "@/shared/db";
 import { can } from "@/shared/permissions/define";
-import { resolvePdfLang } from "@/shared/pdf/i18n";
+import { resolvePdfLang, type PdfLang } from "@/shared/pdf/i18n";
 
 import { UnauthorizedError, requireUser } from "@/modules/auth/server";
 import { getOrganizationLogoDataUri, getOrganizationProfile } from "@/modules/organization/server";
@@ -15,33 +15,13 @@ import { MinutesDocument, type MinutesPdfData } from "../pdf/minutes-document";
 import { MINUTES_STRINGS } from "../pdf/strings";
 import { translateMessage } from "@/shared/i18n/translate-message";
 
-/**
- * Tutanak PDF dışa aktarımı (GET /api/meetings/[id]/minutes-pdf, 9. bölüm):
- * oturum + meetings.view; ?lang=de|tr (Faz 4 §4.3, varsayılan DOCUMENT_LANGUAGE);
- * dosya adı protokoll-/tutanak-<toplantıNo>.pdf; inline disposition
- * (tarayıcıda açılır); Cache-Control: no-store. İndirme/PDF loglanmaz (10. bölüm).
- */
-export async function exportMinutesPdfHandler(
-  request: Request,
-  ctx: { id: string },
-): Promise<Response> {
-  let user;
-  try {
-    user = await requireUser();
-  } catch (error) {
-    if (error instanceof UnauthorizedError) {
-      return NextResponse.json({ ok: false, error: await translateMessage("common.errors.sessionExpired") }, { status: 401 });
-    }
-    throw error;
-  }
-
-  if (!can(user.role, meetingsPermissions, "view")) {
-    return NextResponse.json({ ok: false, error: await translateMessage("common.errors.forbidden") }, { status: 403 });
-  }
-
+export async function renderMinutesPdfBuffer(
+  meetingId: string,
+  lang: PdfLang,
+): Promise<{ meetingNumber: string; fileName: string; buffer: Buffer } | null> {
   const db = getDb();
   const meeting = await db.meeting.findFirst({
-    where: { id: ctx.id, deletedAt: null },
+    where: { id: meetingId, deletedAt: null },
     include: {
       attendees: { orderBy: [{ role: "asc" }, { name: "asc" }] },
       agendaItems: {
@@ -57,15 +37,12 @@ export async function exportMinutesPdfHandler(
       actionItems: { orderBy: [{ dueDate: "asc" }, { createdAt: "asc" }] },
     },
   });
-  if (!meeting) {
-    return NextResponse.json({ ok: false, error: await translateMessage("meetings.errors.meetingNotFound2") }, { status: 404 });
-  }
+  if (!meeting) return null;
 
   const presentCount = meeting.attendees.filter(
     (attendee) => attendee.attendance === "PRESENT",
   ).length;
 
-  const lang = resolvePdfLang(request);
   const [profile, logoDataUri] = await Promise.all([
     getOrganizationProfile(),
     getOrganizationLogoDataUri(),
@@ -123,12 +100,48 @@ export async function exportMinutesPdfHandler(
   };
 
   const buffer = await renderToBuffer(<MinutesDocument data={data} />);
+  return {
+    meetingNumber: meeting.meetingNumber,
+    fileName: `${MINUTES_STRINGS[lang].fileName}-${meeting.meetingNumber}.pdf`,
+    buffer,
+  };
+}
+
+/**
+ * Tutanak PDF dışa aktarımı (GET /api/meetings/[id]/minutes-pdf, 9. bölüm):
+ * oturum + meetings.view; ?lang=de|tr (Faz 4 §4.3, varsayılan DOCUMENT_LANGUAGE);
+ * dosya adı protokoll-/tutanak-<toplantıNo>.pdf; inline disposition
+ * (tarayıcıda açılır); Cache-Control: no-store. İndirme/PDF loglanmaz (10. bölüm).
+ */
+export async function exportMinutesPdfHandler(
+  request: Request,
+  ctx: { id: string },
+): Promise<Response> {
+  let user;
+  try {
+    user = await requireUser();
+  } catch (error) {
+    if (error instanceof UnauthorizedError) {
+      return NextResponse.json({ ok: false, error: await translateMessage("common.errors.sessionExpired") }, { status: 401 });
+    }
+    throw error;
+  }
+
+  if (!can(user.role, meetingsPermissions, "view")) {
+    return NextResponse.json({ ok: false, error: await translateMessage("common.errors.forbidden") }, { status: 403 });
+  }
+
+  const lang = resolvePdfLang(request);
+  const rendered = await renderMinutesPdfBuffer(ctx.id, lang);
+  if (!rendered) {
+    return NextResponse.json({ ok: false, error: await translateMessage("meetings.errors.meetingNotFound2") }, { status: 404 });
+  }
 
   // KARAR: dosya adı ASCII güvenlidir (toplantı numarası zaten ASCII: TOP-2026-001).
-  return new Response(new Uint8Array(buffer), {
+  return new Response(new Uint8Array(rendered.buffer), {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `inline; filename="${MINUTES_STRINGS[lang].fileName}-${meeting.meetingNumber}.pdf"`,
+      "Content-Disposition": `inline; filename="${rendered.fileName}"`,
       "Cache-Control": "no-store",
     },
   });

@@ -2,6 +2,46 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security. appVersion: uygulama sürümü (isteğe bağlı).",
   "releases": [
     {
+      "version": "1.7.0",
+      "date": "2026-11-28",
+      "title": {
+        "tr": "Onaylı tutanak PDF'ini tek tıkla Evrak Kayıt'a arşivleme (#589)",
+        "de": "Ein-Klick-Archivierung freigegebener Protokolle im Dokumentenregister (#589)"
+      },
+      "changes": [
+        {
+          "type": "feature",
+          "tr": "Onaylanmış (APPROVED) toplantıların ayrıntı başlığında 'Evrak'a Arşivle' düğmesi eklendi; tutanak PDF'i Evrak Kayıt modülüne arşivlenir ve toplantı üzerinden doğrudan bağlantısı gösterilir.",
+          "de": "Bei freigegebenen Sitzungen (APPROVED) archiviert die Schaltfläche ‚Im Dokumentenregister archivieren‘ das Protokoll-PDF mit einem Klick im Dokumentenregister und verlinkt es direkt."
+        },
+        {
+          "type": "security",
+          "tr": "Arşivleme için Evrak Kayıt oluşturma yetkisi de gerekir; aynı anda yapılan arşivlemeler tek belge üretir ve PDF saklanamazsa toplantı arşivlenmiş sayılmaz.",
+          "de": "Für die Archivierung ist zusätzlich das Recht zum Anlegen von Schriftgut nötig; gleichzeitige Archivierungen erzeugen nur einen Eintrag, und ohne gespeichertes PDF gilt die Sitzung nicht als archiviert."
+        },
+        {
+          "type": "fix",
+          "tr": "PDF saklanamazsa açılan kayıt yeniden denemede kullanılır (yeni kayıt numarası alınmaz); yeniden açılan tutanağın arşiv bağlantısı kaldırılır, eski PDF geçmiş olarak Evrak Kayıt'ta kalır ve yeniden onaydan sonra tekrar arşivlenebilir.",
+          "de": "Konnte das PDF nicht gespeichert werden, wird der angelegte Eintrag beim erneuten Versuch weiterverwendet (keine neue Registernummer); bei einem wieder geöffneten Protokoll entfällt der Archiv-Link, das alte PDF bleibt als Historie im Dokumentenregister und kann nach erneuter Freigabe wieder archiviert werden."
+        }
+      ]
+    },
+    {
+      "version": "1.6.0",
+      "date": "2026-11-28",
+      "title": {
+        "tr": "Vekâletle oy kullanma (Stimmrechtsübertragung) desteği (#589)",
+        "de": "Stimmrechtsübertragung (Vollmacht) bei Abstimmungen (#589)"
+      },
+      "changes": [
+        {
+          "type": "feature",
+          "tr": "Katılımcılar sekmesinde toplantıda bulunmayan üyelerin oy hakkını hazır bulunan başka bir üyeye devredebilmesi (vekâlet) eklendi. Vekâlet alan üyenin toplam oy ağırlığı otomatik hesaplanır ve gizli oylama pusulası ağırlığına yansıtılır.",
+          "de": "Im Reiter Teilnehmende kann das Stimmrecht abwesender Mitglieder auf ein anwesendes Mitglied übertragen werden. Das Gesamtstimmgewicht wird automatisch berechnet und bei der Ausgabe geheimer Stimmcodes berücksichtigt."
+        }
+      ]
+    },
+    {
       "version": "1.5.0",
       "date": "2026-11-27",
       "title": {

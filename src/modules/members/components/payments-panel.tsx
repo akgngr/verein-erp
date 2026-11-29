@@ -21,8 +21,10 @@ import { voidPaymentAction } from "../actions/void-payment";
 import { describeActionError } from "@/shared/components/forms/action-result";
 
 const PAYMENT_METHODS = ["CASH", "BANK_TRANSFER", "CARD", "OTHER"] as const;
+const PAYMENT_PURPOSES = ["ANNUAL", "ADMISSION"] as const;
 
 type MethodKey = (typeof PAYMENT_METHODS)[number];
+type DuePurposeKey = (typeof PAYMENT_PURPOSES)[number];
 
 /**
  * Üye detay aidat ödemeleri paneli (Faz 4, 4.6 — KARAR: aidat altyapısı Faz 3'te
@@ -44,6 +46,7 @@ export function PaymentsPanel({
   canDelete: boolean;
 }) {
   const t = useTranslations("members.payments");
+  const tPurpose = useTranslations("members.dues.purpose");
   const [addOpen, setAddOpen] = useState(false);
   const [voidTarget, setVoidTarget] = useState<PaymentRow | null>(null);
   const [voidReason, setVoidReason] = useState("");
@@ -53,6 +56,7 @@ export function PaymentsPanel({
   // Yeni ödeme formu değerleri (KARAR: paylaşılan form bileşenleri tek kayıt
   // kalıbına göre; bu küçük panelde ayrı state kullanmak daha basittir).
   const [dueYear, setDueYear] = useState(String(new Date().getFullYear()));
+  const [duePurpose, setDuePurpose] = useState<DuePurposeKey>("ANNUAL");
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState<MethodKey>("BANK_TRANSFER");
   const [paidAt, setPaidAt] = useState("");
@@ -65,6 +69,7 @@ export function PaymentsPanel({
       const result = await createPaymentAction({
         memberId,
         dueYear,
+        duePurpose,
         amount,
         method,
         paidAt,
@@ -76,6 +81,7 @@ export function PaymentsPanel({
       }
       notify.success(t("toastSaved", { receipt: result.data.receiptNumber }));
       setAddOpen(false);
+      setDuePurpose("ANNUAL");
       setAmount("");
       setReference("");
       setPaidAt("");
@@ -111,6 +117,7 @@ export function PaymentsPanel({
             size="sm"
             onPress={() => {
               setFormError(null);
+              setDuePurpose("ANNUAL");
               setAddOpen(true);
             }}
             variant={actionVariant("primary", "flat")}
@@ -155,7 +162,11 @@ export function PaymentsPanel({
                         {payment.receiptNumber}
                       </span>
                     </td>
-                    <td className="py-2 pr-3">{payment.dueYear}</td>
+                    <td className="py-2 pr-3">
+                      {payment.duePurpose === "ADMISSION"
+                        ? `${payment.dueYear} · ${tPurpose(payment.duePurpose)}`
+                        : payment.dueYear}
+                    </td>
                     <td className="py-2 pr-3">
                       {(payment.amountCents / 100).toLocaleString("tr-TR", {
                         style: "currency",
@@ -241,6 +252,27 @@ export function PaymentsPanel({
                       max={new Date().getFullYear() + 1}
                     />
                   </TextField>
+                  <Select
+                    value={duePurpose}
+                    onChange={(selectedValue) => {
+                      const key =
+                        selectedValue === null
+                          ? undefined
+                          : (String(selectedValue) as DuePurposeKey);
+                      if (key) setDuePurpose(key);
+                    }}
+                  >
+                    <Label>{t("form.duePurpose")}</Label>
+                    {PAYMENT_PURPOSES.map((value) => (
+                      <Select.Item
+                        key={value}
+                        id={value}
+                        textValue={String(tPurpose(value))}
+                      >
+                        <Label>{tPurpose(value)}</Label>
+                      </Select.Item>
+                    ))}
+                  </Select>
                   <TextField
                     value={amount}
                     onChange={setAmount}

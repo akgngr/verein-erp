@@ -1,6 +1,6 @@
 import "server-only";
 
-import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from "node:crypto";
 
 /**
  * Veritabanında saklanan sırlar (API anahtarları vb.) için AES-256-GCM. Anahtar uygulamanın
@@ -31,6 +31,19 @@ function keyring(): { current: string; keys: Record<string,string> } | null {
 }
 
 const keyFor = (purpose: string, value: string) => createHash("sha256").update(`verein-erp:${purpose}:${value}`).digest();
+
+/**
+ * Anahtarlı parmak izi (HMAC-SHA256): eşitlik karşılaştırması için düz değeri saklamadan kullanılır.
+ * KARAR (#668 review): Düz SHA-256 küçük/yapılı değer uzaylarında (IBAN) kaba kuvvetle geri çözülebilir;
+ * bu yüzden amaç etiketiyle türetilen sunucu anahtarı kullanılır. Anahtar halkası döndürmesinden etkilenmemesi
+ * için kararlı uygulama sırrı (AUTH_SECRET) tercih edilir. Anahtar yoksa null döner (çağıran düz değeri saklamaz).
+ */
+export function keyedFingerprint(purpose: string, value: string): string | null {
+  const ring = keyring();
+  const base = secret() ?? (ring ? ring.keys[ring.current] : null);
+  if (!base) return null;
+  return createHmac("sha256", keyFor(`fingerprint:${purpose}`, base)).update(value, "utf8").digest("hex");
+}
 
 export function canEncryptSecrets(): boolean {
   return Boolean(keyring() || secret());

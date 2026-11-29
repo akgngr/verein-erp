@@ -1,11 +1,11 @@
 import type {
-  INVENTORY_CATEGORIES,
   INVENTORY_SORT_DIRECTIONS,
   INVENTORY_SORT_FIELDS,
   INVENTORY_STATUSES,
 } from "./constants";
 
-export type InventoryCategory = (typeof INVENTORY_CATEGORIES)[number];
+export type InventoryCategory = string;
+export type InventoryCategoryOption = { key: string; nameTr: string; nameDe: string; isActive: boolean };
 export type InventoryStatus = (typeof INVENTORY_STATUSES)[number];
 export type InventorySortField = (typeof INVENTORY_SORT_FIELDS)[number];
 export type InventorySortDirection = (typeof INVENTORY_SORT_DIRECTIONS)[number];
@@ -15,6 +15,7 @@ export interface InventoryItemRow {
   id: string;
   name: string;
   category: InventoryCategory;
+  thumbnailId?: string | null;
   serialNumber: string | null;
   location: string | null;
   quantity: number;

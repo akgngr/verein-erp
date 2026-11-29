@@ -31,6 +31,14 @@ model SepaDebitRun {
   itemCount      Int
   xmlEnc         String
   collectedAt    DateTime?      @db.Date
+  /// Ön bildirim (Vorabankündigung) gönderim zamanı; doluysa tekrar gönderilmez.
+  preNotifiedAt  DateTime?
+  /// Ön bildirim e-postası kuyruğa alınan ödeyici sayısı
+  preNotifiedCount Int?
+  /// E-postası olmayan veya çözülemeyen ödeyici sayısı (mektupla bildirilmeli)
+  preNotifiedMissing Int?
+  /// Ön bildirimin toplu gönderim kampanyası (mailings; yumuşak referans). Kampanya başarısızsa yeniden gönderilebilir.
+  preNotificationCampaignId String?
   createdById    String
   createdByLabel String
   createdAt      DateTime       @default(now())
@@ -47,8 +55,13 @@ model SepaDebitItem {
   run              SepaDebitRun   @relation(fields: [runId], references: [id], onDelete: Restrict)
   /// "<memberId>:<yıl>" veya "<chargeId>"
   sourceKey        String
+  /// Ödeyici türü ("MEMBER" | "GUARDIAN"); ön bildirim iletişim bilgisi için yumuşak referans.
+  debtorKind       String?
+  /// Üye veya veli kimliği (yumuşak referans, @relation yok)
+  debtorId         String?
   debtorName       String
   ibanMasked       String
+  ibanHash         String?
   mandateReference String
   amountCents      Int
   /// EndToEndId (ödeme kaydında referans olarak da kullanılır)

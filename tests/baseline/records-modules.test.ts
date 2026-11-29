@@ -43,7 +43,7 @@ test("inventory: item schema enforces quantity/price bounds and valid dates", as
   assert.equal(inventoryCreateSchema.safeParse({ ...base, quantity: 1.5 }).success, false);
   assert.equal(inventoryCreateSchema.safeParse({ ...base, purchasePrice: -1 }).success, false);
   assert.equal(inventoryCreateSchema.safeParse({ ...base, purchaseDate: "2026-02-30" }).success, false);
-  assert.equal(inventoryCreateSchema.safeParse({ ...base, category: "WEAPONS" }).success, false);
+  assert.equal(inventoryCreateSchema.safeParse({ ...base, category: "" }).success, false);
 });
 
 test("organization: German postal codes need 5 digits, other countries are free-form; name required", async () => {

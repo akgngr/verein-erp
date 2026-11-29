@@ -13,7 +13,7 @@ slug: /kullanim/moduller/members
 |---|---|
 | Anahtar | `members` |
 | Tür | Resmî modül |
-| Sürüm | 1.16.1 |
+| Sürüm | 1.19.1 |
 | Sayfalar | `/uyeler`, `/uyeler/aidat`, `/uyeler/turler`, `/toplu-eposta?kaynak=members:members`, `/uyeler/ice-aktar` |
 | Önerir | [e-Sign](./online-forms) |
 
@@ -26,6 +26,8 @@ Yönetici, modülü açarken bu erişimleri onaylar (bkz. [Modül yönetimi](/yo
 | [Dernek Bilgileri](./organization) | okuma | Makbuz ve belgelerde dernek antetini kullanır. |
 | [e-Sign](./online-forms) | okuma, yazma | Üye sayfasından e-imza/uzaktan form bağlantısı göndermek, imzalı belgeleri göstermek ve üye silindiğinde bekleyen davetleri iptal etmek için. |
 | [Üye Portalı](./member-portal) | okuma, yazma | Üye silindiğinde o üyeye ait aktif üye portalı oturumlarını iptal eder. |
+| [Modül Yönetimi](./system) | yazma | Bir üye silindiğinde diğer modüllerin o üyeye ait kişisel verilerini temizlemesini sağlar (ör. envanter ödünç kayıtlarını anonimleştirme). |
+| [Toplu e-posta](./mailings) | okuma, yazma | Aidat hatırlatma ve ihtar e-postalarını toplu gönderim altyapısıyla gönderir ve gönderim durumunu okur. |
 
 ## Varsayılan yetkiler
 
@@ -46,6 +48,46 @@ Asistanın bu modülde kullanabildiği araçlar (bkz. [Yapay zekâ asistanı](/k
 
 ## Sürüm notları
 
+### 1.19.1 — Portalda giriş ücreti makbuzu
+
+_2026-11-29_
+
+- **Düzeltme:** Portal PDF makbuzları giriş ücreti ile yıllık aidatı ayırt eder.
+
+### 1.19.0 — Üyelik türüne göre kıstelyevm (pro-rata) aidat ve kayıt ücreti
+
+_2026-11-28_
+
+- **Yeni:** Üyelik türlerinde kıstelyevm (pro-rata) açıldığında giriş ve ayrılış yılında aidatlar kalan/aktif ay sayısına göre ticari yuvarlama ile hesaplanır.
+- **Yeni:** Üyelik türünde kayıt ücreti (Aufnahmegebühr) tanımlıysa yeni aktif üye kaydında tek seferlik ayrı açık aidat satırı oluşturulur; üye aidatları, SEPA adayları ve banka eşleştirmede görünür.
+
+### 1.18.0 — Aidat hatırlatma ve ihtar
+
+_2026-11-28_
+
+- **Yeni:** Aidat raporunda 'Hatırlatma gönder': açık aidatlara ödeme hatırlatması, 1. ihtar ve son ihtar e-postası. Önizleme gösterilir; kademeler sırayla gider, aynı kademe iki kez gönderilmez, SEPA yetkisi olan üyeler varsayılan olarak atlanır.
+- **İyileştirme:** Gönderimi başarısız olan üyeler için aynı kademe yeniden denenebilir. Önizleme tüm açık aidatları tarar ve e-postası olmayan üyeleri mektup için sayar.
+- **Güvenlik:** E-postada IBAN yok; e-posta adresleri istemciye gönderilmez; denetim kaydı yalnız sayıları tutar.
+
+### 1.17.0 — SEPA ön bildirimi için iletişim bilgisi
+
+_2026-11-28_
+
+- **Yeni:** SEPA modülü ön bildirim (Vorabankündigung) e-postası için borçlu üyenin e-postasını ve hesap sahibi adını okuyabilir (yalnız okuma).
+
+### 1.16.3 — Üye silinince modül kancaları
+
+_2026-11-28_
+
+- **Güvenlik:** Üye silindiğinde diğer modüllerin onMemberDeleted kancaları çalışır (ör. envanter ödünç kayıtları anonimleşir); başarısız modüller denetim kaydına yazılır.
+
+### 1.16.2 — Üyelik belgesi ve üye kartı PDF çıktısı
+
+_2026-11-28_
+
+- **Yeni:** Üye detay sayfasından iki dilli (TR/DE) Üyelik Belgesi ve Üye Kartı PDF'i indirme özelliği eklendi.
+- **Düzeltme:** Belgedeki üyelik türü gerçek türlere (Asıl, Onursal, Fahri, Destekçi) göre yazılır; giriş cümlesi türden bağımsızdır, onursal veya destekçi üye 'asıl üye' olarak belgelenmez.
+
 ### 1.16.1 — Banka eşleştirme aidat sözleşmesi (#616)
 
 _2026-11-26_
@@ -60,40 +102,4 @@ _2026-11-26_
 - **İyileştirme:** Yeni üyelik numaralarındaki yıl katılım yılıdır (ör. 1998'de katılan üye UYE-1998-…). Mevcut numaralar değişmez.
 - **Yeni:** Panelde yeni kart: önümüzdeki 30 gündeki doğum günleri ve 10/25/40/50/60. üyelik yılları (yalnız etkin/pasif üyeler; üye düzenleme yetkisi olanlar görür).
 
-### 1.15.11 — Aidat korumaları, DSGVO dışa aktarım, silme temizliği ve düzeltme talebi paneli
-
-_2026-11-25_
-
-- **Düzeltme:** Aidat fazla ödeme/işlem içi koruma, makbuz PDF tutarı ve denetim kaydı, mükerrer üye uyarısı, tam DSGVO dışa aktarımı, toplu içe aktarma tekilleştirme, silmede SEPA/portal temizliği ve üye düzeltme talebi onay paneli eklendi (#578, #577).
-
-### 1.15.10 — Arayüz düzeltmeleri (#586)
-
-_2026-11-25_
-
-- **Düzeltme:** Aidat ödemeleri başlığı Türkçe arayüzde büyük harfe çevrilmez ("MİTGLİEDSBEİTRÄGE" hatası).
-
-### 1.15.9 — Portal ve form için SEPA API'si
-
-_2026-11-25_
-
-- **İyileştirme:** Maskeli IBAN ve SEPA yetkisi kaydı üye portalı ve çevrimiçi formlar için public API'den sunulur.
-
-### 1.15.8 — Kanal rızası eşitlemesi
-
-_2026-11-25_
-
-- **Güvenlik:** Telegram /start ve /stop ile tek tıkla e-posta çıkışı üyenin rızasını ve toplu e-posta itirazını günceller.
-
-### 1.15.7 — nav.json kategori ve alt modül tanımı
-
-_2026-11-24_
-
-- **İyileştirme:** Kullanıcı bazlı sol menü gruplama ve alt modül hiyerarşisi için nav.json eklendi.
-
-### 1.15.6 — Üye portalı düzeltme kuyruğu ve self-servis sözleşmeleri
-
-_2026-11-24_
-
-- **Yeni:** MemberCorrectionProposal onay kuyruğu, portal rıza/düzeltme sözleşmeleri ve aidat makbuzu PDF sözleşmesi eklendi.
-
-Daha eski 38 herkese açık sürüm notu.
+Daha eski 44 herkese açık sürüm notu.

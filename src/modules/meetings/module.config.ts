@@ -6,7 +6,7 @@ import { meetingsPermissions } from "./permissions";
 export const moduleConfig: ModuleConfig = {
   key: "meetings",
   // Modül sürümü: releases.json en üstteki sürümle aynı olmalı (modülde her değişiklikte artırın).
-  version: "1.5.0",
+  version: "1.7.0",
   label: "Toplantılar",
   description:
     "Yönetim kurulu ve genel kurul toplantı takvimi, tutanaklar ve kararlar.",
@@ -18,6 +18,8 @@ export const moduleConfig: ModuleConfig = {
     { module: "members", operations: ["read"] },
     { module: "organization", operations: ["read"] },
     { module: "mailings", operations: ["read"] },
+    { module: "documents", operations: ["write"] },
+    { module: "system", operations: ["read"] },
   ],
   nav: [
     {
