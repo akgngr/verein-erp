@@ -13,7 +13,7 @@ slug: /kullanim/moduller/members
 |---|---|
 | Anahtar | `members` |
 | Tür | Resmî modül |
-| Sürüm | 1.19.2 |
+| Sürüm | 1.19.3 |
 | Sayfalar | `/uyeler`, `/uyeler/aidat`, `/uyeler/turler`, `/toplu-eposta?kaynak=members:members`, `/uyeler/ice-aktar` |
 | Önerir | [e-Sign](./online-forms) |
 
@@ -47,6 +47,12 @@ Asistanın bu modülde kullanabildiği araçlar (bkz. [Yapay zekâ asistanı](/k
 `create_dataset` · `create_dues_dataset` · `get_member_profile` · `get_member_statistics` · `list_dues_by_person` · `query_dataset`
 
 ## Sürüm notları
+
+### 1.19.3 — Aidat ek ücret kayıtları
+
+_2026-11-29_
+
+- **İyileştirme:** Aidat ek ücretleri ve tahsilatları için anaparadan ayrı veri modeli eklendi.
 
 ### 1.19.2 — Aidat dönemleri
 
@@ -94,10 +100,4 @@ _2026-11-28_
 - **Yeni:** Üye detay sayfasından iki dilli (TR/DE) Üyelik Belgesi ve Üye Kartı PDF'i indirme özelliği eklendi.
 - **Düzeltme:** Belgedeki üyelik türü gerçek türlere (Asıl, Onursal, Fahri, Destekçi) göre yazılır; giriş cümlesi türden bağımsızdır, onursal veya destekçi üye 'asıl üye' olarak belgelenmez.
 
-### 1.16.1 — Banka eşleştirme aidat sözleşmesi (#616)
-
-_2026-11-26_
-
-- **Yeni:** Muhasebe banka ekstre eşleştirmesi için açık aidat listeleme ve tek işlemde atomik aidat tahsilatı kaydetme sunucu sözleşmesi eklendi.
-
-Daha eski 45 herkese açık sürüm notu.
+Daha eski 46 herkese açık sürüm notu.

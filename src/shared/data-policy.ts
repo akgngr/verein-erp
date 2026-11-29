@@ -126,6 +126,8 @@ export const DATA_POLICY = {
   MeetingAttendee: { owner: "meetings", category: "K1", reason: "Katılımcı adları", sensitiveFields: [ "note"] },
   MeetingVoteEligibility: { owner: "meetings", category: "K1", reason: "Gizli oylama: kim oy pusulası aldı (yoklama gibi; oy içeriği yok)", sensitiveFields: ["memberId"] },
   MemberDue: { owner: "members", category: "K1", reason: "Kişi bazlı aidatlar", sensitiveFields: [] },
+  MemberDueCharge: { owner: "members", category: "K1", reason: "Üye aidatı ek ücret kaydı", sensitiveFields: ["reason", "voidReason"] },
+  MemberDueChargePayment: { owner: "members", category: "K1", reason: "Üye aidatı ek ücret tahsilatı", sensitiveFields: ["voidReason"] },
   MemberDueReminder: { owner: "members", category: "K1", reason: "Aidat hatırlatma kaydı (kademe, zaman, kampanya referansı)", sensitiveFields: ["createdByLabel"] },
   MemberPayment: { owner: "members", category: "K1", reason: "Kişi bazlı ödemeler", sensitiveFields: [] },
   ProgressAssessment: { owner: "progress", category: "K1", reason: "Öğrenci bazlı değerlendirmeler", sensitiveFields: [] },

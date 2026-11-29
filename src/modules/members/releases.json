@@ -2,6 +2,21 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security. appVersion: uygulama sürümü (isteğe bağlı).",
   "releases": [
     {
+      "version": "1.19.3",
+      "date": "2026-11-29",
+      "title": {
+        "tr": "Aidat ek ücret kayıtları",
+        "de": "Aufzeichnungen zu Beitragsgebühren"
+      },
+      "changes": [
+        {
+          "type": "improvement",
+          "tr": "Aidat ek ücretleri ve tahsilatları için anaparadan ayrı veri modeli eklendi.",
+          "de": "Ein separates Datenmodell erfasst Gebühren und deren Zahlungen getrennt vom Mitgliedsbeitrag."
+        }
+      ]
+    },
+    {
       "version": "1.19.2",
       "date": "2026-11-29",
       "title": {
