@@ -20,7 +20,7 @@ export async function createDueCharge(
   },
 ) {
   if (!Number.isSafeInteger(input.amountCents) || input.amountCents <= 0 || input.amountCents > 999_999_999) {
-    throw new RangeError("Invalid dues charge amount");
+    throw new RangeError("members.errors.amountInvalid");
   }
   await lockDueForPayment(tx, input.dueId);
   return tx.memberDueCharge.upsert({

@@ -122,7 +122,7 @@ export async function recordSepaDuePayments(
         dueId: due.id, sourceKey, amountCents: item.amountCents, method: "SEPA_DEBIT", paidAt, actorId: actor.id,
         principalOpenCents: due.status === "WAIVED" ? 0 : decimalToCents(due.amountDue) - decimalToCents(paid._sum.amount),
       });
-      if (!allocation) throw new Error("SEPA debit exceeds the remaining dues balance");
+      if (!allocation) throw new Error("members.errors.paymentExceedsOpenDue");
       principalCents = allocation.principalCents;
     }
     if (principalCents === 0) return null;
