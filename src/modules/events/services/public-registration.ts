@@ -7,7 +7,7 @@ import { getDb } from "@/shared/db";
 import { lockEvent } from "./attendee-registration";
 
 type TicketAccounting = Pick<typeof import("@/modules/accounting/server"),
-  "cancelEventTicketInvoice" | "isEventTicketInvoicePaid" | "issueEventTicketInvoice" | "listSettledEventTicketInvoiceIds" | "quoteEventTicketPrices">;
+  "cancelEventTicketInvoice" | "isEventTicketInvoicePaid" | "issueEventTicketInvoice" | "listEventTicketInvoiceOutcomes" | "quoteEventTicketPrices">;
 const ticketAccounting = () => import("@/modules/accounting/server");
 
 const DAY = 86_400_000;
@@ -77,7 +77,7 @@ export async function reconcilePublicRegistrationDates(
   event: Pick<Event, "id" | "startDate" | "endDate">,
 ) {
   await tx.eventPublicRegistration.updateMany({
-    where: { eventId: event.id, status: { in: ["CONFIRMED", "WAITLISTED"] } },
+    where: { eventId: event.id, status: { in: ["CONFIRMED", "WAITLISTED", "AWAITING_PAYMENT"] } },
     data: { expiresAt: registrationRetentionDate(event), mailPending: true, mailLeaseUntil: null },
   });
   const pending = await tx.eventPublicRegistration.findMany({
@@ -178,6 +178,16 @@ export async function confirmPublicRegistration(id: string, now = new Date(), ac
   });
 }
 
+async function releaseCancelledTicket(tx: Prisma.TransactionClient, row: EventPublicRegistration & { event: Event }, now: Date) {
+  if (row.attendeeId) {
+    await tx.eventAttendee.updateMany({ where: { id: row.attendeeId }, data: { status: "CANCELLED" } });
+  }
+  await tx.eventPublicRegistration.update({
+    where: { id: row.id }, data: { status: "CANCELLED", mailPending: true, mailLeaseUntil: null },
+  });
+  await fillPublicRegistrationSeats(tx, row.event, now);
+}
+
 export async function erasePublicRegistration(id: string, now = new Date(), expiredOnly = false, accounting?: TicketAccounting): Promise<boolean> {
   const db = getDb();
   const initial = await db.eventPublicRegistration.findUnique({ where: { id }, select: { eventId: true } });
@@ -192,13 +202,7 @@ export async function erasePublicRegistration(id: string, now = new Date(), expi
       if (hours === null || now.getTime() >= row.event.startDate.getTime() - hours * 3_600_000) return false;
       const { cancelEventTicketInvoice } = accounting ?? await ticketAccounting();
       await cancelEventTicketInvoice(tx, row.invoiceId);
-      if (row.attendeeId) {
-        await tx.eventAttendee.updateMany({ where: { id: row.attendeeId }, data: { status: "CANCELLED" } });
-      }
-      await tx.eventPublicRegistration.update({
-        where: { id }, data: { status: "CANCELLED", mailPending: true, mailLeaseUntil: null },
-      });
-      await fillPublicRegistrationSeats(tx, row.event, now);
+      await releaseCancelledTicket(tx, row, now);
       return true;
     }
     await tx.eventPublicRegistration.delete({ where: { id } });
@@ -213,19 +217,29 @@ export async function confirmPaidEventRegistrations(now = new Date(), accounting
   let confirmed = 0;
   let afterId: string | undefined;
   for (;;) {
-    const rows: { id: string; invoiceId: string | null }[] = await db.eventPublicRegistration.findMany({
+    const rows: { id: string; eventId: string; status: string; invoiceId: string | null }[] = await db.eventPublicRegistration.findMany({
       where: {
-        status: "AWAITING_PAYMENT", expiresAt: { gt: now }, invoiceId: { not: null },
+        status: { in: ["AWAITING_PAYMENT", "CONFIRMED"] }, expiresAt: { gt: now }, invoiceId: { not: null },
         ...(afterId ? { id: { gt: afterId } } : {}),
         event: { status: "PUBLISHED", deletedAt: null, publicRegistrationEnabled: true },
       },
-      orderBy: { id: "asc" }, take: 100, select: { id: true, invoiceId: true },
+      orderBy: { id: "asc" }, take: 100, select: { id: true, eventId: true, status: true, invoiceId: true },
     });
     if (!rows.length) break;
     const invoices = accounting ?? await ticketAccounting();
-    const settled = await invoices.listSettledEventTicketInvoiceIds(db, rows.flatMap(({ invoiceId }) => invoiceId ? [invoiceId] : []));
+    const { settled, cancelled } = await invoices.listEventTicketInvoiceOutcomes(db, rows.flatMap(({ invoiceId }) => invoiceId ? [invoiceId] : []));
     for (const row of rows) {
-      if (row.invoiceId && settled.has(row.invoiceId) && await confirmPublicRegistration(row.id, now, invoices) === "CONFIRMED") {
+      if (!row.invoiceId) continue;
+      if (cancelled.has(row.invoiceId)) {
+        await db.$transaction(async (tx) => {
+          await lockEvent(tx, row.eventId);
+          const current = await tx.eventPublicRegistration.findUnique({ where: { id: row.id }, include: { event: true } });
+          if (current?.invoiceId === row.invoiceId && current.status !== "CANCELLED") {
+            await releaseCancelledTicket(tx, current, now);
+          }
+        });
+      } else if (row.status === "AWAITING_PAYMENT" && settled.has(row.invoiceId) &&
+        await confirmPublicRegistration(row.id, now, invoices) === "CONFIRMED") {
         confirmed += 1;
       }
     }

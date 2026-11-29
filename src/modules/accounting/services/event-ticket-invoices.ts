@@ -73,20 +73,25 @@ export async function isEventTicketInvoicePaid(tx: Prisma.TransactionClient, inv
   return isTicketInvoiceSettled(invoice);
 }
 
-export async function listSettledEventTicketInvoiceIds(tx: Prisma.TransactionClient, invoiceIds: string[]) {
+export async function listEventTicketInvoiceOutcomes(tx: Prisma.TransactionClient, invoiceIds: string[]) {
   const invoices = await tx.accountingInvoice.findMany({
-    where: { id: { in: invoiceIds }, kind: "INVOICE", status: "PAID" },
+    where: { id: { in: invoiceIds }, kind: "INVOICE", status: { in: ["PAID", "CANCELLED"] } },
     select: { id: true, kind: true, status: true, paidCents: true, skontoCents: true, grossCents: true },
   });
-  return new Set(invoices.filter(isTicketInvoiceSettled).map(({ id }) => id));
+  return {
+    settled: new Set(invoices.filter(isTicketInvoiceSettled).map(({ id }) => id)),
+    cancelled: new Set(invoices.filter(({ status }) => status === "CANCELLED").map(({ id }) => id)),
+  };
 }
 
 export async function cancelEventTicketInvoice(tx: Prisma.TransactionClient, invoiceId: string) {
+  await tx.$queryRaw`SELECT id FROM "AccountingInvoice" WHERE id = ${invoiceId} FOR UPDATE`;
   const source = await tx.accountingInvoice.findFirst({
     where: { id: invoiceId, createdById: ticketActor.id, kind: "INVOICE" },
-    select: { id: true },
+    select: { id: true, status: true },
   });
   if (!source) throw new Error("accounting.invoices.errors.notFound");
+  if (source.status === "CANCELLED") return;
   const { cancelIssuedInvoice } = await import("./invoice-cancellation");
   await cancelIssuedInvoice(tx, source.id, "Stornierung des Veranstaltungstickets", ticketActor); // i18n-ignore: legally retained invoice note
 }

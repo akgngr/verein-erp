@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { getDb } from "@/shared/db";
-import { checkInPublicRegistration, confirmPaidEventRegistrations, confirmPublicRegistration, erasePublicRegistration, loadPublicRegistrationEvent, requestPublicRegistration } from "@/modules/events/services/public-registration";
+import { checkInPublicRegistration, confirmPaidEventRegistrations, confirmPublicRegistration, erasePublicRegistration, loadPublicRegistrationEvent, reconcilePublicRegistrationDates, requestPublicRegistration } from "@/modules/events/services/public-registration";
 
 const enabled = Boolean(process.env.AI_TEST_DATABASE_URL && process.env.DATABASE_URL === process.env.AI_TEST_DATABASE_URL);
 
@@ -60,6 +60,23 @@ if (enabled && process.env.NODE_OPTIONS?.includes("--conditions=react-server")) 
       assert.equal(credit.kind, "CREDIT_NOTE");
       assert.equal(credit.grossCents, 2500);
       assert.equal((await db.accountingInvoice.findUniqueOrThrow({ where: { id: invoice.id } })).grossCents, invoice.grossCents);
+
+      const secondId = await requestPublicRegistration({
+        ...input, email: `second-${tag}@example.test`, quotedGrossCents: 2500,
+      }, now, accounting);
+      assert.ok(secondId);
+      assert.equal(await confirmPublicRegistration(secondId, now, accounting), "AWAITING_PAYMENT");
+      const awaiting = await db.eventPublicRegistration.findUniqueOrThrow({ where: { id: secondId } });
+      assert.ok(awaiting.invoiceId);
+      const postponed = await db.event.update({
+        where: { id: event.id }, data: { startDate: new Date("2096-10-01T13:00:00Z") },
+      });
+      await db.$transaction((tx) => reconcilePublicRegistrationDates(tx, postponed));
+      assert.ok((await db.eventPublicRegistration.findUniqueOrThrow({ where: { id: secondId } })).expiresAt > awaiting.expiresAt);
+      await db.$transaction((tx) => accounting.cancelEventTicketInvoice(tx, awaiting.invoiceId!));
+      assert.equal(await confirmPaidEventRegistrations(now, accounting), 0);
+      assert.equal((await db.eventPublicRegistration.findUniqueOrThrow({ where: { id: secondId } })).status, "CANCELLED");
+
     } finally {
       const invoices = await db.accountingInvoice.findMany({ where: { categoryId: category.id }, select: { id: true } });
       await db.eventPublicRegistration.deleteMany({ where: { eventId: event.id } });

@@ -113,4 +113,4 @@ export { AuditRoomView } from "./views/audit-room-view";
 
 export { reopenBankTransactionForBooking, transferBankSettlement } from "./services/bank-reopen";
 
-export { cancelEventTicketInvoice, issueEventTicketInvoice, isEventTicketInvoicePaid, listSettledEventTicketInvoiceIds, quoteEventTicketPrices } from "./services/event-ticket-invoices";
+export { cancelEventTicketInvoice, issueEventTicketInvoice, isEventTicketInvoicePaid, listEventTicketInvoiceOutcomes, quoteEventTicketPrices } from "./services/event-ticket-invoices";
