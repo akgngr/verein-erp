@@ -10,8 +10,8 @@ export const maintainPublicRegistration = defineTask({
   timeoutSeconds: 120,
   schedule: { input: () => ({}), minIntervalMinutes: 5, automaticIntervalMinutes: 5 },
   handler: async () => {
-    const { purgeExpiredPublicRegistrations } = await import("./services/public-registration");
+    const { confirmPaidEventRegistrations, purgeExpiredPublicRegistrations } = await import("./services/public-registration");
     const { retryPublicRegistrationMail } = await import("./services/public-registration-mail");
-    return { removed: await purgeExpiredPublicRegistrations(), sent: await retryPublicRegistrationMail() };
+    return { removed: await purgeExpiredPublicRegistrations(), confirmed: await confirmPaidEventRegistrations(), sent: await retryPublicRegistrationMail() };
   },
 });

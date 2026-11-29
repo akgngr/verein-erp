@@ -13,7 +13,7 @@ Dernek etkinlikleri, seminerler, atölyeler ve katılımcı yönetimi.
 |---|---|
 | Anahtar | `events` |
 | Tür | Resmî modül |
-| Sürüm | 1.3.0 |
+| Sürüm | 1.4.0 |
 | Sayfalar | `/events`, `/events?filter.timeFilter=upcoming`, `/events?filter.timeFilter=past` |
 
 ## Diğer modüllere erişim
@@ -22,6 +22,7 @@ Yönetici, modülü açarken bu erişimleri onaylar (bkz. [Modül yönetimi](/yo
 
 | Modül | İşlem | Gerekçe |
 |---|---|---|
+| [Muhasebe](./accounting) | okuma, yazma | Ücretli etkinlik biletlerinin faturalarını oluşturur ve ödeme durumunu kontrol eder. |
 | [Üyeler](./members) | okuma | Üyeye bağlı katılımcıların iletişim izinlerini (kampanya duyuruları) okumak için. |
 | [Toplu e-posta](./mailings) | okuma | Katılımcılara duyuru için Kampanyalar sihirbazını hazır kaynakla açar. |
 | [E-posta Altyapısı](./mail) | okuma, yazma | Kayıt onayı, bekleme listesi ve QR giriş bağlantıları için işlem e-postaları gönderir. |
@@ -42,6 +43,12 @@ Asistanın bu modülde kullanabildiği araçlar (bkz. [Yapay zekâ asistanı](/k
 `list_upcoming_events` · `propose_event`
 
 ## Sürüm notları
+
+### 1.4.0 — Ücretli etkinlik biletleri
+
+_2026-11-29_
+
+- **Yeni:** Ücretli bilet kaydı, ödeme tamamlanana kadar onay ve QR bilet üretmez.
 
 ### 1.3.0 — Herkese açık etkinlik kaydı
 
@@ -89,10 +96,4 @@ _2026-11-23_
 
 - **Güvenlik:** TAX_ADVISOR sistem rolü için varsayılan kapalı (erişimsiz) izin kaydı eklendi.
 
-### 1.2.9 — Arayüz altyapısı
-
-_2026-11-18_
-
-- **İyileştirme:** Düğme ve bağlantılar ortak arayüz kitine taşındı. Görünüm ve davranış değişmedi.
-
-Daha eski 10 herkese açık sürüm notu.
+Daha eski 11 herkese açık sürüm notu.

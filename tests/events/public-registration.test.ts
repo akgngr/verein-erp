@@ -23,7 +23,7 @@ test("event capability tokens are signed, purpose-bound and expire", () => {
   assert.match(actions, /limitPublicAction\("register"\)/);
   assert.match(actions, /limitPublicAction\("manage"\)/);
   assert.match(actions, /data.get\("website"\)/);
-  assert.match(actions, /readEventRegistrationToken\(getEnv\(\).AUTH_SECRET, token, purpose.data\)/);
+  assert.match(actions, /readEventRegistrationToken\(getEnv\(\).AUTH_SECRET, token, purpose.data === "refresh-payment" \? "manage" : purpose.data\)/);
 });
 
 test("concurrent confirmation and cancellation preserve capacity, queue order and idempotent check-in", {
