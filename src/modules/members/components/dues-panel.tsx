@@ -20,6 +20,7 @@ import {
   addDueAction,
   deleteDueAction,
   updateDueAction,
+  voidDueChargeAction,
 } from "../actions/dues-actions";
 import type { DueRow } from "../types";
 import { DuesStatusBadge } from "./dues-status-badge";
@@ -49,6 +50,8 @@ export function DuesPanel({
   const tPurpose = useTranslations("members.dues.purpose");
   const router = useRouter();
 
+  const [chargeToVoid, setChargeToVoid] = useState<string | null>(null);
+  const [voidReason, setVoidReason] = useState("");
   const [addOpen, setAddOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<DueRow | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<DueRow | null>(null);
@@ -203,6 +206,16 @@ export function DuesPanel({
                     className={`py-2 pr-3${row.remainingCents > 0 ? " font-medium text-warning-600" : ""}`}
                   >
                     {formatMoney(row.remainingCents)}
+                    {row.charges?.map((charge) => (
+                      <div key={charge.id} className="flex items-center gap-2 text-xs">
+                        {t(`charge.${charge.kind}`)} · {formatMoney(charge.amountCents)}
+                        {canUpdate && !charge.paid ? (
+                          <Button variant={actionVariant("default", "light")} size="sm" onPress={() => { setVoidReason(""); setChargeToVoid(charge.id); }}>
+                            {t("voidCharge")}
+                          </Button>
+                        ) : null}
+                      </div>
+                    ))}
                   </td>
                   <td className="py-2 pr-3">
                     <DuesStatusBadge status={row.status} />
@@ -419,6 +432,38 @@ export function DuesPanel({
                   </Dialog.Footer>
                 </>
               )}
+      </Dialog>
+
+      <Dialog isOpen={chargeToVoid !== null} onOpenChange={(open) => { if (!open) setChargeToVoid(null); }}>
+        {({ close }) => (
+          <>
+            <Dialog.Header><Dialog.Heading>{t("voidCharge")}</Dialog.Heading></Dialog.Header>
+            <Dialog.Body>
+              <TextField value={voidReason} onChange={setVoidReason}>
+                <Label>{t("voidChargeReason")}</Label>
+                <TextArea maxLength={300} />
+              </TextField>
+            </Dialog.Body>
+            <Dialog.Footer>
+              <Button onPress={close}>{t("cancel")}</Button>
+              <Button isDisabled={voidReason.trim().length < 3} isPending={saving} onPress={async () => {
+                if (!chargeToVoid) return;
+                setSaving(true);
+                try {
+                  const result = await voidDueChargeAction({ id: chargeToVoid, reason: voidReason });
+                  if (!result.ok) {
+                    notify.error(describeActionError(result));
+                    return;
+                  }
+                  setChargeToVoid(null);
+                  router.refresh();
+                } finally {
+                  setSaving(false);
+                }
+              }}>{t("voidCharge")}</Button>
+            </Dialog.Footer>
+          </>
+        )}
       </Dialog>
 
       <ConfirmDialog

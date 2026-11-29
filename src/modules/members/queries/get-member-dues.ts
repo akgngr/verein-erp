@@ -3,6 +3,7 @@ import "server-only";
 import { getDb } from "@/shared/db";
 
 import { berlinToday } from "../utils";
+import { openDueChargeSelection, sumOpenDueCharges } from "../services/due-charge-ledger";
 import { decimalToCents } from "../services/dues-calculation";
 import type { DueRow } from "../types";
 
@@ -17,6 +18,7 @@ export async function listMemberDues(memberId: string): Promise<DueRow[]> {
   const [dues, payments] = await Promise.all([
     db.memberDue.findMany({
       where: { memberId },
+      include: { charges: openDueChargeSelection },
       orderBy: [{ year: "desc" }, { purpose: "asc" }],
     }),
     db.memberPayment.findMany({
@@ -41,10 +43,11 @@ export async function listMemberDues(memberId: string): Promise<DueRow[]> {
       id: due.id,
       year: due.year,
       purpose: due.purpose,
-    periodKey: due.periodKey,
+      periodKey: due.periodKey,
+      charges: due.charges.map((charge) => ({ id: charge.id, kind: charge.kind, amountCents: charge.amountCents, paid: charge.payments.length > 0 })),
       amountDueCents,
       paidCents,
-      remainingCents: Math.max(0, amountDueCents - paidCents),
+      remainingCents: Math.max(0, amountDueCents - paidCents) + sumOpenDueCharges(due.charges),
       status: due.status,
       dueDate: due.dueDate.toISOString().slice(0, 10),
       note: due.note,

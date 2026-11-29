@@ -22,6 +22,8 @@ export const memberTypeConfigUpdateSchema = z.object({
   annualDue: emptyToNull(
     z.string().trim().max(14, "members.validation.amountTooLarge").nullable(),
   ),
+  reminderFeeCents: z.array(z.number().int().min(0).max(999_999_999)).length(3).optional(),
+  passOnReturnFees: z.boolean().optional(),
   billingCycle: z.enum(DUES_BILLING_CYCLES).optional(),
   proRata: z.boolean().default(false),
   admissionFee: emptyToNull(

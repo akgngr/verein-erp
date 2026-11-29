@@ -1073,6 +1073,7 @@
         "OTHER": "Sonstiges"
       },
       "sourceType": {
+        "MEMBER_DUE_CHARGE": "Beitragsgebühr (automatisch)",
         "MEMBER_PAYMENT": "Mitgliedsbeitrag (automatisch)",
         "DONATION": "Spende (automatisch)",
         "DONATION_WAIVER": "Aufwandsspende – Aufwand (automatisch)",
@@ -8110,6 +8111,12 @@
         "toastCreated": "{count} Beitragszeilen erstellt."
       },
       "panel": {
+        "voidCharge": "Gebühr stornieren",
+        "voidChargeReason": "Stornierungsgrund",
+        "charge": {
+          "REMINDER_FEE": "Mahngebühr",
+          "RETURN_FEE": "Rücklastschriftgebühr"
+        },
         "title": "Beitragszeilen",
         "add": "Beitrag hinzufügen",
         "addTitle": "Beitragszeile hinzufügen",
@@ -8167,6 +8174,9 @@
       }
     },
     "types": {
+      "reminderFee": "Gebühr für Mahnstufe {level}",
+      "passOnReturnFees": "SEPA-Rücklastschriftgebühr weiterberechnen",
+      "reminderFeeInvalid": "Geben Sie eine gültige Gebühr ein.",
       "billingCycle": "Beitragsrhythmus",
       "inheritBillingCycle": "Einstellung der Mitgliedsart",
       "cycles": {
@@ -8255,7 +8265,10 @@
       "duesBelowPaid": "Der Beitrag darf nicht unter den bereits gezahlten Betrag gesenkt werden.",
       "duesWaiveWithPayments": "Eine Beitragszeile mit Zahlungen kann nicht befreit werden.",
       "paymentNotFound": "Zahlung nicht gefunden.",
+      "voidSplitSettlementAtSource": "Machen Sie die Zahlung mit Gebühren über den Bankabgleich oder den SEPA-Lauf rückgängig.",
       "paymentAlreadyVoided": "Diese Zahlung wurde bereits storniert.",
+      "dueChargeCannotVoid": "Die Gebühr wurde bezahlt, bereits storniert oder nicht gefunden.",
+      "dueHasCharges": "Ein Beitrag mit Gebührenbuchungen kann nicht gelöscht werden.",
       "dueHasPayments": "Beitragszeilen mit Zahlungen können nicht gelöscht werden. Stornieren Sie zuerst die Zahlungen.",
       "importMissingColumns": "Pflichtspalten fehlen (Ad, Soyad, Üyelik Türü, Üyelik Başlangıç Tarihi). Bitte die Vorlage herunterladen und ausfüllen.",
       "dataExportMissing": "Mitglied nicht gefunden oder Daten gelöscht.",
@@ -8294,6 +8307,7 @@
       "description": "Bestehende Einträge mit gleicher E-Mail oder Name/Geburtsdatum: {matches}. Klicken Sie erneut auf Speichern, um trotzdem anzulegen."
     },
     "validation": {
+      "dueChargeReason": "Der Stornierungsgrund muss mindestens 3 Zeichen enthalten.",
       "yearMinPrev": "Das Jahr darf höchstens das Vorjahr sein.",
       "yearMaxNext": "Das Jahr darf höchstens das nächste Jahr sein.",
       "dueDateRequired": "Das Fälligkeitsdatum ist erforderlich.",
