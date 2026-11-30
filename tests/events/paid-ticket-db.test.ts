@@ -62,12 +62,17 @@ if (enabled && process.env.NODE_OPTIONS?.includes("--conditions=react-server")) 
       assert.equal((await db.accountingInvoice.findUniqueOrThrow({ where: { id: invoice.id } })).grossCents, invoice.grossCents);
 
       const secondId = await requestPublicRegistration({
-        ...input, email: `second-${tag}@example.test`, quotedGrossCents: 2500,
+        ...input, quotedGrossCents: 2500,
       }, now, accounting);
       assert.ok(secondId);
+      assert.notEqual(secondId, id);
+      assert.equal(await requestPublicRegistration({ ...input, quotedGrossCents: 2500 }, now, accounting), secondId);
+      assert.equal(await confirmPublicRegistration(id, now, accounting), "CANCELLED");
       assert.equal(await confirmPublicRegistration(secondId, now, accounting), "AWAITING_PAYMENT");
       const awaiting = await db.eventPublicRegistration.findUniqueOrThrow({ where: { id: secondId } });
       assert.ok(awaiting.invoiceId);
+      assert.notEqual(awaiting.invoiceId, invoice.id);
+      assert.equal((await db.eventPublicRegistration.findUniqueOrThrow({ where: { id } })).invoiceId, invoice.id);
       const postponed = await db.event.update({
         where: { id: event.id }, data: { startDate: new Date("2096-10-01T13:00:00Z") },
       });

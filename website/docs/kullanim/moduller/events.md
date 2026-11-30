@@ -13,7 +13,7 @@ Dernek etkinlikleri, seminerler, atölyeler ve katılımcı yönetimi.
 |---|---|
 | Anahtar | `events` |
 | Tür | Resmî modül |
-| Sürüm | 1.4.0 |
+| Sürüm | 1.4.1 |
 | Sayfalar | `/events`, `/events?filter.timeFilter=upcoming`, `/events?filter.timeFilter=past` |
 
 ## Diğer modüllere erişim
@@ -43,6 +43,12 @@ Asistanın bu modülde kullanabildiği araçlar (bkz. [Yapay zekâ asistanı](/k
 `list_upcoming_events` · `propose_event`
 
 ## Sürüm notları
+
+### 1.4.1 — İptal sonrası yeniden bilet kaydı
+
+_2026-11-30_
+
+- **Düzeltme:** Bileti iptal edilen kişi aynı e-posta adresiyle yeniden kayıt olabilir. Önceki kayıt ve faturanın bağlantısı korunur.
 
 ### 1.4.0 — Ücretli etkinlik biletleri
 
@@ -90,10 +96,4 @@ _2026-11-24_
 
 - **Yeni:** Yayımlanan etkinlikleri listeleme ve üye kaydı oluşturma sözleşmesi eklendi.
 
-### 1.2.10 — TAX_ADVISOR rolü izin tanımı
-
-_2026-11-23_
-
-- **Güvenlik:** TAX_ADVISOR sistem rolü için varsayılan kapalı (erişimsiz) izin kaydı eklendi.
-
-Daha eski 11 herkese açık sürüm notu.
+Daha eski 12 herkese açık sürüm notu.

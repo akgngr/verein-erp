@@ -25,7 +25,7 @@ export function reminderEligibility(
   input: ReminderCandidateInput,
   options: { level: ReminderLevel; days: number; today: string; includeSepa: boolean },
 ): ReminderSkip | null {
-  if (input.openCents <= 0 || !["OPEN", "PARTIAL"].includes(input.status)) return "notOpen";
+  if (input.openCents <= 0 || !["OPEN", "PARTIAL", "PAID"].includes(input.status)) return "notOpen";
   if (!options.includeSepa && input.hasSepaMandate) return "sepa";
   const today = Date.parse(`${options.today}T00:00:00Z`);
   if ((input.lastLevel ?? 0) !== options.level - 1) return "wrongLevel";
