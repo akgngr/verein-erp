@@ -13,7 +13,7 @@ Sağ panelde sohbet eden, yalnızca izin verilen modüllerin toplu verisini okuy
 |---|---|
 | Anahtar | `ai` |
 | Tür | Eklenti |
-| Sürüm | 1.16.1 |
+| Sürüm | 1.16.2 |
 | Sayfalar | `/ayarlar/yapay-zeka` |
 
 ## Diğer modüllere erişim
@@ -40,6 +40,12 @@ Roller ve izinler **Ayarlar → Roller** ekranından değiştirilebilir; tablo k
 | Yapay zekâ asistanı | görüntüleme, düzenleme | görüntüleme | görüntüleme | görüntüleme | — | — | — | — |
 
 ## Sürüm notları
+
+### 1.16.2 — Bağımsız Gemini ve OpenRouter bağlayıcıları
+
+_2026-11-30_
+
+- **Düzeltme:** Gemini yerel generateContent protokolünü, OpenRouter kendi sohbet protokolünü kullanır; çok aşamalı araç çağrılarında sağlayıcıya özgü devam bilgileri korunur (#710).
 
 ### 1.16.1 — Gemini ve OpenRouter kimlik doğrulaması
 
@@ -83,10 +89,4 @@ _2026-11-23_
 
 - **Güvenlik:** Eski (v1) araç sözleşmesi kaldırıldı; asistan yalnız veri politikası kayıtlı v2 araçlarını yükler. Öğrenci ve veli verisi yapay zekâya yalnız sayı olarak gider.
 
-### 1.15.7 — Vergi ve hukuk danışmanlığı sınırı
-
-_2026-11-22_
-
-- **İyileştirme:** Asistan genel kuralları ve rakamları açıklar ama kişiye özel vergi veya hukuk tavsiyesi vermez; bu durumlarda vergi danışmanına ya da avukata yönlendirir ve uyarı notu ekler.
-
-Daha eski 35 herkese açık sürüm notu.
+Daha eski 36 herkese açık sürüm notu.
