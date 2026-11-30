@@ -2,6 +2,18 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security. appVersion: uygulama sürümü (isteğe bağlı).",
   "releases": [
     {
+      "version": "1.4.2",
+      "date": "2026-11-30",
+      "title": { "tr": "Kayıtlar kapandıktan sonra bilet onayı", "de": "Ticketbestätigung nach Anmeldeschluss" },
+      "changes": [
+        {
+          "type": "fix",
+          "tr": "Yeni kayıtlar kapatıldığında mevcut bilet faturalarının ödeme onayı ve e-postaları devam eder.",
+          "de": "Nach Schließung der Anmeldung werden Zahlungen und E-Mails für bereits ausgestellte Ticketrechnungen weiter verarbeitet."
+        }
+      ]
+    },
+    {
       "version": "1.4.1",
       "date": "2026-11-30",
       "title": { "tr": "İptal sonrası yeniden bilet kaydı", "de": "Erneute Ticketbuchung nach Stornierung" },

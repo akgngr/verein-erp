@@ -136,7 +136,7 @@ export async function confirmPublicRegistration(id: string, now = new Date(), ac
     if (!row || row.expiresAt <= now) return null;
     if (row.status === "AWAITING_PAYMENT" && row.invoiceId) {
       const event = await tx.event.findFirst({
-        where: { id: row.eventId, deletedAt: null, status: "PUBLISHED", publicRegistrationEnabled: true },
+        where: { id: row.eventId, deletedAt: null, status: "PUBLISHED" },
         select: { id: true },
       });
       if (!event) return null;
@@ -229,7 +229,7 @@ export async function confirmPaidEventRegistrations(now = new Date(), accounting
       where: {
         status: { in: ["AWAITING_PAYMENT", "CONFIRMED"] }, expiresAt: { gt: now }, invoiceId: { not: null },
         ...(afterId ? { id: { gt: afterId } } : {}),
-        event: { status: "PUBLISHED", deletedAt: null, publicRegistrationEnabled: true },
+        event: { status: "PUBLISHED", deletedAt: null },
       },
       orderBy: { id: "asc" }, take: 100, select: { id: true, eventId: true, status: true, invoiceId: true },
     });

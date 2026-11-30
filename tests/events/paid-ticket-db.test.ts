@@ -50,6 +50,8 @@ if (enabled && process.env.NODE_OPTIONS?.includes("--conditions=react-server")) 
       assert.equal(await checkInPublicRegistration(event.id, id, now, accounting), "invalid");
       assert.equal(await confirmPublicRegistration(id, now, accounting), "AWAITING_PAYMENT");
       const invoice = await db.accountingInvoice.findUniqueOrThrow({ where: { id: registration.invoiceId } });
+      await db.event.update({ where: { id: event.id }, data: { publicRegistrationEnabled: false } });
+      assert.equal(await requestPublicRegistration({ ...input, quotedGrossCents: 2500 }, now, accounting), null);
       await db.accountingInvoice.update({ where: { id: invoice.id }, data: { status: "PAID", paidCents: 2500, paidAt: now } });
       assert.equal(await confirmPaidEventRegistrations(now, accounting), 1);
       assert.equal(await confirmPaidEventRegistrations(now, accounting), 0);
@@ -61,6 +63,7 @@ if (enabled && process.env.NODE_OPTIONS?.includes("--conditions=react-server")) 
       assert.equal(credit.grossCents, 2500);
       assert.equal((await db.accountingInvoice.findUniqueOrThrow({ where: { id: invoice.id } })).grossCents, invoice.grossCents);
 
+      await db.event.update({ where: { id: event.id }, data: { publicRegistrationEnabled: true } });
       const secondId = await requestPublicRegistration({
         ...input, quotedGrossCents: 2500,
       }, now, accounting);
@@ -74,10 +77,12 @@ if (enabled && process.env.NODE_OPTIONS?.includes("--conditions=react-server")) 
       assert.notEqual(awaiting.invoiceId, invoice.id);
       assert.equal((await db.eventPublicRegistration.findUniqueOrThrow({ where: { id } })).invoiceId, invoice.id);
       const postponed = await db.event.update({
-        where: { id: event.id }, data: { startDate: new Date("2096-10-01T13:00:00Z") },
+        where: { id: event.id }, data: { startDate: new Date("2096-10-01T13:00:00Z"), publicRegistrationEnabled: false },
       });
       await db.$transaction((tx) => reconcilePublicRegistrationDates(tx, postponed));
       assert.ok((await db.eventPublicRegistration.findUniqueOrThrow({ where: { id: secondId } })).expiresAt > awaiting.expiresAt);
+      await db.accountingInvoice.update({ where: { id: awaiting.invoiceId }, data: { status: "PAID", paidCents: 2500, paidAt: now } });
+      assert.equal(await confirmPublicRegistration(secondId, now, accounting), "CONFIRMED");
       await db.$transaction((tx) => accounting.cancelEventTicketInvoice(tx, awaiting.invoiceId!));
       assert.equal(await confirmPaidEventRegistrations(now, accounting), 0);
       assert.equal((await db.eventPublicRegistration.findUniqueOrThrow({ where: { id: secondId } })).status, "CANCELLED");
