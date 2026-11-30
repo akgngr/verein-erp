@@ -661,6 +661,7 @@
       "OTHER": "Diğer (Sonstiges)"
     },
     "sourceType": {
+      "MEMBER_DUE_CHARGE": "Aidat ek ücreti (otomatik)",
       "MEMBER_PAYMENT": "Üyelik aidatı (otomatik)",
       "DONATION": "Bağış (otomatik)",
       "DONATION_WAIVER": "Aufwandsspende gideri (otomatik)",

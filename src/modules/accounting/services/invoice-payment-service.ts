@@ -27,6 +27,7 @@ export type InvoicePaymentInput = {
  * fatura id, sonrakiler "<id>:<n>"), ödeme satırı ve fatura toplamları güncellenir.
  */
 export async function applyInvoicePayment(tx: Prisma.TransactionClient, input: InvoicePaymentInput) {
+  await tx.$queryRaw`SELECT id FROM "AccountingInvoice" WHERE id = ${input.invoiceId} FOR UPDATE`;
   const invoice = await tx.accountingInvoice.findUnique({ where: { id: input.invoiceId } });
   if (!invoice) throw new ActionError("accounting.invoices.errors.notFound");
   if (invoice.kind !== "INVOICE" || invoice.status !== "ISSUED") throw new ActionError("accounting.invoices.errors.notPayable");

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { DUES_BILLING_CYCLES } from "../services/dues-periods";
+
 /**
  * Üye doğrulama şemaları (Verein pivotu).
  *
@@ -22,6 +24,7 @@ const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 const PHONE = /^[\d\s+()-]{7,20}$/;
 
 const baseFields = {
+  billingCycle: z.preprocess((value) => value === "INHERIT" ? null : value, z.enum(DUES_BILLING_CYCLES).nullable().optional()),
   type: z.enum(["ASIL", "ONURSAL", "FAHRI", "DESTEKCI"]),
   firstName: z
     .string()

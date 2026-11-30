@@ -1,5 +1,7 @@
 "use client";
 
+import { DUES_PERIOD_KEYS } from "@/modules/members";
+
 import { notify } from "@/shared/components/ui/notify";
 import { DateInput, Input, Label, Select, Spinner, StatusChip, TextField, Button, buttonClassName, TextLink as ActionLink } from "@/shared/components/kit";
 
@@ -84,6 +86,8 @@ export function SepaApp({
     MEMBER_DUES: defaults.year,
     COURSE_FEES: defaults.until,
   });
+  const [periodKey, setPeriodKey] = useState("ALL");
+  const sourceParam = source === "MEMBER_DUES" && periodKey !== "ALL" ? `${param.MEMBER_DUES}:${periodKey}` : param[source];
   const [collectionDate, setCollectionDate] = useState(defaults.collectionDate);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [pending, start] = useTransition();
@@ -125,6 +129,7 @@ export function SepaApp({
                   ))}
             </Select>
             {source === "MEMBER_DUES" ? (
+              <>
               <TextField
                 value={param.MEMBER_DUES}
                 onChange={(value) => {
@@ -136,6 +141,12 @@ export function SepaApp({
                 <Label>{t("year")}</Label>
                 <Input placeholder=" " inputMode="numeric" />
               </TextField>
+              <Select value={periodKey} onChange={(value) => { if (value !== null) setPeriodKey(String(value)); setPreview(null); }}>
+                <Label>{t("period")}</Label>
+                <Select.Item id="ALL" textValue={t("allPeriods")}><Label>{t("allPeriods")}</Label></Select.Item>
+                {DUES_PERIOD_KEYS.map((key) => <Select.Item id={key} key={key} textValue={key}><Label>{key}</Label></Select.Item>)}
+              </Select>
+              </>
             ) : (
               <DateInput
                 label={t("dueUntil")}
@@ -161,7 +172,7 @@ export function SepaApp({
                 start(async () => {
                   const response = await previewRunAction({
                     source,
-                    param: param[source],
+                    param: sourceParam,
                   });
                   if (!response.ok)
                     return void notify.error(translate(response.error));
@@ -249,7 +260,7 @@ export function SepaApp({
                   start(async () => {
                     const response = await createRunAction({
                       source,
-                      param: param[source],
+                      param: sourceParam,
                       collectionDate,
                       sourceKeys: null,
                     });

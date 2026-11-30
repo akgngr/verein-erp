@@ -347,11 +347,11 @@ describe("Admission fee rules and schemas (#675)", () => {
 
     const sepaRuns = readFileSync("src/modules/sepa/services/runs.ts", "utf8");
     assert.match(sepaRuns, /parseMemberDueSourceKey/);
-    assert.match(sepaRuns, /:ADMISSION/);
+    assert.match(sepaRuns, /purposeRaw === "ADMISSION"/);
 
     const bankReconcile = readFileSync("src/modules/members/services/bank-reconciliation.ts", "utf8");
     assert.match(bankReconcile, /duePurpose:\s*due\.purpose/);
-    assert.match(bankReconcile, /recalculateDueStatus\(tx,\s*due\.memberId,\s*due\.year,\s*due\.purpose\)/);
+    assert.match(bankReconcile, /recalculateDueStatus\(tx,\s*due\.memberId,\s*due\.year,\s*due\.purpose,\s*due\.periodKey\)/);
 
     const receiptPdf = readFileSync("src/modules/members/handlers/receipt-pdf.tsx", "utf8");
     assert.match(receiptPdf, /duePurpose:\s*payment\.duePurpose/);

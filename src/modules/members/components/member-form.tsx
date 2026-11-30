@@ -1,5 +1,7 @@
 "use client";
 
+import { DUES_BILLING_CYCLES } from "../services/dues-periods";
+
 import { notify } from "@/shared/components/ui/notify";
 import { Checkbox, CheckboxGroup, Description, Label, Button } from "@/shared/components/kit";
 
@@ -46,6 +48,7 @@ import { berlinToday } from "../utils";
 /** Form alanları string taşır; boş string sunucu şemasında null'a çevrilir. */
 type MemberFormValues = {
   type: string;
+  billingCycle?: string | null;
   status: string;
   firstName: string;
   lastName: string;
@@ -74,6 +77,7 @@ export type MemberEditFormData = {
   id: string;
   membershipNumber: string;
   type: string;
+  billingCycle?: string | null;
   status: string;
   firstName: string;
   lastName: string;
@@ -136,6 +140,7 @@ export function MemberForm(props: MemberFormProps) {
     ? {
         updatedAt: new Date(member.updatedAt).toISOString(),
         type: member.type,
+        billingCycle: member.billingCycle ?? "INHERIT",
         status: member.status,
         firstName: member.firstName,
         lastName: member.lastName,
@@ -172,6 +177,7 @@ export function MemberForm(props: MemberFormProps) {
       }
     : {
         type: "ASIL",
+        billingCycle: "INHERIT",
         status: "ACTIVE",
         firstName: "",
         lastName: "",
@@ -292,6 +298,15 @@ export function MemberForm(props: MemberFormProps) {
               label: t(`type.${value}`),
             }))}
             isRequired
+          />
+          <FormSelect
+            name="billingCycle"
+            label={t("types.billingCycle")}
+            control={form.control}
+            options={[
+              { value: "INHERIT", label: t("types.inheritBillingCycle") },
+              ...DUES_BILLING_CYCLES.map((value) => ({ value, label: t(`types.cycles.${value}`) })),
+            ]}
           />
           <FormSelect
             name="status"

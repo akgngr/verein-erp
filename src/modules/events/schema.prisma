@@ -21,7 +21,9 @@ model Event {
   publicRegistrationEnabled Boolean @default(false)
   publicRegistrationQuestionTr String?
   publicRegistrationQuestionDe String?
+  ticketRefundHoursBeforeStart Int?
   publicRegistrations EventPublicRegistration[]
+  ticketTypes EventTicketType[]
   attendees EventAttendee[]
 
   @@index([status])
@@ -53,9 +55,27 @@ model EventAttendee {
   @@map("events_attendees")
 }
 
+model EventTicketType {
+  id          String @id @default(uuid())
+  eventId     String
+  event       Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  name        String
+  netPriceCents Int
+  taxRate     Int @default(0)
+  capacity    Int?
+  incomeCategoryId String // accounting module category, soft reference
+  enabled     Boolean @default(true)
+  registrations EventPublicRegistration[]
+
+  @@index([eventId, enabled])
+  @@map("events_ticket_types")
+}
+
 enum EventPublicRegistrationStatus {
   PENDING
   WAITLISTED
+  AWAITING_PAYMENT
+  CANCELLED
   CONFIRMED
 }
 
@@ -65,6 +85,12 @@ model EventPublicRegistration {
   event           Event                         @relation(fields: [eventId], references: [id], onDelete: Cascade)
   attendeeId      String?                       @unique
   attendee        EventAttendee?                @relation(fields: [attendeeId], references: [id], onDelete: SetNull)
+  ticketTypeId    String?
+  ticketType      EventTicketType? @relation(fields: [ticketTypeId], references: [id], onDelete: Restrict)
+  invoiceId       String? @unique // accounting module invoice, soft reference
+  billingAddress  String?
+  quotedGrossCents Int?
+  refundHoursBeforeStart Int?
   firstName       String
   lastName        String
   email           String
@@ -77,7 +103,7 @@ model EventPublicRegistration {
   mailPending     Boolean                       @default(true)
   mailLeaseUntil  DateTime?
 
-  @@unique([eventId, email])
+  @@index([eventId, email])
   @@index([eventId, status, confirmedAt, id])
   @@index([expiresAt])
   @@index([mailPending, mailLeaseUntil])

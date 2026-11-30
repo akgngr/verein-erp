@@ -2,6 +2,33 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security. appVersion: uygulama sürümü (isteğe bağlı).",
   "releases": [
     {
+      "version": "1.4.1",
+      "date": "2026-11-30",
+      "title": { "tr": "İptal sonrası yeniden bilet kaydı", "de": "Erneute Ticketbuchung nach Stornierung" },
+      "changes": [
+        {
+          "type": "fix",
+          "tr": "Bileti iptal edilen kişi aynı e-posta adresiyle yeniden kayıt olabilir. Önceki kayıt ve faturanın bağlantısı korunur.",
+          "de": "Nach einer Stornierung ist eine erneute Anmeldung mit derselben E-Mail-Adresse möglich. Die bisherige Buchung bleibt mit ihrer Rechnung verknüpft."
+        }
+      ]
+    },
+    {
+      "version": "1.4.0",
+      "date": "2026-11-29",
+      "title": {
+        "tr": "Ücretli etkinlik biletleri",
+        "de": "Kostenpflichtige Veranstaltungstickets"
+      },
+      "changes": [
+        {
+          "type": "feature",
+          "tr": "Ücretli bilet kaydı, ödeme tamamlanana kadar onay ve QR bilet üretmez.",
+          "de": "Kostenpflichtige Tickets erhalten Bestätigung und QR-Code erst nach Zahlung."
+        }
+      ]
+    },
+    {
       "version": "1.3.0",
       "date": "2026-11-28",
       "title": {

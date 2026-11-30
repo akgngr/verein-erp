@@ -7,3 +7,5 @@ export {
 } from "./permissions";
 export { moduleConfig } from "./module.config";
 export type { MemberStats } from "./types";
+
+export { DUES_PERIOD_KEYS } from "./services/dues-periods";

@@ -4,7 +4,7 @@ import { Prisma } from "@prisma/client";
 
 import { getSepaCreditorSettings } from "@/modules/accounting/server";
 import { listDebitableCharges, recordSepaChargePayments, voidSepaChargePayment } from "@/modules/courses/server";
-import { listDebitableDues, recordSepaDuePayments, voidSepaDuePayment } from "@/modules/members/server";
+import { listDebitableDues, passOnSepaReturnFee, recordSepaDuePayments, voidSepaDuePayment } from "@/modules/members/server";
 import { getOrganizationProfile } from "@/modules/organization/server";
 import { getGuardianIdsByDebtorNumber, getGuardianMandates } from "@/modules/students/server";
 import { listUsableModuleKeys } from "@/modules/system/automation";
@@ -45,17 +45,19 @@ export async function creditorProblems(): Promise<string[]> {
   return problems;
 }
 
-/** Parses member-due SEPA sourceKey: `<memberId>:<year>` (ANNUAL) or `<memberId>:<year>:ADMISSION`. */
+/** Reads legacy yearly keys and period-specific recurring dues keys. */
 export function parseMemberDueSourceKey(sourceKey: string): {
   memberId: string;
   year: number;
   purpose: "ANNUAL" | "ADMISSION";
+  periodKey: string;
 } {
-  const [memberId, yearStr, purposeRaw] = sourceKey.split(":");
+  const [memberId, yearStr, purposeRaw, periodRaw] = sourceKey.split(":");
   return {
     memberId,
     year: Number(yearStr),
     purpose: purposeRaw === "ADMISSION" ? "ADMISSION" : "ANNUAL",
+    periodKey: purposeRaw === "ANNUAL" && periodRaw ? periodRaw : "YEAR",
   };
 }
 
@@ -71,15 +73,16 @@ export async function candidates(
   const usable = new Set(await listUsableModuleKeys());
   if (source === "MEMBER_DUES") {
     if (!usable.has("members")) return [];
-    const year = Number(param);
-    return (await listDebitableDues(year)).map((due) => {
+    const [yearText, periodKey] = param.split(":");
+    const year = Number(yearText);
+    return (await listDebitableDues(year, periodKey)).map((due) => {
       const isAdmission = due.purpose === "ADMISSION";
       const remittanceBase = isAdmission
         ? (labels.admission ? labels.admission(year) : `${labels.dues(year)} (Aufnahme)`) // i18n-ignore: SEPA fallback
-        : labels.dues(year);
+        : [labels.dues(year), due.periodKey === "YEAR" ? null : due.periodKey].filter(Boolean).join(" ");
       return {
         subject: { kind: "MEMBER" as const, subjectId: due.memberId },
-        sourceKey: isAdmission ? `${due.memberId}:${year}:ADMISSION` : `${due.memberId}:${year}`,
+        sourceKey: [due.memberId, year, ...(isAdmission ? ["ADMISSION"] : due.periodKey === "YEAR" ? [] : ["ANNUAL", due.periodKey])].join(":"),
         debtorName: due.accountHolder ?? due.name,
         label: isAdmission
           ? `${due.membershipNumber} ${due.name} · ${remittanceBase}`
@@ -303,8 +306,7 @@ export async function markCollected(id: string, collectedAt: string, actor: Acto
         run.source === "MEMBER_DUES"
           ? await recordSepaDuePayments(
               run.items.map((item) => {
-                const { memberId, year, purpose } = parseMemberDueSourceKey(item.sourceKey);
-                return { memberId, year, purpose, amountCents: item.amountCents, reference: item.endToEndId };
+                return { ...parseMemberDueSourceKey(item.sourceKey), amountCents: item.amountCents, reference: item.endToEndId };
               }),
               paidAt,
               actor,
@@ -359,8 +361,11 @@ export async function markReturned(
     if (claimed.count !== 1) return false;
 
     if (item.run.source === "MEMBER_DUES") {
-      const { memberId, year, purpose } = parseMemberDueSourceKey(item.sourceKey);
-      await voidSepaDuePayment(memberId, year, item.endToEndId, reason, actor, tx, purpose);
+      const { memberId, year, purpose, periodKey } = parseMemberDueSourceKey(item.sourceKey);
+      await voidSepaDuePayment(memberId, year, item.endToEndId, reason, actor, tx, purpose, periodKey);
+      if (input.feeCents) await passOnSepaReturnFee(tx, {
+        memberId, year, purpose, periodKey, sourceKey: item.id, amountCents: input.feeCents, actorId: actor.id,
+      });
     } else {
       await voidSepaChargePayment(item.sourceKey, item.endToEndId, reason, actor, tx);
     }

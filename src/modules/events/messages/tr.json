@@ -255,6 +255,7 @@
     }
   },
   "access": {
+    "accounting": "Ücretli etkinlik biletlerinin faturalarını oluşturur ve ödeme durumunu kontrol eder.",
     "system": "Herkese açık kayıtta Etkinlikler ve E-posta modüllerinin kullanılabilirliğini kontrol eder.",
     "mail": "Kayıt onayı, bekleme listesi ve QR giriş bağlantıları için işlem e-postaları gönderir.",
     "members": "Üyeye bağlı katılımcıların iletişim izinlerini (kampanya duyuruları) okumak için.",
@@ -262,6 +263,20 @@
   },
   "announce": "Katılımcılara duyur",
   "publicRegistration": {
+    "ticketNoRefund": "Ücretli biletlerde isteğe bağlı iade yoktur.",
+    "ticketRefundDeadline": "Bilet, etkinlikten en az {hours} saat önce iptal edilirse tam iade için iptal belgesi düzenlenir.",
+    "refundHours": "Tam iade için başlangıçtan önceki saat sınırı (boşsa iade kapalı)",
+    "invalidTicket": "Bilet türü veya fiyatı geçersiz.",
+    "netPrice": "Net bilet fiyatı",
+    "ticketCapacity": "Bilet kontenjanı",
+    "ticketTaxRate": "KDV oranı",
+    "taxPercent": "%{rate}",
+    "incomeCategory": "Gelir kategorisi",
+    "addTicket": "Bilet türü ekle",
+    "awaitingPayment": "Ödeme bekleniyor.",
+    "refreshPayment": "Ödeme durumunu kontrol et",
+    "ticketType": "Bilet türü",
+    "billingAddress": "Fatura adresi",
     "title": "Herkese açık etkinlik kaydı",
     "firstName": "Ad",
     "lastName": "Soyad",
@@ -297,6 +312,8 @@
         "subject": "Etkinlik kaydınızı onaylayın",
         "body": "Kayıt isteğinizi aşağıdaki bağlantıdan onaylayın."
       },
+      "CANCELLED": {"subject": "Etkinlik biletiniz iptal edildi", "body": "Fatura iptal belgesi oluşturuldu. Ödeme yaptıysanız iade işlemi için düzenleyiciyle iletişime geçin."},
+      "AWAITING_PAYMENT": {"subject": "Etkinlik biletinin ödemesi bekleniyor", "body": "Ödeme kaydedildikten sonra biletiniz hazırlanır."},
       "WAITLISTED": {
         "subject": "Etkinlik bekleme listesi",
         "body": "Bekleme listesindesiniz. Kaydınızı aşağıdaki bağlantıdan yönetebilirsiniz."

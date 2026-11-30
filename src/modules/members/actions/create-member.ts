@@ -69,6 +69,7 @@ export async function createMemberAction(
               sequence,
               membershipNumber,
               type: input.type,
+              billingCycle: input.billingCycle,
               status,
               firstName: input.firstName,
               lastName: input.lastName,

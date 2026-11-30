@@ -13,7 +13,7 @@ Dernekler ve küçük işletmeler için EÜR odaklı gelir-gider, fiş, fatura v
 |---|---|
 | Anahtar | `accounting` |
 | Tür | Resmî modül |
-| Sürüm | 1.29.5 |
+| Sürüm | 1.29.8 |
 | Sayfalar | `/muhasebe`, `/muhasebe/panel`, `/muhasebe/faturalar`, `/muhasebe/gelen-faturalar`, `/muhasebe/cariler`, `/muhasebe/banka`, `/muhasebe/uyelik-aktarimi`, `/muhasebe/raporlar`, `/muhasebe/vergi`, `/muhasebe/hibeler`, `/muhasebe/sepa`, `/muhasebe/butce`, `/muhasebe/ekler`, `/muhasebe/gobd`, `/muhasebe/denetim`, `/muhasebe/yil-kapanisi`, `/muhasebe/ayarlar` |
 
 ## Diğer modüllere erişim
@@ -45,6 +45,24 @@ Asistanın bu modülde kullanabildiği araçlar (bkz. [Yapay zekâ asistanı](/k
 `get_accounting_summary` · `get_bank_inbox_summary` · `get_open_items_summary` · `get_payables_summary` · `get_report_link` · `get_vat_summary`
 
 ## Sürüm notları
+
+### 1.29.8 — Ücretli etkinlik biletleri
+
+_2026-11-29_
+
+- **Yeni:** Etkinlik bileti için fatura ve ödeme durumu sunucu API'si eklendi.
+
+### 1.29.7 — Aidat ek ücretleri
+
+_2026-11-29_
+
+- **İyileştirme:** Aidat ek ücretleri banka eşleştirmesi ve muhasebe aktarımında ayrı kaynak olarak izlenir.
+
+### 1.29.6 — Banka eşleştirmede aidat dönemi
+
+_2026-11-29_
+
+- **İyileştirme:** Aidat eşleştirme seçenekleri dönemi gösterir ve açıklamadaki dönem kodunu dikkate alır.
 
 ### 1.29.5 — Ters kayıt sonrası banka hareketini yeniden açma
 
@@ -80,22 +98,4 @@ _2026-11-27_
 - **Düzeltme:** Pozitif ve negatif vergi grupları içeren gelen faturalarda (ör. indirim veya avans kesintisi satırı) ödeme artık grupların işaretlerini korur; negatif grup gidere dönüşmez ve ön vergi dağılımı belgeyle aynı kalır.
 - **Düzeltme:** KoSIT doğrulayıcısı 2 MB sınırını aşan bir yanıt döndürdüğünde doğrulama artık takılmaz; 'doğrulanamadı' sonucu döner.
 
-### 1.29.0 — Giden faturalarda yerel EPC-QR (GiroCode)
-
-_2026-11-26_
-
-- **Yeni:** IBAN tanımlı açık giden fatura PDF'lerine (ZUGFeRD dahil) dış sunucu olmadan yerel olarak üretilen SEPA EPC-QR (GiroCode) ödeme kodu eklendi (#618).
-
-### 1.28.0 — Aidat, kurs ücreti ve tek tıkla bağış banka eşleştirmesi
-
-_2026-11-26_
-
-- **Yeni:** Banka hareketleri artık açık üye aidatları, açık kurs ücretleri ve bağışlarla (mevcut veya yeni bağışçı) öneri puanlarıyla tek adımda eşleştirilip kapatılabilir (#616).
-
-### 1.27.6 — Yerel tarih alanları
-
-_2026-11-26_
-
-- **İyileştirme:** Ödeme, fatura tahsilatı ve ödeme çalıştırması tarihleri yerel biçimde (GG.AA.YYYY, 24 saat) takvimle seçilir; tarayıcıya bağlı aa/gg/yyyy biçimi kaldırıldı.
-
-Daha eski 60 herkese açık sürüm notu.
+Daha eski 63 herkese açık sürüm notu.

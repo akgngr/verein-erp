@@ -19,6 +19,9 @@ export async function listMemberTypeConfigs(): Promise<MemberTypeConfigRow[]> {
   let configs: Array<{
     type: MembershipType;
     annualDue: Prisma.Decimal | null;
+    billingCycle: MemberTypeConfigRow["billingCycle"];
+    reminderFeeCents: number[];
+    passOnReturnFees: boolean;
     proRata: boolean;
     admissionFeeCents: number | null;
     isActive: boolean;
@@ -48,6 +51,9 @@ export async function listMemberTypeConfigs(): Promise<MemberTypeConfigRow[]> {
       type: value,
       annualDueCents:
         config && config.annualDue !== null ? decimalToCents(config.annualDue) : null,
+      billingCycle: config?.billingCycle ?? "YEARLY",
+      reminderFeeCents: config?.reminderFeeCents ?? [0, 0, 0],
+      passOnReturnFees: config?.passOnReturnFees ?? false,
       proRata: config?.proRata ?? false,
       admissionFeeCents: config?.admissionFeeCents ?? null,
       isActive: config?.isActive ?? true,

@@ -13,6 +13,7 @@ export type MatchMemberDue = {
   dueId: string;
   memberId: string;
   year: number;
+  periodKey?: string;
   membershipNumber: string;
   name: string;
   openCents: number;
@@ -238,6 +239,7 @@ export function suggestMatches(
       }
       if (score > 0 && text.includes(String(due.year))) {
         score += 5;
+        if (due.periodKey && due.periodKey !== "YEAR" && tokens(text).has(due.periodKey.toLowerCase())) score += 10;
       }
       // Require strong identifier (memberNumber/IBAN) or exact amount + name match to avoid noise.
       const hasStrongId = reasons.includes("memberNumber") || reasons.includes("iban");

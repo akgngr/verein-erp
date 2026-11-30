@@ -29,6 +29,7 @@ export async function voidPaymentAction(input: unknown): Promise<ActionResult> {
         include: { member: { select: { membershipNumber: true } } },
       });
       if (!payment) throw new ActionError("members.errors.paymentNotFound");
+      if (payment.chargeSettlementSourceKey) throw new ActionError("members.errors.voidSplitSettlementAtSource");
       if (payment.voidedAt) throw new ActionError("members.errors.paymentAlreadyVoided");
 
       const voidedAt = new Date();
@@ -46,7 +47,7 @@ export async function voidPaymentAction(input: unknown): Promise<ActionResult> {
             voidReason: input.reason,
           },
         });
-        await recalculateDueStatus(tx, payment.memberId, payment.dueYear, payment.duePurpose);
+        await recalculateDueStatus(tx, payment.memberId, payment.dueYear, payment.duePurpose, payment.duePeriodKey);
         return row;
       });
 

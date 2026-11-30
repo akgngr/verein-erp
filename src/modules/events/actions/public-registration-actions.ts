@@ -19,10 +19,13 @@ const registration = z.object({
   firstName: z.string().trim().min(1).max(100),
   lastName: z.string().trim().min(1).max(100),
   email: z.email().max(254),
+  ticketTypeId: z.uuid().optional(),
+  quotedGrossCents: z.coerce.number().int().positive().optional(),
+  billingAddress: z.string().trim().min(3).max(500).optional(),
   answer: z.string().trim().max(250).optional(),
 });
-const intent = z.enum(["confirm", "manage"]);
-type State = "idle" | "submitted" | "invalid" | "rateLimited" | "unavailable" | "confirmed" | "waitlisted" | "removed";
+const intent = z.enum(["confirm", "manage", "refresh-payment"]);
+type State = "idle" | "submitted" | "invalid" | "rateLimited" | "unavailable" | "confirmed" | "waitlisted" | "awaitingPayment" | "removed";
 
 async function limitPublicAction(kind: string) {
   const h = await headers();
@@ -38,6 +41,9 @@ export async function registerForPublicEvent(_previous: State, data: FormData): 
     firstName: data.get("firstName"),
     lastName: data.get("lastName"),
     email: String(data.get("email") ?? "").trim(),
+    ticketTypeId: data.get("ticketTypeId") || undefined,
+    quotedGrossCents: data.get("quotedGrossCents") || undefined,
+    billingAddress: data.get("billingAddress") || undefined,
     answer: data.get("answer") ?? undefined,
   });
   if (!parsed.success) return "invalid";
@@ -56,11 +62,17 @@ export async function managePublicEventRegistration(_previous: State, data: Form
   const purpose = intent.safeParse(data.get("intent"));
   const token = data.get("token");
   if (!purpose.success || typeof token !== "string" || token.length > 150) return "invalid";
-  const id = readEventRegistrationToken(getEnv().AUTH_SECRET, token, purpose.data);
+  const id = readEventRegistrationToken(getEnv().AUTH_SECRET, token, purpose.data === "refresh-payment" ? "manage" : purpose.data);
   if (!id || (await getModuleAvailability("events")) !== "available") return "invalid";
-  if (purpose.data === "manage") return await erasePublicRegistration(id) ? "removed" : "invalid";
-  const status = await confirmPublicRegistration(id);
+  if (purpose.data === "manage") {
+    const removed = await erasePublicRegistration(id).catch(() => false);
+    if (removed) await sendPublicRegistrationMail(id).catch(() => false);
+    return removed ? "removed" : "invalid";
+  }
+  const status = await confirmPublicRegistration(id).catch(() => null);
   if (!status) return "invalid";
   await sendPublicRegistrationMail(id).catch(() => false);
-  return status === "CONFIRMED" ? "confirmed" : "waitlisted";
+  if (status === "CANCELLED") return "removed";
+  if (status === "CONFIRMED") return "confirmed";
+  return status === "AWAITING_PAYMENT" ? "awaitingPayment" : "waitlisted";
 }

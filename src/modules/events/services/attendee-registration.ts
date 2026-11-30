@@ -61,7 +61,8 @@ export async function registerAttendee(
     if (input.memberId && active.some((attendee) => attendee.memberId === input.memberId)) {
       return { ok: false, reason: "alreadyRegistered" } as const;
     }
-    if (status !== "CANCELLED" && event.capacity !== null && active.length >= event.capacity) {
+    if (status !== "CANCELLED" && event.capacity !== null &&
+      active.length + await tx.eventPublicRegistration.count({ where: { eventId: input.eventId, status: "AWAITING_PAYMENT" } }) >= event.capacity) {
       return { ok: false, reason: "full" } as const;
     }
 
@@ -108,7 +109,8 @@ export async function changeAttendeeStatus(
       if (attendee.memberId && active.some((other) => other.memberId === attendee.memberId)) {
         return { ok: false, reason: "alreadyRegistered" } as const;
       }
-      if (attendee.event.capacity !== null && active.length >= attendee.event.capacity) {
+      if (attendee.event.capacity !== null &&
+        active.length + await tx.eventPublicRegistration.count({ where: { eventId: attendee.eventId, status: "AWAITING_PAYMENT" } }) >= attendee.event.capacity) {
         return { ok: false, reason: "full" } as const;
       }
     }
