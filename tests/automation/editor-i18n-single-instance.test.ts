@@ -5,6 +5,7 @@ import path from "node:path";
 import { describe, it } from "node:test";
 
 import i18next from "i18next";
+import { gte } from "semver";
 
 import { applyEditorLocale } from "@/modules/automation/editor/sdk-i18n";
 
@@ -26,7 +27,12 @@ describe("workflow editor i18next (#602)", () => {
   it("the lockfile pins a single, patched i18next version", () => {
     const lock = fs.readFileSync(path.join(root, "pnpm-lock.yaml"), "utf8");
     const versions = new Set([...lock.matchAll(/^ {2}i18next@(\d+\.\d+\.\d+)/gm)].map((m) => m[1]));
-    assert.deepEqual([...versions], ["26.3.4"]);
+    const manifest = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")) as {
+      dependencies: { i18next: string };
+    };
+    const expected = manifest.dependencies.i18next;
+    assert.ok(gte(expected, "26.3.4"));
+    assert.deepEqual([...versions], [expected]);
   });
 
   it("editor strings registered by the app are served by the shared instance", async () => {

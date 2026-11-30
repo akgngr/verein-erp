@@ -661,6 +661,7 @@
       "OTHER": "Sonstiges"
     },
     "sourceType": {
+      "MEMBER_DUE_CHARGE": "Beitragsgebühr (automatisch)",
       "MEMBER_PAYMENT": "Mitgliedsbeitrag (automatisch)",
       "DONATION": "Spende (automatisch)",
       "DONATION_WAIVER": "Aufwandsspende – Aufwand (automatisch)",

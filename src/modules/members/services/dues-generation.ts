@@ -1,9 +1,12 @@
 import "server-only";
 
+import type { DuesBillingCycle, Prisma } from "@prisma/client";
+
 import { centsToDecimalString } from "@/shared/money";
 import { getDb } from "@/shared/db";
 
 import { decimalToCents } from "./dues-calculation";
+import { DUES_BILLING_CYCLES, calculatePeriodDueCents, listDuesPeriods } from "./dues-periods";
 import { calculateProRataDueCents } from "./pro-rata";
 
 /**
@@ -47,166 +50,123 @@ function candidateWhere(year: number) {
   };
 }
 
-/** Üretim öncesi önizleme (yazma yok) — toplu üretim ile AYNI kurallar. */
-export async function getDuesGenerationPreview(
+async function loadGenerationPlan(
+  db: Prisma.TransactionClient,
   year: number,
-): Promise<DuesGenerationPreview> {
-  const db = getDb();
-
-  const [configs, existing, candidates] = await Promise.all([
+  periodKey?: string,
+) {
+  const [configs, existing, candidates, existingPayments] = await Promise.all([
     db.membershipTypeConfig.findMany(),
-    db.memberDue.findMany({ where: { year, purpose: "ANNUAL" }, select: { memberId: true } }),
+    db.memberDue.findMany({ where: { year, purpose: "ANNUAL" }, select: { memberId: true, periodKey: true } }),
     db.member.findMany({
       where: candidateWhere(year),
-      select: { id: true, type: true, status: true, joinDate: true, exitDate: true },
+      select: { id: true, type: true, status: true, joinDate: true, exitDate: true, billingCycle: true },
+    }),
+    db.memberPayment.findMany({
+      where: { dueYear: year, duePurpose: "ANNUAL", voidedAt: null },
+      select: { memberId: true, duePeriodKey: true },
+      distinct: ["memberId", "duePeriodKey"],
     }),
   ]);
-
-  return summarize(year, configs, existing, candidates);
-}
-
-type ConfigRow = {
-  type: "ASIL" | "ONURSAL" | "FAHRI" | "DESTEKCI";
-  annualDue: unknown;
-  proRata: boolean;
-};
-type CandidateRow = {
-  id: string;
-  type: "ASIL" | "ONURSAL" | "FAHRI" | "DESTEKCI";
-  status: "ACTIVE" | "PASSIVE" | "RESIGNED" | "DECEASED";
-  joinDate: Date;
-  exitDate: Date | null;
-};
-
-function resolveCandidateAmount(
-  year: number,
-  candidate: CandidateRow,
-  configByType: Map<string, { annualCents: number; proRata: boolean }>,
-): { eligible: boolean; noAmount: boolean; amountCents: number } {
-  const config = configByType.get(candidate.type);
-  const annualCents = config?.annualCents ?? 0;
-  const proRata = config?.proRata ?? false;
-
-  // Preserve exact pre-#675 behavior: RESIGNED members are only considered when proRata is enabled.
-  if (candidate.status !== "ACTIVE" && !proRata) {
-    return { eligible: false, noAmount: false, amountCents: 0 };
-  }
-  if (!(annualCents > 0)) {
-    return { eligible: false, noAmount: true, amountCents: 0 };
+  const configByType = new Map(configs.map((config) => [config.type, config]));
+  const existingKeys = new Map<string, Set<string>>();
+  for (const row of existing) {
+    const keys = existingKeys.get(row.memberId) ?? new Set<string>();
+    keys.add(row.periodKey);
+    existingKeys.set(row.memberId, keys);
   }
 
-  const calc = calculateProRataDueCents({
-    annualAmountCents: annualCents,
-    year,
-    joinDate: candidate.joinDate,
-    exitDate: candidate.exitDate,
-    proRata,
-  });
-
-  if (!(calc.amountCents > 0)) {
-    return { eligible: false, noAmount: false, amountCents: 0 };
+  const paidKeys = new Map<string, Set<string>>();
+  for (const payment of existingPayments) {
+    const keys = paidKeys.get(payment.memberId) ?? new Set<string>();
+    keys.add(payment.duePeriodKey);
+    paidKeys.set(payment.memberId, keys);
   }
-  return { eligible: true, noAmount: false, amountCents: calc.amountCents };
-}
 
-function buildConfigMap(configs: ConfigRow[]) {
-  const map = new Map<string, { annualCents: number; proRata: boolean }>();
-  for (const config of configs) {
-    map.set(config.type, {
-      annualCents: decimalToCents(config.annualDue as never),
-      proRata: Boolean(config.proRata),
-    });
-  }
-  return map;
-}
-
-function summarize(
-  year: number,
-  configs: ConfigRow[],
-  existing: Array<{ memberId: string }>,
-  candidates: CandidateRow[],
-): DuesGenerationPreview {
-  const configByType = buildConfigMap(configs);
-  const existingIds = new Set(existing.map((row) => row.memberId));
-
-  let eligibleCount = 0;
-  let totalAmountCents = 0;
+  const rows: { memberId: string; periodKey: string; endMonth: number; amountCents: number }[] = [];
   let skippedNoAmountCount = 0;
   let skippedExistingCount = 0;
-
-  for (const candidate of candidates) {
-    const config = configByType.get(candidate.type);
-    if (candidate.status !== "ACTIVE" && !config?.proRata) continue;
-
-    if (existingIds.has(candidate.id)) {
+  for (const member of candidates) {
+    const config = configByType.get(member.type);
+    const proRata = config?.proRata ?? false;
+    if (member.status !== "ACTIVE" && !proRata) continue;
+    const annualCents = decimalToCents(config?.annualDue);
+    const billed = existingKeys.get(member.id);
+    const recordedKeys = [...(billed ?? []), ...(paidKeys.get(member.id) ?? [])];
+    // Finish an already billed year in its original cycle even after its settings change.
+    const configuredCycle: DuesBillingCycle = member.billingCycle ?? config?.billingCycle ?? "YEARLY";
+    const cycle = recordedKeys.length
+      ? DUES_BILLING_CYCLES.find((option) => {
+          const keys = new Set(listDuesPeriods(option).map((period) => period.key));
+          return recordedKeys.every((key) => keys.has(key));
+        })
+      : configuredCycle;
+    if (!cycle) {
       skippedExistingCount += 1;
       continue;
     }
+    const selected = listDuesPeriods(cycle).filter((period) => !periodKey || period.key === periodKey);
+    if (!selected.length) continue;
 
-    const resolved = resolveCandidateAmount(year, candidate, configByType);
-    if (resolved.noAmount) {
+    if (annualCents <= 0) {
       skippedNoAmountCount += 1;
       continue;
     }
-    if (!resolved.eligible) continue;
 
-    eligibleCount += 1;
-    totalAmountCents += resolved.amountCents;
+    for (const period of selected) {
+      if (billed?.has(period.key)) {
+        skippedExistingCount += 1;
+        continue;
+      }
+      const amountCents = cycle === "YEARLY"
+        ? calculateProRataDueCents({ annualAmountCents: annualCents, year, ...member, proRata }).amountCents
+        : calculatePeriodDueCents({ annualCents, year, period, ...member, proRata });
+      if (amountCents > 0) {
+        rows.push({ memberId: member.id, periodKey: period.key, endMonth: period.endMonth, amountCents });
+      }
+    }
   }
-
-  return { year, eligibleCount, totalAmountCents, skippedNoAmountCount, skippedExistingCount };
+  return { rows, skippedNoAmountCount, skippedExistingCount };
 }
 
-/**
- * Toplu üretim: transaction içinde aynı uygunluk kuralları; @@unique([memberId,
- * year, purpose]) yarışı da kısıtla garanti edilir. Uygunluk sorguları transaction
- * içinde yeniden çalıştırılır (önizleme ile sonuç arası değişiklik emniyeti).
- */
+export async function getDuesGenerationPreview(year: number, periodKey?: string): Promise<DuesGenerationPreview> {
+  const { rows, ...skipped } = await loadGenerationPlan(getDb(), year, periodKey);
+  return {
+    year,
+    eligibleCount: rows.length,
+    totalAmountCents: rows.reduce((total, row) => total + row.amountCents, 0),
+    ...skipped,
+  };
+}
+
 export async function generateDues(args: {
   year: number;
   dueDate: Date;
+  periodKey?: string;
   userId: string;
   userLabel: string;
 }): Promise<{ created: number; totalAmountCents: number }> {
-  const db = getDb();
-
-  return db.$transaction(async (tx) => {
-    const [configs, existing, candidates] = await Promise.all([
-      tx.membershipTypeConfig.findMany(),
-      tx.memberDue.findMany({ where: { year: args.year, purpose: "ANNUAL" }, select: { memberId: true } }),
-      tx.member.findMany({
-        where: candidateWhere(args.year),
-        select: { id: true, type: true, status: true, joinDate: true, exitDate: true },
-      }),
-    ]);
-
-    const configByType = buildConfigMap(configs);
-    const existingIds = new Set(existing.map((row) => row.memberId));
-
-    let created = 0;
-    let totalAmountCents = 0;
-
-    for (const candidate of candidates) {
-      if (existingIds.has(candidate.id)) continue;
-      const resolved = resolveCandidateAmount(args.year, candidate, configByType);
-      if (!resolved.eligible) continue;
-
-      await tx.memberDue.create({
-        data: {
-          memberId: candidate.id,
-          year: args.year,
-          purpose: "ANNUAL",
-          amountDue: centsToDecimalString(resolved.amountCents),
-          dueDate: args.dueDate,
-          status: "OPEN",
-          createdById: args.userId,
-          createdByLabel: args.userLabel,
-        },
-      });
-      created += 1;
-      totalAmountCents += resolved.amountCents;
-    }
-
-    return { created, totalAmountCents };
+  return getDb().$transaction(async (tx) => {
+    const { rows } = await loadGenerationPlan(tx, args.year, args.periodKey);
+    const created = await tx.memberDue.createManyAndReturn({
+      data: rows.map((row) => ({
+        memberId: row.memberId,
+        year: args.year,
+        purpose: "ANNUAL",
+        periodKey: row.periodKey,
+        amountDue: centsToDecimalString(row.amountCents),
+        dueDate: row.periodKey === "YEAR" || args.periodKey
+          ? args.dueDate
+          : new Date(Date.UTC(args.year, row.endMonth + 1, 0)),
+        createdById: args.userId,
+        createdByLabel: args.userLabel,
+      })),
+      select: { amountDue: true },
+      skipDuplicates: true,
+    });
+    return {
+      created: created.length,
+      totalAmountCents: created.reduce((total, row) => total + decimalToCents(row.amountDue), 0),
+    };
   });
 }

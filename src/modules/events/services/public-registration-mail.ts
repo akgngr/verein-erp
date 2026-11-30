@@ -1,5 +1,7 @@
 import "server-only";
 
+import type { Prisma } from "@prisma/client";
+
 import { isMailConfigured, sendMail } from "@/modules/mail/server";
 import { getModuleAvailability } from "@/modules/system/automation";
 import { getDb } from "@/shared/db";
@@ -8,6 +10,11 @@ import { getEnv } from "@/shared/env";
 import de from "../messages/de.json";
 import tr from "../messages/tr.json";
 import { createEventRegistrationToken } from "./public-registration-token";
+
+const deliverableRegistration = {
+  event: { deletedAt: null, status: "PUBLISHED" },
+  AND: [{ OR: [{ invoiceId: { not: null } }, { event: { publicRegistrationEnabled: true } }] }],
+} satisfies Prisma.EventPublicRegistrationWhereInput;
 
 export async function canSendPublicRegistrationMail() {
   return Boolean(getEnv().APP_URL) && (await getModuleAvailability("mail")) === "available" && await isMailConfigured();
@@ -20,7 +27,7 @@ export async function sendPublicRegistrationMail(id: string, now = new Date()): 
   const lease = new Date(now.getTime() + 5 * 60_000);
   const claimed = await db.eventPublicRegistration.updateMany({
     where: {
-      id, mailPending: true, expiresAt: { gt: now },
+      ...deliverableRegistration, id, mailPending: true, expiresAt: { gt: now },
       OR: [{ mailLeaseUntil: null }, { mailLeaseUntil: { lte: now } }],
     },
     data: { mailLeaseUntil: lease },
@@ -30,8 +37,8 @@ export async function sendPublicRegistrationMail(id: string, now = new Date()): 
   let delivered = false;
   try {
     const row = await db.eventPublicRegistration.findFirst({
-      where: { id, mailLeaseUntil: lease, event: { deletedAt: null, status: "PUBLISHED", publicRegistrationEnabled: true } },
-      select: { email: true, locale: true, status: true, expiresAt: true, eventId: true },
+      where: { ...deliverableRegistration, id, mailLeaseUntil: lease },
+      select: { email: true, locale: true, status: true, expiresAt: true, eventId: true, invoiceId: true },
     });
     if (!row) return false;
     const locale = row.locale === "tr" ? tr : de;
@@ -47,10 +54,15 @@ export async function sendPublicRegistrationMail(id: string, now = new Date()): 
       remove.searchParams.set("manage", createEventRegistrationToken(secret, "manage", id, row.expiresAt));
       links.push(`${locale.publicRegistration.remove}: ${remove}`);
     }
+    const invoiceAttachment = row.status === "AWAITING_PAYMENT" && row.invoiceId
+      ? await (await import("@/modules/accounting/server")).renderEventTicketInvoiceForMail(row.invoiceId, row.email, row.locale === "tr" ? "tr" : "de")
+      : null;
+    if (row.status === "AWAITING_PAYMENT" && !invoiceAttachment) return false;
     const result = await sendMail({
       to: row.email,
       subject: copy.subject,
       text: `${copy.body}\n\n${links.join("\n\n")}`,
+      ...(invoiceAttachment ? { attachments: [invoiceAttachment] } : {}),
       context: { module: "events", redactLog: true },
     });
     delivered = result.ok;
@@ -68,9 +80,8 @@ export async function sendPublicRegistrationMail(id: string, now = new Date()): 
 export async function retryPublicRegistrationMail(now = new Date()) {
   const pending = await getDb().eventPublicRegistration.findMany({
     where: {
-      mailPending: true, expiresAt: { gt: now },
+      ...deliverableRegistration, mailPending: true, expiresAt: { gt: now },
       OR: [{ mailLeaseUntil: null }, { mailLeaseUntil: { lte: now } }],
-      event: { deletedAt: null, status: "PUBLISHED", publicRegistrationEnabled: true },
     },
     orderBy: [{ mailLeaseUntil: { sort: "asc", nulls: "first" } }, { createdAt: "asc" }, { id: "asc" }], take: 25, select: { id: true },
   });

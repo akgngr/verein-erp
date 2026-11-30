@@ -1,4 +1,5 @@
 import type {
+  DuesBillingCycle,
   MemberDuePurpose,
   MemberDueStatus,
   MemberStatus,
@@ -53,6 +54,7 @@ export type MemberDetail = {
   id: string;
   membershipNumber: string;
   type: MembershipType;
+  billingCycle: DuesBillingCycle | null;
   status: MemberStatus;
   firstName: string;
   lastName: string;
@@ -94,6 +96,7 @@ export type PaymentRow = {
   receiptNumber: string;
   dueYear: number;
   duePurpose: MemberDuePurpose;
+  duePeriodKey?: string;
   amountCents: number;
   method: PaymentMethod;
   /** YYYY-MM-DD */
@@ -116,9 +119,11 @@ export type MemberStats = {
 
 /** Üye detay aidat satırı (DuesPanel). */
 export type DueRow = {
+  charges?: { id: string; kind: "REMINDER_FEE" | "RETURN_FEE"; amountCents: number; paid: boolean }[];
   id: string;
   year: number;
   purpose: MemberDuePurpose;
+  periodKey?: string;
   amountDueCents: number;
   paidCents: number;
   remainingCents: number;
@@ -139,6 +144,7 @@ export type DuesReportRow = {
   type: MembershipType;
   year: number;
   purpose: MemberDuePurpose;
+  periodKey?: string;
   amountDueCents: number;
   paidCents: number;
   remainingCents: number;
@@ -167,6 +173,9 @@ export type DuesStats = {
 
 /** Üyelik türü konfigürasyon satırı (türler ekranı). */
 export type MemberTypeConfigRow = {
+  reminderFeeCents: number[];
+  passOnReturnFees: boolean;
+  billingCycle: DuesBillingCycle;
   type: MembershipType;
   /** null = henüz belirlenmedi (aidat üretimi bu türü atlar). */
   annualDueCents: number | null;

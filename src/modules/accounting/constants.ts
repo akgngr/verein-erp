@@ -70,7 +70,7 @@ export const PAYMENT_METHOD_ACCOUNT: Record<
 };
 
 /** Kaynak etiketleri — fiş listesi/detay "Kaynak" kolonu (§ 6). */
-export const SOURCE_TYPE_VALUES = ["MEMBER_PAYMENT", "DONATION", "DONATION_WAIVER", "COURSE_FEE"] as const;
+export const SOURCE_TYPE_VALUES = ["MEMBER_PAYMENT", "MEMBER_DUE_CHARGE", "DONATION", "DONATION_WAIVER", "COURSE_FEE"] as const;
 
 /** Fatura numarası önekleri (tür başına ayrı sıra). */
 export const INVOICE_NUMBER_PREFIX = { INVOICE: "R", PROFORMA: "PF", QUOTE: "AN", CREDIT_NOTE: "ST" } as const;

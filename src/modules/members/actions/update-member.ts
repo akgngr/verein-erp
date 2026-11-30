@@ -89,6 +89,7 @@ export async function updateMemberAction(
         where: { id: member.id },
         data: {
           type: input.type,
+          billingCycle: input.billingCycle,
           status: input.status,
           firstName: input.firstName,
           lastName: input.lastName,

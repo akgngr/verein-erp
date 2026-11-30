@@ -74,6 +74,9 @@ export async function updateMembershipTypeConfigAction(
         where: { type: input.type },
         update: {
           annualDue: annualDueCents === null ? null : centsToDecimalString(annualDueCents),
+          reminderFeeCents: input.reminderFeeCents,
+          passOnReturnFees: input.passOnReturnFees,
+          billingCycle: input.billingCycle,
           proRata: input.proRata,
           admissionFeeCents,
           isActive: input.isActive,
@@ -81,6 +84,9 @@ export async function updateMembershipTypeConfigAction(
         create: {
           type: input.type,
           annualDue: annualDueCents === null ? null : centsToDecimalString(annualDueCents),
+          reminderFeeCents: input.reminderFeeCents,
+          passOnReturnFees: input.passOnReturnFees,
+          billingCycle: input.billingCycle,
           proRata: input.proRata,
           admissionFeeCents,
           isActive: input.isActive,
@@ -94,6 +100,8 @@ export async function updateMembershipTypeConfigAction(
         before: before
           ? {
               annualDueCents: before.annualDue === null ? null : Number(before.annualDue.mul(100).toFixed(0)),
+              reminderFeeCents: before.reminderFeeCents,
+              passOnReturnFees: before.passOnReturnFees,
               proRata: before.proRata,
               admissionFeeCents: before.admissionFeeCents,
               isActive: before.isActive,
@@ -101,6 +109,9 @@ export async function updateMembershipTypeConfigAction(
           : null,
         after: {
           annualDueCents,
+          reminderFeeCents: input.reminderFeeCents,
+          passOnReturnFees: input.passOnReturnFees,
+          billingCycle: input.billingCycle,
           proRata: input.proRata,
           admissionFeeCents,
           isActive: input.isActive,

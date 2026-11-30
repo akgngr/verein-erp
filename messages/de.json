@@ -1073,6 +1073,7 @@
         "OTHER": "Sonstiges"
       },
       "sourceType": {
+        "MEMBER_DUE_CHARGE": "Beitragsgebühr (automatisch)",
         "MEMBER_PAYMENT": "Mitgliedsbeitrag (automatisch)",
         "DONATION": "Spende (automatisch)",
         "DONATION_WAIVER": "Aufwandsspende – Aufwand (automatisch)",
@@ -5666,6 +5667,7 @@
       }
     },
     "access": {
+      "accounting": "Erstellt Rechnungen für kostenpflichtige Tickets und prüft den Zahlungsstatus.",
       "system": "Prüft für öffentliche Anmeldungen, ob Veranstaltungen und E-Mail verfügbar sind.",
       "mail": "Versendet Bestätigungs-, Wartelisten- und QR-Einlasslinks per E-Mail.",
       "members": "Um Kommunikationseinwilligungen mitgliedsverknüpfter Teilnehmender (Kampagnen) zu lesen.",
@@ -5673,6 +5675,20 @@
     },
     "announce": "Teilnehmende benachrichtigen",
     "publicRegistration": {
+      "ticketNoRefund": "Für kostenpflichtige Tickets ist keine freiwillige Erstattung vorgesehen.",
+      "ticketRefundDeadline": "Bei einer Stornierung mindestens {hours} Stunden vor Beginn wird ein Beleg für die volle Erstattung erstellt.",
+      "refundHours": "Frist für volle Erstattung in Stunden vor Beginn (leer: keine Erstattung)",
+      "invalidTicket": "Ungültige Ticketart oder ungültiger Preis.",
+      "netPrice": "Ticketpreis netto",
+      "ticketCapacity": "Ticketkontingent",
+      "ticketTaxRate": "Umsatzsteuersatz",
+      "taxPercent": "{rate} %",
+      "incomeCategory": "Einnahmekategorie",
+      "addTicket": "Ticketart hinzufügen",
+      "awaitingPayment": "Die Zahlung steht noch aus.",
+      "refreshPayment": "Zahlungsstatus prüfen",
+      "ticketType": "Ticketart",
+      "billingAddress": "Rechnungsadresse",
       "title": "Öffentliche Veranstaltungsanmeldung",
       "firstName": "Vorname",
       "lastName": "Nachname",
@@ -5707,6 +5723,14 @@
         "PENDING": {
           "subject": "Veranstaltungsanmeldung bestätigen",
           "body": "Bestätigen Sie Ihre Anmeldung über den folgenden Link."
+        },
+        "CANCELLED": {
+          "subject": "Ihr Veranstaltungsticket wurde storniert",
+          "body": "Ein Stornobeleg wurde erstellt. Falls Sie bezahlt haben, wenden Sie sich für die Erstattung an den Veranstalter."
+        },
+        "AWAITING_PAYMENT": {
+          "subject": "Zahlung für Veranstaltungsticket ausstehend",
+          "body": "Ihr Ticket wird nach der Buchung der Zahlung erstellt."
         },
         "WAITLISTED": {
           "subject": "Warteliste für die Veranstaltung",
@@ -8023,6 +8047,7 @@
         "OTHER": "Sonstige"
       },
       "form": {
+        "period": "Beitragszeitraum",
         "title": "Neuer Mitgliedsbeitrag",
         "dueYear": "Beitragsjahr",
         "duePurpose": "Beitragsart",
@@ -8092,6 +8117,8 @@
         "title": "Anzahlen"
       },
       "generate": {
+        "period": "Beitragszeitraum",
+        "allPeriods": "Alle Zeiträume",
         "open": "Beiträge erstellen",
         "title": "Beiträge stapelweise erstellen",
         "description": "Für das gewählte Jahr werden für geeignete aktive Mitglieder einzelne Beitragszeilen erstellt. Zuerst mit „Prüfen“ eine Vorschau ansehen; ein erneutes Ausführen erzeugt keine doppelten Zeilen.",
@@ -8107,6 +8134,12 @@
         "toastCreated": "{count} Beitragszeilen erstellt."
       },
       "panel": {
+        "voidCharge": "Gebühr stornieren",
+        "voidChargeReason": "Stornierungsgrund",
+        "charge": {
+          "REMINDER_FEE": "Mahngebühr",
+          "RETURN_FEE": "Rücklastschriftgebühr"
+        },
         "title": "Beitragszeilen",
         "add": "Beitrag hinzufügen",
         "addTitle": "Beitragszeile hinzufügen",
@@ -8164,6 +8197,17 @@
       }
     },
     "types": {
+      "reminderFee": "Gebühr für Mahnstufe {level}",
+      "passOnReturnFees": "SEPA-Rücklastschriftgebühr weiterberechnen",
+      "reminderFeeInvalid": "Geben Sie eine gültige Gebühr ein.",
+      "billingCycle": "Beitragsrhythmus",
+      "inheritBillingCycle": "Einstellung der Mitgliedsart",
+      "cycles": {
+        "YEARLY": "Jährlich",
+        "HALF_YEARLY": "Halbjährlich",
+        "QUARTERLY": "Vierteljährlich",
+        "MONTHLY": "Monatlich"
+      },
       "title": "Mitgliedsarten",
       "description": "Jährliche Beitragssätze, Pro-rata-Berechnung, Aufnahmegebühr und Verfügbarkeit. Arten können nicht hinzugefügt oder entfernt werden; eine inaktive Art wird nur bei neuen Mitgliedern ausgeblendet.",
       "backToMembers": "Zurück zu den Mitgliedern",
@@ -8244,7 +8288,10 @@
       "duesBelowPaid": "Der Beitrag darf nicht unter den bereits gezahlten Betrag gesenkt werden.",
       "duesWaiveWithPayments": "Eine Beitragszeile mit Zahlungen kann nicht befreit werden.",
       "paymentNotFound": "Zahlung nicht gefunden.",
+      "voidSplitSettlementAtSource": "Machen Sie die Zahlung mit Gebühren über den Bankabgleich oder den SEPA-Lauf rückgängig.",
       "paymentAlreadyVoided": "Diese Zahlung wurde bereits storniert.",
+      "dueChargeCannotVoid": "Die Gebühr wurde bezahlt, bereits storniert oder nicht gefunden.",
+      "dueHasCharges": "Ein Beitrag mit Gebührenbuchungen kann nicht gelöscht werden.",
       "dueHasPayments": "Beitragszeilen mit Zahlungen können nicht gelöscht werden. Stornieren Sie zuerst die Zahlungen.",
       "importMissingColumns": "Pflichtspalten fehlen (Ad, Soyad, Üyelik Türü, Üyelik Başlangıç Tarihi). Bitte die Vorlage herunterladen und ausfüllen.",
       "dataExportMissing": "Mitglied nicht gefunden oder Daten gelöscht.",
@@ -8283,6 +8330,7 @@
       "description": "Bestehende Einträge mit gleicher E-Mail oder Name/Geburtsdatum: {matches}. Klicken Sie erneut auf Speichern, um trotzdem anzulegen."
     },
     "validation": {
+      "dueChargeReason": "Der Stornierungsgrund muss mindestens 3 Zeichen enthalten.",
       "yearMinPrev": "Das Jahr darf höchstens das Vorjahr sein.",
       "yearMaxNext": "Das Jahr darf höchstens das nächste Jahr sein.",
       "dueDateRequired": "Das Fälligkeitsdatum ist erforderlich.",
@@ -9718,6 +9766,8 @@
     }
   },
   "sepa": {
+    "period": "Beitragszeitraum",
+    "allPeriods": "Alle Zeiträume",
     "module": {
       "label": "SEPA-Lastschrift",
       "description": "Einzug von Mitgliedsbeiträgen und Kursgebühren per SEPA-Lastschrift (pain.008)."

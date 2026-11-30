@@ -2,6 +2,48 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security. appVersion: uygulama sürümü (isteğe bağlı).",
   "releases": [
     {
+      "version": "1.19.4",
+      "date": "2026-11-30",
+      "title": { "tr": "Açık aidat ek ücreti hatırlatmaları", "de": "Mahnungen für offene Beitragsgebühren" },
+      "changes": [
+        {
+          "type": "fix",
+          "tr": "Aidat anaparası ödenmiş olsa da açık ek ücretler hatırlatma hesabında kalır.",
+          "de": "Offene Gebühren bleiben auch nach Zahlung des Mitgliedsbeitrags für Mahnungen relevant."
+        }
+      ]
+    },
+    {
+      "version": "1.19.3",
+      "date": "2026-11-29",
+      "title": {
+        "tr": "Aidat ek ücret kayıtları",
+        "de": "Aufzeichnungen zu Beitragsgebühren"
+      },
+      "changes": [
+        {
+          "type": "improvement",
+          "tr": "Hatırlatma ve SEPA iade ücretleri isteğe bağlıdır. Tahsilat ve iptaller aidat anaparasından ayrı izlenir.",
+          "de": "Mahn- und Rücklastschriftgebühren sind optional. Zahlungen und Stornierungen werden getrennt vom Mitgliedsbeitrag erfasst."
+        }
+      ]
+    },
+    {
+      "version": "1.19.2",
+      "date": "2026-11-29",
+      "title": {
+        "tr": "Aidat dönemleri",
+        "de": "Beitragszeiträume"
+      },
+      "changes": [
+        {
+          "type": "improvement",
+          "tr": "Aidat ve ödeme kayıtlarında faturalandırma dönemi desteği eklendi.",
+          "de": "Beitrags- und Zahlungssätze unterstützen Abrechnungszeiträume."
+        }
+      ]
+    },
+    {
       "version": "1.19.1",
       "date": "2026-11-29",
       "title": {

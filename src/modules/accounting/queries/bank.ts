@@ -51,6 +51,7 @@ export async function listBankTransactions(filters: {
   accountId?: string;
   capabilities?: {
     canMembers?: boolean;
+    canReverseMemberDues?: boolean;
     canCourses?: boolean;
     canDonations?: boolean;
   };
@@ -167,7 +168,7 @@ export async function listBankTransactions(filters: {
   const memberDueLabel = new Map(
     openDues.map((due) => [
       due.dueId,
-      `${due.membershipNumber} (${due.year}) · ${due.name}`,
+      `${due.membershipNumber} (${due.year}${due.periodKey === "YEAR" ? "" : ` ${due.periodKey}`}) · ${due.name}`,
     ]),
   );
   const courseChargeLabel = new Map(
@@ -226,7 +227,11 @@ export async function listBankTransactions(filters: {
         row.status === "BOOKED" &&
         !row.invoiceId &&
         linkedIds.length > 0 &&
-        linkedIds.every((id) => bookingSources.get(id) === "BANK");
+        (linkedIds.every((id) => bookingSources.get(id) === "BANK") ||
+          Boolean(caps.canReverseMemberDues && linkedIds.every((id) => {
+            const source = bookingSources.get(id);
+            return source === "MEMBER_PAYMENT" || source === "MEMBER_DUE_CHARGE";
+          })));
 
       return {
         id: row.id,

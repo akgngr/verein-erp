@@ -2,6 +2,36 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security.",
   "releases": [
     {
+      "version": "1.6.2",
+      "date": "2026-11-29",
+      "title": {
+        "tr": "Aidat ek ücretleri",
+        "de": "Beitragsgebühren"
+      },
+      "changes": [
+        {
+          "type": "improvement",
+          "tr": "Üyelik türü ayarı açıksa banka iade ücretini üyeye yansıtır.",
+          "de": "Rücklastschriftgebühren können je Mitgliedsart weiterberechnet werden."
+        }
+      ]
+    },
+    {
+      "version": "1.6.1",
+      "date": "2026-11-29",
+      "title": {
+        "tr": "Aidat dönemleri",
+        "de": "Beitragszeiträume"
+      },
+      "changes": [
+        {
+          "type": "improvement",
+          "tr": "Aidat tahsilatı ve iadesi dönem anahtarını kullanır. Mevcut yıllık kayıtlar desteklenir.",
+          "de": "Beitragseinzüge und Rücklastschriften berücksichtigen den Zeitraum. Bestehende Jahresschlüssel bleiben gültig."
+        }
+      ]
+    },
+    {
       "version": "1.6.0",
       "date": "2026-11-28",
       "title": {

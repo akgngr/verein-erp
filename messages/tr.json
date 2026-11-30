@@ -1073,6 +1073,7 @@
         "OTHER": "Diğer (Sonstiges)"
       },
       "sourceType": {
+        "MEMBER_DUE_CHARGE": "Aidat ek ücreti (otomatik)",
         "MEMBER_PAYMENT": "Üyelik aidatı (otomatik)",
         "DONATION": "Bağış (otomatik)",
         "DONATION_WAIVER": "Aufwandsspende gideri (otomatik)",
@@ -5666,6 +5667,7 @@
       }
     },
     "access": {
+      "accounting": "Ücretli etkinlik biletlerinin faturalarını oluşturur ve ödeme durumunu kontrol eder.",
       "system": "Herkese açık kayıtta Etkinlikler ve E-posta modüllerinin kullanılabilirliğini kontrol eder.",
       "mail": "Kayıt onayı, bekleme listesi ve QR giriş bağlantıları için işlem e-postaları gönderir.",
       "members": "Üyeye bağlı katılımcıların iletişim izinlerini (kampanya duyuruları) okumak için.",
@@ -5673,6 +5675,20 @@
     },
     "announce": "Katılımcılara duyur",
     "publicRegistration": {
+      "ticketNoRefund": "Ücretli biletlerde isteğe bağlı iade yoktur.",
+      "ticketRefundDeadline": "Bilet, etkinlikten en az {hours} saat önce iptal edilirse tam iade için iptal belgesi düzenlenir.",
+      "refundHours": "Tam iade için başlangıçtan önceki saat sınırı (boşsa iade kapalı)",
+      "invalidTicket": "Bilet türü veya fiyatı geçersiz.",
+      "netPrice": "Net bilet fiyatı",
+      "ticketCapacity": "Bilet kontenjanı",
+      "ticketTaxRate": "KDV oranı",
+      "taxPercent": "%{rate}",
+      "incomeCategory": "Gelir kategorisi",
+      "addTicket": "Bilet türü ekle",
+      "awaitingPayment": "Ödeme bekleniyor.",
+      "refreshPayment": "Ödeme durumunu kontrol et",
+      "ticketType": "Bilet türü",
+      "billingAddress": "Fatura adresi",
       "title": "Herkese açık etkinlik kaydı",
       "firstName": "Ad",
       "lastName": "Soyad",
@@ -5707,6 +5723,14 @@
         "PENDING": {
           "subject": "Etkinlik kaydınızı onaylayın",
           "body": "Kayıt isteğinizi aşağıdaki bağlantıdan onaylayın."
+        },
+        "CANCELLED": {
+          "subject": "Etkinlik biletiniz iptal edildi",
+          "body": "Fatura iptal belgesi oluşturuldu. Ödeme yaptıysanız iade işlemi için düzenleyiciyle iletişime geçin."
+        },
+        "AWAITING_PAYMENT": {
+          "subject": "Etkinlik biletinin ödemesi bekleniyor",
+          "body": "Ödeme kaydedildikten sonra biletiniz hazırlanır."
         },
         "WAITLISTED": {
           "subject": "Etkinlik bekleme listesi",
@@ -8023,6 +8047,7 @@
         "OTHER": "Diğer (Sonstige)"
       },
       "form": {
+        "period": "Aidat dönemi",
         "title": "Yeni aidat ödemesi (Mitgliedsbeitrag)",
         "dueYear": "Aidat yılı (Beitrag für das Jahr)",
         "duePurpose": "Kalem türü",
@@ -8092,6 +8117,8 @@
         "title": "Adetler"
       },
       "generate": {
+        "period": "Aidat dönemi",
+        "allPeriods": "Tüm dönemler",
         "open": "Aidat oluştur",
         "title": "Toplu Aidat Üretimi",
         "description": "Seçilen yıl için uygun aktif üyelere tek tek aidat satırı oluşturulur. Önce 'Kontrol et' ile önizleyin; ikinci çalıştırmada mükerrer satır oluşmaz.",
@@ -8107,6 +8134,12 @@
         "toastCreated": "{count} aidat satırı oluşturuldu."
       },
       "panel": {
+        "voidCharge": "Ek ücreti iptal et",
+        "voidChargeReason": "İptal gerekçesi",
+        "charge": {
+          "REMINDER_FEE": "Hatırlatma ücreti",
+          "RETURN_FEE": "SEPA iade ücreti"
+        },
         "title": "Aidat Satırları",
         "add": "Aidat ekle",
         "addTitle": "Aidat Satırı Ekle",
@@ -8164,6 +8197,17 @@
       }
     },
     "types": {
+      "reminderFee": "Hatırlatma {level} ücreti",
+      "passOnReturnFees": "SEPA iade masrafını üyeye yansıt",
+      "reminderFeeInvalid": "Geçerli bir ücret girin.",
+      "billingCycle": "Aidat dönemi",
+      "inheritBillingCycle": "Üyelik türünün ayarı",
+      "cycles": {
+        "YEARLY": "Yıllık",
+        "HALF_YEARLY": "Altı aylık",
+        "QUARTERLY": "Üç aylık",
+        "MONTHLY": "Aylık"
+      },
       "title": "Üyelik Türleri",
       "description": "Yıllık aidat tutarları, kıstelyevm (pro-rata), kayıt ücreti ve tür aktifliği. Tür ekleme/silme yapılmaz; pasif tür yalnız yeni üye kaydında gizlenir.",
       "backToMembers": "Üyelere dön",
@@ -8244,7 +8288,10 @@
       "duesBelowPaid": "Aidat tutarı ödenen tutarın altına düşürülemez.",
       "duesWaiveWithPayments": "Ödemesi olan aidat satırı muaf yapılamaz.",
       "paymentNotFound": "Ödeme bulunamadı.",
+      "voidSplitSettlementAtSource": "Ek ücret içeren tahsilatı banka eşleştirmesi veya SEPA çalıştırması üzerinden geri alın.",
       "paymentAlreadyVoided": "Bu ödeme zaten iptal edilmiş.",
+      "dueChargeCannotVoid": "Ek ücret ödenmiş, zaten iptal edilmiş veya bulunamadı.",
+      "dueHasCharges": "Ek ücret kaydı bulunan aidat silinemez.",
       "dueHasPayments": "Ödeme kaydı olan aidat satırı silinemez. Önce ödemeleri iptal edin.",
       "importMissingColumns": "Zorunlu sütunlar bulunamadı (Ad, Soyad, Üyelik Türü, Üyelik Başlangıç Tarihi). Şablonu indirip doldurun.",
       "dataExportMissing": "Üye bulunamadı veya verileri silinmiş.",
@@ -8283,6 +8330,7 @@
       "description": "Aynı e-posta veya ad/soyad/doğum tarihi ile eşleşen mevcut kayıtlar: {matches}. Yine de yeni üye oluşturmak için tekrar Kaydet'e basın."
     },
     "validation": {
+      "dueChargeReason": "İptal gerekçesi en az 3 karakter olmalıdır.",
       "yearMinPrev": "Yıl en fazla bir önceki yıl olabilir.",
       "yearMaxNext": "Yıl en fazla gelecek yıl olabilir.",
       "dueDateRequired": "Son ödeme tarihi zorunludur.",
@@ -9718,6 +9766,8 @@
     }
   },
   "sepa": {
+    "period": "Aidat dönemi",
+    "allPeriods": "Tüm dönemler",
     "module": {
       "label": "SEPA otomatik ödeme",
       "description": "Aidat ve kurs ücretleri için SEPA-Lastschrift (pain.008) tahsilatı."

@@ -74,7 +74,7 @@ export { xrechnungHandler, zugferdHandler } from "./handlers/xrechnung";
 export { PayablesView, PayableDetailView } from "./views/payables-view";
 export { exportDatevHandler } from "./handlers/export-datev";
 // Faturalar / proformalar ve belge çıktıları.
-export { invoicePdfHandler } from "./handlers/invoice-pdf";
+export { invoicePdfHandler, renderEventTicketInvoiceForMail } from "./handlers/invoice-pdf";
 export { InvoicesView } from "./views/invoices-view";
 export { InvoiceDetailView } from "./views/invoice-detail-view";
 export {
@@ -112,3 +112,5 @@ export { getSepaCreditorSettings } from "./queries/sepa-creditor";
 export { AuditRoomView } from "./views/audit-room-view";
 
 export { reopenBankTransactionForBooking, transferBankSettlement } from "./services/bank-reopen";
+
+export { cancelEventTicketInvoice, issueEventTicketInvoice, isEventTicketInvoicePaid, listEventTicketInvoiceOutcomes, quoteEventTicketPrices } from "./services/event-ticket-invoices";

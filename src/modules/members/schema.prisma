@@ -46,12 +46,22 @@ enum MemberDuePurpose {
 // serbest tabloya çevirmek üye formu/filtreleri/aktarımı kırardı. Böylece iş
 // emrinin istediği yönetilebilirlik (yıllık aidat tutarı + pasife alma) enum
 // bozulmadan sağlanır; yeni tür ekleme/silme kapsam dışıdır (enum sabittir).
+enum DuesBillingCycle {
+  YEARLY
+  HALF_YEARLY
+  QUARTERLY
+  MONTHLY
+}
+
 model MembershipTypeConfig {
   type              MembershipType @id
   // null = henüz belirlenmedi (tür aidat üretimine dahil edilmez); 0 = aidat yok.
   annualDue         Decimal?       @db.Decimal(12, 2)
   // #675: Yıl ortası giriş/çıkışta aylık kıstelyevm (pro-rata) hesaplama.
   proRata           Boolean        @default(false)
+  billingCycle      DuesBillingCycle @default(YEARLY)
+  reminderFeeCents  Int[]            @default([0, 0, 0])
+  passOnReturnFees Boolean          @default(false)
   // #675: Üyelik başlangıcında bir kerelik kayıt ücreti (Aufnahmegebühr, integer cent; null/0 = yok).
   admissionFeeCents Int?
   isActive          Boolean        @default(true) // false: yeni üye kaydında seçilemez
@@ -73,6 +83,7 @@ model Member {
   sequence         Int
   membershipNumber String         @unique // UYE-2026-0001
   type             MembershipType @default(ASIL)
+  billingCycle     DuesBillingCycle?
   status           MemberStatus   @default(ACTIVE)
 
   firstName String
@@ -172,6 +183,7 @@ model MemberDue {
   memberId       String
   member         Member           @relation(fields: [memberId], references: [id], onDelete: Restrict)
   year           Int // aidat yılı
+  periodKey      String @default("YEAR") @db.VarChar(4)
   purpose        MemberDuePurpose @default(ANNUAL) // #675: ANNUAL (yıllık aidat) | ADMISSION (kayıt ücreti)
   amountDue      Decimal          @db.Decimal(12, 2) // beklenen tutar (pozitif)
   status         MemberDueStatus  @default(OPEN) // denormalize; yalnız recalculateDue yazar
@@ -183,8 +195,9 @@ model MemberDue {
   createdAt      DateTime            @default(now())
   updatedAt      DateTime            @updatedAt
   reminders      MemberDueReminder[]
+  charges        MemberDueCharge[]
 
-  @@unique([memberId, year, purpose])
+  @@unique([memberId, year, purpose, periodKey])
   @@index([year, status])
 }
 
@@ -206,6 +219,48 @@ model MemberDueReminder {
 
   @@unique([dueId, level])
   @@index([memberId, year])
+}
+
+enum MemberDueChargeKind {
+  REMINDER_FEE
+  RETURN_FEE
+}
+
+/// Fees are excluded from membership contribution receipts. The source key makes fee creation idempotent.
+model MemberDueCharge {
+  id             String              @id @default(cuid())
+  dueId          String
+  due            MemberDue           @relation(fields: [dueId], references: [id], onDelete: Restrict)
+  kind           MemberDueChargeKind
+  sourceKey      String
+  amountCents    Int
+  reason         String
+  createdById    String
+  createdAt      DateTime            @default(now())
+  voidedAt       DateTime?
+  voidedById     String?
+  voidReason     String?
+  payments       MemberDueChargePayment[]
+
+  @@unique([dueId, kind, sourceKey])
+}
+
+model MemberDueChargePayment {
+  id             String          @id @default(cuid())
+  chargeId       String
+  charge         MemberDueCharge @relation(fields: [chargeId], references: [id], onDelete: Restrict)
+  sourceKey      String
+  amountCents    Int
+  method         PaymentMethod
+  paidAt         DateTime        @db.Date
+  createdById    String
+  createdAt      DateTime        @default(now())
+  voidedAt       DateTime?
+  voidedById     String?
+  voidReason     String?
+
+  @@unique([chargeId, sourceKey])
+  @@index([paidAt])
 }
 
 // Aidat ödemesi yöntemi (Faz 4, 4.6 — KARAR: aidat altyapısı Faz 3'te inşa
@@ -238,6 +293,8 @@ model MemberPayment {
   memberId      String
   member        Member           @relation(fields: [memberId], references: [id], onDelete: Restrict)
   dueYear       Int // aidat yılı (Mitgliedsbeitrag für das Jahr)
+  duePeriodKey  String @default("YEAR") @db.VarChar(4)
+  chargeSettlementSourceKey String?
   duePurpose    MemberDuePurpose @default(ANNUAL) // #675: hangi aidat amacına (ANNUAL / ADMISSION) sayıldığı
   amount        Decimal          @db.Decimal(12, 2) // her zaman pozitif
   method        PaymentMethod

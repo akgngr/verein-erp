@@ -2,6 +2,21 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security. appVersion: uygulama sürümü (isteğe bağlı).",
   "releases": [
     {
+      "version": "0.10.22",
+      "date": "2026-11-30",
+      "title": {
+        "tr": "Otomasyon bağımlılıkları güncellendi",
+        "de": "Abhängigkeiten der Automatisierung aktualisiert"
+      },
+      "changes": [
+        {
+          "type": "improvement",
+          "tr": "Otomasyon bağımlılıkları pg-boss 12.40.0 ve i18next 26.7.2 ile eşitlendi.",
+          "de": "Die Abhängigkeiten der Automatisierung wurden auf pg-boss 12.40.0 und i18next 26.7.2 abgestimmt."
+        }
+      ]
+    },
+    {
       "version": "0.10.21",
       "date": "2026-11-27",
       "title": {

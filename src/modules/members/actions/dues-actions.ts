@@ -1,5 +1,7 @@
 "use server";
 
+import { z } from "zod";
+
 import { Prisma } from "@prisma/client";
 
 import { getDb } from "@/shared/db";
@@ -16,6 +18,7 @@ import {
   dueUpdateSchema,
   generateDuesSchema,
 } from "../schemas/dues";
+import { lockDueForPayment } from "../services/due-charge-ledger";
 import { recalculateDueStatus } from "../services/dues-calculation";
 import { generateDues, getDuesGenerationPreview } from "../services/dues-generation";
 import { berlinToday, parseDateOnly } from "../utils";
@@ -62,13 +65,14 @@ export async function generateDuesAction(
       }
 
       if (input.dryRun) {
-        const preview = await getDuesGenerationPreview(input.year);
+        const preview = await getDuesGenerationPreview(input.year, input.periodKey);
         return { mode: "preview" as const, ...preview, created: null };
       }
 
       const result = await generateDues({
         year: input.year,
         dueDate,
+        periodKey: input.periodKey,
         userId: user.id,
         userLabel: buildUserLabel(user.name, user.email),
       });
@@ -141,6 +145,14 @@ export async function addDueAction(
         });
       }
 
+      if (input.purpose === "ANNUAL") {
+        const periodDue = await db.memberDue.findFirst({
+          where: { memberId: member.id, year: input.year, purpose: "ANNUAL", periodKey: { not: "YEAR" } },
+          select: { id: true },
+        });
+        if (periodDue) throw new ActionError("members.errors.duesExists");
+      }
+
       let created;
       try {
         created = await db.memberDue.create({
@@ -156,7 +168,7 @@ export async function addDueAction(
           },
         });
       } catch (error) {
-        // KARAR: @@unique([memberId, year, purpose]) çakışması kullanıcı hatasıdır —
+        // KARAR: @@unique([memberId, year, purpose, periodKey]) çakışması kullanıcı hatasıdır —
         // P2002'yi anlamlı Türkçe mesaja çeviriyoruz.
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
           throw new ActionError("members.errors.duesExists", {
@@ -220,6 +232,7 @@ export async function updateDueAction(input: unknown): Promise<ActionResult> {
             memberId: existing.memberId,
             dueYear: existing.year,
             duePurpose: existing.purpose,
+            duePeriodKey: existing.periodKey,
             voidedAt: null,
           },
           _sum: { amount: true },
@@ -251,7 +264,7 @@ export async function updateDueAction(input: unknown): Promise<ActionResult> {
             status: input.waived ? "WAIVED" : "OPEN",
           },
         });
-        await recalculateDueStatus(tx, existing.memberId, existing.year, existing.purpose);
+        await recalculateDueStatus(tx, existing.memberId, existing.year, existing.purpose, existing.periodKey);
         return existing;
       });
 
@@ -297,11 +310,15 @@ export async function deleteDueAction(input: unknown): Promise<ActionResult> {
         });
         if (!existing) throw new ActionError("members.errors.duesNotFound");
 
+        await lockDueForPayment(tx, existing.id);
+        const charges = await tx.memberDueCharge.count({ where: { dueId: existing.id } });
+        if (charges > 0) throw new ActionError("members.errors.dueHasCharges");
         const paymentCount = await tx.memberPayment.count({
           where: {
             memberId: existing.memberId,
             dueYear: existing.year,
             duePurpose: existing.purpose,
+            duePeriodKey: existing.periodKey,
             voidedAt: null,
           },
         });
@@ -330,5 +347,34 @@ export async function deleteDueAction(input: unknown): Promise<ActionResult> {
     },
   });
 
+  return run(input) as Promise<ActionResult>;
+}
+
+export async function voidDueChargeAction(input: unknown): Promise<ActionResult> {
+  const run = createAction({
+    permission: { definition: memberPaymentsPermissions, action: "update" },
+    schema: z.object({
+      id: z.string().min(1),
+      reason: z.string().trim().min(3, "members.validation.dueChargeReason").max(300, "members.validation.note300"),
+    }),
+    handler: async ({ input, user, audit }) => {
+      const changed = await getDb().$transaction(async (tx) => {
+        const charge = await tx.memberDueCharge.findUnique({
+          where: { id: input.id },
+          select: { dueId: true },
+        });
+        if (!charge) return false;
+        await lockDueForPayment(tx, charge.dueId);
+        const result = await tx.memberDueCharge.updateMany({
+          where: { id: input.id, voidedAt: null, payments: { none: { voidedAt: null } } },
+          data: { voidedAt: new Date(), voidedById: user.id, voidReason: input.reason },
+        });
+        return result.count === 1;
+      });
+      if (!changed) throw new ActionError("members.errors.dueChargeCannotVoid");
+      await audit({ action: "VOID", entity: "MemberDueCharge", entityId: input.id });
+      return undefined;
+    },
+  });
   return run(input) as Promise<ActionResult>;
 }

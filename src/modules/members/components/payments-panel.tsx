@@ -1,5 +1,7 @@
 "use client";
 
+import { DUES_PERIOD_KEYS } from "../services/dues-periods";
+
 import { notify } from "@/shared/components/ui/notify";
 import { DateInput, Description, Dialog, Input, Label, Select, Spinner, TextArea, TextField, Button } from "@/shared/components/kit";
 
@@ -56,6 +58,7 @@ export function PaymentsPanel({
   // Yeni ödeme formu değerleri (KARAR: paylaşılan form bileşenleri tek kayıt
   // kalıbına göre; bu küçük panelde ayrı state kullanmak daha basittir).
   const [dueYear, setDueYear] = useState(String(new Date().getFullYear()));
+  const [periodKey, setPeriodKey] = useState("YEAR");
   const [duePurpose, setDuePurpose] = useState<DuePurposeKey>("ANNUAL");
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState<MethodKey>("BANK_TRANSFER");
@@ -70,6 +73,7 @@ export function PaymentsPanel({
         memberId,
         dueYear,
         duePurpose,
+        duePeriodKey: periodKey,
         amount,
         method,
         paidAt,
@@ -165,7 +169,7 @@ export function PaymentsPanel({
                     <td className="py-2 pr-3">
                       {payment.duePurpose === "ADMISSION"
                         ? `${payment.dueYear} · ${tPurpose(payment.duePurpose)}`
-                        : payment.dueYear}
+                        : [payment.dueYear, payment.duePeriodKey === "YEAR" ? null : payment.duePeriodKey].filter(Boolean).join(" · ")}
                     </td>
                     <td className="py-2 pr-3">
                       {(payment.amountCents / 100).toLocaleString("tr-TR", {
@@ -273,6 +277,12 @@ export function PaymentsPanel({
                       </Select.Item>
                     ))}
                   </Select>
+                  {duePurpose === "ANNUAL" ? (
+                    <Select value={periodKey} onChange={(value) => { if (value !== null) setPeriodKey(String(value)); }}>
+                      <Label>{t("form.period")}</Label>
+                      {DUES_PERIOD_KEYS.map((key) => <Select.Item id={key} key={key} textValue={key}><Label>{key}</Label></Select.Item>)}
+                    </Select>
+                  ) : null}
                   <TextField
                     value={amount}
                     onChange={setAmount}
