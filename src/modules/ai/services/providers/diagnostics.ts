@@ -41,7 +41,11 @@ function classifyMessage(value: unknown): string | undefined {
 
 export function upstreamError(status: unknown, payload: unknown): ProviderError {
   const outer = object(payload);
-  const error = outer.error && typeof outer.error === "object" ? object(outer.error) : outer;
+  // SDK exceptions can wrap the entire response envelope in their error property.
+  let error = outer;
+  for (let depth = 0; depth < 3 && error.error && typeof error.error === "object"; depth++) {
+    error = object(error.error);
+  }
   const actualStatus = httpStatus(status) ?? httpStatus(error.statusCode) ?? httpStatus(error.status) ?? httpStatus(error.code);
   const detail = Array.isArray(error.details) ? error.details.map(object).map(item => knownCode(item.reason)).find(Boolean) : undefined;
   const code = knownCode(error.status) ?? knownCode(error.code) ?? knownCode(error.type) ?? detail ?? (actualStatus ? String(actualStatus) : "UPSTREAM_ERROR");

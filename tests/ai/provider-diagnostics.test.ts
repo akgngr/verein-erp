@@ -36,3 +36,9 @@ test("non-JSON HTTP error still retains status", async () => {
   const send: typeof fetch = async () => new Response("SECRET", { status: 503 });
   await assert.rejects(postProviderJson(send, "https://example.com", {}, "{}"), err => err instanceof ProviderError && err.diagnostic?.status === 503 && err.diagnostic.code === "503");
 });
+
+test("Anthropic SDK nested error envelope retains structured type and classification", () => {
+  const err = upstreamError(400, { error: { type: "error", error: { type: "invalid_request_error", message: "Invalid tool schema: SECRET" } } });
+  assert.deepEqual(err.diagnostic, { status: 400, code: "invalid_request_error", reason: "TOOL_SCHEMA_INVALID" });
+  assert.ok(!JSON.stringify(err).includes("SECRET"));
+});
