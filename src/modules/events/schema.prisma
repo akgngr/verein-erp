@@ -103,7 +103,7 @@ model EventPublicRegistration {
   mailPending     Boolean                       @default(true)
   mailLeaseUntil  DateTime?
 
-  @@unique([eventId, email])
+  @@index([eventId, email])
   @@index([eventId, status, confirmedAt, id])
   @@index([expiresAt])
   @@index([mailPending, mailLeaseUntil])

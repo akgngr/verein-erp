@@ -34,7 +34,10 @@ export async function previewDueReminders(options: ReminderOptions, now = new Da
     const dues = await db.memberDue.findMany({
       where: {
         year: options.year,
-        status: { in: ["OPEN", "PARTIAL"] },
+        OR: [
+          { status: { in: ["OPEN", "PARTIAL"] } },
+          { status: "PAID", charges: { some: { voidedAt: null } } },
+        ],
         member: { deletedAt: null, status: { in: ["ACTIVE", "PASSIVE"] } },
         ...(afterId ? { id: { gt: afterId } } : {}),
       },
@@ -57,7 +60,10 @@ export async function previewDueReminders(options: ReminderOptions, now = new Da
     const paidBy = new Map(paid.map((row) => [`${row.memberId}:${row.duePurpose}:${row.duePeriodKey}`, decimalToCents(row._sum.amount)]));
 
     for (const due of dues) {
-      const openCents = Math.max(0, decimalToCents(due.amountDue) - (paidBy.get(`${due.memberId}:${due.purpose}:${due.periodKey}`) ?? 0)) + sumOpenDueCharges(due.charges);
+      const principalOpenCents = due.status === "PAID"
+        ? 0
+        : Math.max(0, decimalToCents(due.amountDue) - (paidBy.get(`${due.memberId}:${due.purpose}:${due.periodKey}`) ?? 0));
+      const openCents = principalOpenCents + sumOpenDueCharges(due.charges);
       const dueDate = due.dueDate.toISOString().slice(0, 10);
       const reminders = due.reminders.map((row) => ({
         ...row,
