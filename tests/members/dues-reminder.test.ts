@@ -26,6 +26,8 @@ describe("members dues reminders (#674)", () => {
   it("skips paid, waived and SEPA-mandated dues unless included", () => {
     assert.equal(reminderEligibility({ ...base, openCents: 0 }, opts(1, "2026-06-01")), "notOpen");
     assert.equal(reminderEligibility({ ...base, status: "WAIVED" }, opts(1, "2026-06-01")), "notOpen");
+    assert.equal(reminderEligibility({ ...base, status: "PAID" }, opts(1, "2026-06-01")), null);
+    assert.equal(reminderEligibility({ ...base, status: "PAID", openCents: 0 }, opts(1, "2026-06-01")), "notOpen");
     assert.equal(reminderEligibility({ ...base, hasSepaMandate: true }, opts(1, "2026-06-01")), "sepa");
     assert.equal(reminderEligibility({ ...base, hasSepaMandate: true }, opts(1, "2026-06-01", { includeSepa: true })), null);
     assert.equal(germanDate("2026-03-31"), "31.03.2026");

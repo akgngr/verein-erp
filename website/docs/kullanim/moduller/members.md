@@ -13,7 +13,7 @@ slug: /kullanim/moduller/members
 |---|---|
 | Anahtar | `members` |
 | Tür | Resmî modül |
-| Sürüm | 1.19.3 |
+| Sürüm | 1.19.4 |
 | Sayfalar | `/uyeler`, `/uyeler/aidat`, `/uyeler/turler`, `/toplu-eposta?kaynak=members:members`, `/uyeler/ice-aktar` |
 | Önerir | [e-Sign](./online-forms) |
 
@@ -47,6 +47,12 @@ Asistanın bu modülde kullanabildiği araçlar (bkz. [Yapay zekâ asistanı](/k
 `create_dataset` · `create_dues_dataset` · `get_member_profile` · `get_member_statistics` · `list_dues_by_person` · `query_dataset`
 
 ## Sürüm notları
+
+### 1.19.4 — Açık aidat ek ücreti hatırlatmaları
+
+_2026-11-30_
+
+- **Düzeltme:** Aidat anaparası ödenmiş olsa da açık ek ücretler hatırlatma hesabında kalır.
 
 ### 1.19.3 — Aidat ek ücret kayıtları
 
@@ -93,11 +99,4 @@ _2026-11-28_
 
 - **Güvenlik:** Üye silindiğinde diğer modüllerin onMemberDeleted kancaları çalışır (ör. envanter ödünç kayıtları anonimleşir); başarısız modüller denetim kaydına yazılır.
 
-### 1.16.2 — Üyelik belgesi ve üye kartı PDF çıktısı
-
-_2026-11-28_
-
-- **Yeni:** Üye detay sayfasından iki dilli (TR/DE) Üyelik Belgesi ve Üye Kartı PDF'i indirme özelliği eklendi.
-- **Düzeltme:** Belgedeki üyelik türü gerçek türlere (Asıl, Onursal, Fahri, Destekçi) göre yazılır; giriş cümlesi türden bağımsızdır, onursal veya destekçi üye 'asıl üye' olarak belgelenmez.
-
-Daha eski 46 herkese açık sürüm notu.
+Daha eski 47 herkese açık sürüm notu.

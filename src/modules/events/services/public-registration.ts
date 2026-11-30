@@ -41,10 +41,12 @@ export async function requestPublicRegistration(input: {
     const event = await tx.event.findFirst({ where: openEvent(input.eventId, now), select: publicEventSelection });
     if (!event) return null;
     const email = input.email.trim().toLowerCase();
-    const where = { eventId_email: { eventId: event.id, email } };
-    const existing = await tx.eventPublicRegistration.findUnique({ where });
+    // The event lock serializes requests while cancelled bookings remain linked to their invoices.
+    const existing = await tx.eventPublicRegistration.findFirst({
+      where: { eventId: event.id, email, status: { not: "CANCELLED" } },
+      select: { id: true, status: true, expiresAt: true },
+    });
     if (existing && (existing.status !== "PENDING" || existing.expiresAt > now)) return existing.id;
-    if (existing) await tx.eventPublicRegistration.delete({ where });
 
     const availableTickets = event.ticketTypes ?? [];
     const ticket = availableTickets.find((option) => option.id === input.ticketTypeId);
@@ -55,6 +57,7 @@ export async function requestPublicRegistration(input: {
       if (quotedGrossCents !== input.quotedGrossCents) return null;
     }
     const question = input.locale === "tr" ? event.publicRegistrationQuestionTr : event.publicRegistrationQuestionDe;
+    if (existing) await tx.eventPublicRegistration.delete({ where: { id: existing.id } });
     const row = await tx.eventPublicRegistration.create({
       data: {
         eventId: event.id, firstName: input.firstName, lastName: input.lastName, email, locale: input.locale,
