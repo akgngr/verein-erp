@@ -2,7 +2,8 @@ import "server-only";
 
 import OpenAI from "openai";
 
-import { ProviderError, type ProviderAdapter, type ProviderRunArgs } from "./types";
+import { type ProviderAdapter, type ProviderRunArgs } from "./types";
+import { upstreamError, transportError } from "./diagnostics";
 
 /** Keep OpenAI SDK environment headers out of requests to other providers. */
 export function providerKeyFetch(apiKey: string, send: typeof fetch = fetch): typeof fetch {
@@ -61,9 +62,8 @@ export function openAiCompatibleAdapter(options: { apiKey: string; baseURL?: str
           }
         }
       } catch (error) {
-        if (error instanceof OpenAI.AuthenticationError || error instanceof OpenAI.PermissionDeniedError) throw new ProviderError("auth");
-        if (error instanceof OpenAI.RateLimitError) throw new ProviderError("rateLimit");
-        if (error instanceof OpenAI.APIError || error instanceof OpenAI.APIConnectionError) throw new ProviderError("unavailable");
+        if (error instanceof OpenAI.APIConnectionError) throw transportError(error);
+        if (error instanceof OpenAI.APIError) throw upstreamError(error.status, error);
         throw error;
       }
     },
