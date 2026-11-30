@@ -13,7 +13,7 @@ Sağ panelde sohbet eden, yalnızca izin verilen modüllerin toplu verisini okuy
 |---|---|
 | Anahtar | `ai` |
 | Tür | Eklenti |
-| Sürüm | 1.16.0 |
+| Sürüm | 1.16.1 |
 | Sayfalar | `/ayarlar/yapay-zeka` |
 
 ## Diğer modüllere erişim
@@ -40,6 +40,12 @@ Roller ve izinler **Ayarlar → Roller** ekranından değiştirilebilir; tablo k
 | Yapay zekâ asistanı | görüntüleme, düzenleme | görüntüleme | görüntüleme | görüntüleme | — | — | — | — |
 
 ## Sürüm notları
+
+### 1.16.1 — Gemini ve OpenRouter kimlik doğrulaması
+
+_2026-11-30_
+
+- **Düzeltme:** Gemini ve OpenRouter istekleri, OpenAI ortam başlıklarından bağımsız olarak sağlayıcının kayıtlı API anahtarını kullanır.
 
 ### 1.16.0 — Gemini ve OpenRouter sağlayıcıları
 
@@ -83,10 +89,4 @@ _2026-11-22_
 
 - **İyileştirme:** Asistan genel kuralları ve rakamları açıklar ama kişiye özel vergi veya hukuk tavsiyesi vermez; bu durumlarda vergi danışmanına ya da avukata yönlendirir ve uyarı notu ekler.
 
-### 1.15.6 — Lisans durumu
-
-_2026-11-20_
-
-- **İyileştirme:** AI yetki matrisi, lisans gerektiren modüller için "lisans gerekli" durumunu gösterir.
-
-Daha eski 34 herkese açık sürüm notu.
+Daha eski 35 herkese açık sürüm notu.

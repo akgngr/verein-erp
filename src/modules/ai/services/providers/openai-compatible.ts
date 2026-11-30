@@ -4,6 +4,19 @@ import OpenAI from "openai";
 
 import { ProviderError, type ProviderAdapter, type ProviderRunArgs } from "./types";
 
+/** Keep OpenAI SDK environment headers out of requests to other providers. */
+export function providerKeyFetch(apiKey: string, send: typeof fetch = fetch): typeof fetch {
+  return (input, init) => {
+    const request = new Request(input, init);
+    const headers = new Headers({ Authorization: `Bearer ${apiKey}` });
+    for (const name of ["accept", "content-type"]) {
+      const value = request.headers.get(name);
+      if (value) headers.set(name, value);
+    }
+    return send(new Request(request, { headers, redirect: "error" }));
+  };
+}
+
 /**
  * OpenAI Chat Completions biçimi: hem OpenAI hem de kendi sunucunuzdaki OpenAI uyumlu
  * uçlar (Ollama, vLLM, LM Studio …) için. İstemci, ayardaki baseURL/anahtar ile kurulur.
