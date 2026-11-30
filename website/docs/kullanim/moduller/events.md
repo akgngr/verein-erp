@@ -13,7 +13,7 @@ Dernek etkinlikleri, seminerler, atölyeler ve katılımcı yönetimi.
 |---|---|
 | Anahtar | `events` |
 | Tür | Resmî modül |
-| Sürüm | 1.4.1 |
+| Sürüm | 1.4.2 |
 | Sayfalar | `/events`, `/events?filter.timeFilter=upcoming`, `/events?filter.timeFilter=past` |
 
 ## Diğer modüllere erişim
@@ -43,6 +43,12 @@ Asistanın bu modülde kullanabildiği araçlar (bkz. [Yapay zekâ asistanı](/k
 `list_upcoming_events` · `propose_event`
 
 ## Sürüm notları
+
+### 1.4.2 — Kayıtlar kapandıktan sonra bilet onayı
+
+_2026-11-30_
+
+- **Düzeltme:** Yeni kayıtlar kapatıldığında mevcut bilet faturalarının ödeme onayı ve e-postaları devam eder.
 
 ### 1.4.1 — İptal sonrası yeniden bilet kaydı
 
@@ -90,10 +96,4 @@ _2026-11-24_
 
 - **İyileştirme:** Kullanıcı bazlı sol menü gruplama ve alt modül hiyerarşisi için nav.json eklendi.
 
-### 1.2.11 — Üye portalı etkinlik kaydı sözleşmesi
-
-_2026-11-24_
-
-- **Yeni:** Yayımlanan etkinlikleri listeleme ve üye kaydı oluşturma sözleşmesi eklendi.
-
-Daha eski 12 herkese açık sürüm notu.
+Daha eski 13 herkese açık sürüm notu.
