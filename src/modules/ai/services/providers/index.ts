@@ -2,11 +2,13 @@ import "server-only";
 
 import { recordEgress } from "@/shared/egress/record-egress";
 
-import { createCloudGatewayFetch, createLocalFetch } from "./secure-fetch";
+import { createLocalFetch } from "./secure-fetch";
 import { anthropicAdapter } from "./anthropic";
 import { mistralAdapter } from "./mistral";
-import { openAiCompatibleAdapter, providerKeyFetch } from "./openai-compatible";
-import { GEMINI_BASE_URL, OPENROUTER_BASE_URL, type ProviderSettings } from "./registry";
+import { openAiCompatibleAdapter } from "./openai-compatible";
+import { geminiAdapter } from "./gemini";
+import { openRouterAdapter } from "./openrouter";
+import { OPENROUTER_BASE_URL, type ProviderSettings } from "./registry";
 import type { ProviderAdapter } from "./types";
 
 /** Ayarlardan (veritabanı) kurulan bağlayıcı; anahtar istemciye hiç çıkmaz. */
@@ -22,17 +24,12 @@ export function adapterFor(settings: ProviderSettings): ProviderAdapter {
     case "openai":
       inner = openAiCompatibleAdapter({ apiKey: settings.apiKey ?? "" });
       break;
-    case "gemini": {
-      const apiKey = settings.apiKey ?? "";
-      inner = openAiCompatibleAdapter({ apiKey, baseURL: GEMINI_BASE_URL, fetch: providerKeyFetch(apiKey) });
+    case "gemini":
+      inner = geminiAdapter(settings.apiKey ?? "");
       break;
-    }
-    case "openrouter": {
-      const apiKey = settings.apiKey ?? "";
-      const baseURL = settings.baseURL || OPENROUTER_BASE_URL;
-      inner = openAiCompatibleAdapter({ apiKey, baseURL, fetch: providerKeyFetch(apiKey, createCloudGatewayFetch(baseURL)) });
+    case "openrouter":
+      inner = openRouterAdapter(settings.apiKey ?? "", settings.baseURL || OPENROUTER_BASE_URL);
       break;
-    }
     case "local":
       inner = openAiCompatibleAdapter({
         apiKey: settings.apiKey || "local",
