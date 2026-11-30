@@ -2,6 +2,21 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security. appVersion: uygulama sürümü (isteğe bağlı).",
   "releases": [
     {
+      "version": "1.16.2",
+      "date": "2026-11-30",
+      "title": {
+        "tr": "Bağımsız Gemini ve OpenRouter bağlayıcıları",
+        "de": "Eigenständige Gemini- und OpenRouter-Adapter"
+      },
+      "changes": [
+        {
+          "type": "fix",
+          "tr": "Gemini yerel generateContent protokolünü, OpenRouter kendi sohbet protokolünü kullanır; çok aşamalı araç çağrılarında sağlayıcıya özgü devam bilgileri korunur (#710).",
+          "de": "Gemini nutzt das native generateContent-Protokoll, OpenRouter das eigene Chat-Protokoll; anbieterspezifische Fortsetzungsdaten bleiben bei mehrstufigen Werkzeugaufrufen erhalten (#710)."
+        }
+      ]
+    },
+    {
       "version": "1.16.1",
       "date": "2026-11-30",
       "title": {
