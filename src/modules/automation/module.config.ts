@@ -7,7 +7,7 @@ import { automationPermissions } from "./permissions";
 /** Kalıcı arka plan işleri ve workflow altyapısı. */
 export const moduleConfig: ModuleConfig = {
   key: "automation",
-  version: "0.10.21",
+  version: "0.10.22",
   label: "Otomasyon",
   description: "Kalıcı arka plan görevleri ve iş akışları.",
   category: "EXTENSION",
@@ -18,11 +18,11 @@ export const moduleConfig: ModuleConfig = {
     { module: "system", operations: ["read"] },
   ],
   dependencies: {
-    "pg-boss": "12.38.2",
+    "pg-boss": "12.40.0",
     "@workflowbuilder/sdk": "3.0.0",
     "@xyflow/react": "12.12.1",
     zustand: "5.1.0",
-    i18next: "26.3.4",
+    i18next: "26.7.2",
   },
   basePath: "/automation",
   nav: [
