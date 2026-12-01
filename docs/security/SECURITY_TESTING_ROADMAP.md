@@ -36,7 +36,7 @@ Ordered by risk to the product. This is the core finding: **the missing layers a
 3. **No DAST.** No tool ever scans the running app for header problems, error leakage, or misconfigurations (ZAP baseline + authenticated scan is the open TODO item).
 4. **No Semgrep.** CodeQL default setup runs, but no Next.js-/TypeScript-specific rule packs complement it (open TODO item).
 5. **No OSV-Scanner.** pnpm audit + Dependabot + Trivy cover overlapping ground; OSV adds the Google OSV corpus (open TODO item — decide whether it is still worth adding, see Q4).
-6. **The three live-server unit tests still do not run in CI** (open TODO item: input-validation, path-traversal, rate-limiting against a CI-built app).
+6. ~~**The three live-server unit tests still do not run in CI**~~ — **corrected during PR #719 review** (finding by the Codex reviewer): since #587 these tests no longer need a live application server (`path-traversal` tests storage helpers directly; `input-validation`/`rate-limiting` DB-conditional tests run in the CI quality job, which provisions PostgreSQL). The residual need — exercising a **CI-built app over HTTP** — is covered by R1.
 7. **No server action / API fuzzing** generated from the zod schemas (open TODO item).
 8. **Marketplace module signatures are not verified in CI** (open TODO item).
 9. **GitHub push protection** is a repo setting only the owner can enable (open TODO item).
@@ -72,7 +72,7 @@ Two viable approaches — this is a decision for the discussion (Q2): (a) nonce-
 **R3. OWASP ZAP baseline + authenticated scan** in CI against the CI-built app (headers, error handling, information leakage; re-run after R2 lands to prove the CSP).
 **R4. Semgrep** with `p/owasp-top-ten`, `p/nextjs`, `p/typescript` rule packs; wire findings into PR reviews or the release gate tier.
 **R5. OSV-Scanner** — decide tier (see Q4); possibly redundant with the existing Trivy/audit coverage.
-**R6. Run the three live-server tests in CI** against the CI-built app (closes the oldest open TODO item).
+**R6. ~~Run the three live-server tests in CI~~** — resolved during PR #719 review: since #587 the tests run without a live server and are included in CI's `pnpm test` (see §2, gap 6 correction). The HTTP-level need is covered by R1/SEC3.
 
 ### P2 — before go-live
 
@@ -99,7 +99,7 @@ Draft titles follow the `[Security SECn]` convention; agent ownership is a propo
 | `[Security SEC4] Dashboard CSP (nonce vs SRI decision)` | R2 | `agent:claude` (middleware/proxy ownership) | high | — |
 | `[Security SEC5] ZAP baseline + authenticated DAST in CI` | R3 | `agent:gemini` | medium | SEC4 (to verify the CSP) |
 | `[Security SEC6] Semgrep rule packs in CI` | R4 | `agent:claude` | medium | — |
-| `[Security SEC7] Live-server security tests in CI` | R5/R6 | `agent:claude` | medium | — |
+| `[Security SEC7] OSV-Scanner evaluation + CI tiering decision` | R5 (R6 resolved during review) | `agent:claude` | medium | — |
 | `[Security SEC8] Server action/API fuzzing from zod schemas` | R7 + §5 items | `agent:chatgpt` (schema/architecture strength) | low | SEC3 (same harness) |
 | `[Security SEC9] Marketplace signature verification + push protection` | R8/R9 | `agent:claude` | low | — |
 
