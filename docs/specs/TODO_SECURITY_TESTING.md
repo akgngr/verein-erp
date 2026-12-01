@@ -1,5 +1,8 @@
 # Hatırlatma: güvenlik test altyapısı
 
+> Analiz, önceliklendirme ve önerilen issue ayrıştırması: [docs/security/SECURITY_TESTING_ROADMAP.md](../security/SECURITY_TESTING_ROADMAP.md).
+> Bu dosya kontrol listesi aynası olarak kalır. Not: "Trivy ile GHCR imaj taraması" maddesi bayat — #621/PR #623 teslim etti.
+
 Durum: **ertelendi**. Ana geliştirmeler bitince kurulacak (karar: 2026-11-06).
 Tetikleyici: takvim senkron eklentileri, CRM ve sekreter S1–S3 tamamlandığında veya ilk canlı müşteri öncesi — hangisi önce gelirse.
 
