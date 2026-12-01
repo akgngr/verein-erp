@@ -41,6 +41,7 @@ import { cn } from "@/shared/utils";
 import { AiExportJob } from "./export-job";
 import { groupConversations, type HistoryGroup } from "../lib/history-groups";
 import { shouldSubmitOnEnter } from "../lib/ime";
+import { scrollChatViewport } from "../lib/chat-scroll";
 import { acceptAiConsentAction } from "../actions/consent-actions";
 import { executeAiProposalAction } from "../actions/execute-proposal";
 import {
@@ -249,7 +250,8 @@ export function AiChatPanel({
   const [done, setDone] = useState<Set<string>>(new Set());
   /** Genişletilmiş görünüm: masaüstünde sohbet tüm ekranı kaplar, içerik ortada okunur genişlikte. */
   const [expanded, setExpanded] = useState(false);
-  const endRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const prependScrollHeight = useRef<number | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   /** Mesaj kutusu genişletilmiş mi (odak ya da içerik varken dosya düğmesi alt satıra kayar). */
@@ -257,11 +259,13 @@ export function AiChatPanel({
   /** Bu mesaja eklenecek dosyalar: sunucunun döndürdüğü şifreli mühür + gösterim bilgisi. */
   const [attachments, setAttachments] = useState<Array<{ id: string; name: string; token?: string; uploading: boolean }>>([]);
 
-  // KARAR: efektler hiçbir değer döndürmez — yeni tarayıcılarda scrollIntoView Promise döndürür
-  // ve React yalnızca temizlik fonksiyonu kabul eder.
+  // Scroll only the message viewport, never an ancestor or the document.
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [turns, busy]);
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    scrollChatViewport(viewport, prependScrollHeight.current);
+    prependScrollHeight.current = null;
+  }, [turns, busy, open, expanded, consented, provider]);
   // Sohbet sütunu açılınca sol menü daralır, kapanınca eski hâline döner.
   // KARAR: bildirim bir kare sonra gönderilir — sayfa yenilendiğinde sol menü dinleyicisi
   // (üst bileşenin efekti) bu efektten sonra bağlanır.
@@ -333,6 +337,7 @@ export function AiChatPanel({
       historyLoading.current = false;
     });
     if (!result.ok || epoch !== historyEpoch.current) return;
+    prependScrollHeight.current = viewportRef.current?.scrollHeight ?? null;
     setTurns((current) => [
       ...result.data.turns.map((turn) => ({ ...turn, restored: true })),
       ...current,
@@ -470,7 +475,7 @@ export function AiChatPanel({
         }
       }),
     );
-    inputRef.current?.focus();
+    inputRef.current?.focus({ preventScroll: true });
   };
 
   const confirmProposal = async (key: string, proposal: AiProposal) => {
@@ -591,7 +596,7 @@ export function AiChatPanel({
         <aside
           aria-label={t("title")}
           style={{ "--ai-panel-width": `${width}px` } as CSSProperties}
-          className={cn("fixed inset-0 z-50 flex flex-col bg-background", expanded ? EXPANDED_CLASS : DOCKED_CLASS)}
+          className={cn("fixed inset-0 z-50 flex min-h-0 flex-col overflow-hidden bg-background", expanded ? EXPANDED_CLASS : DOCKED_CLASS)}
         >
           <div
             role="separator"
@@ -601,7 +606,7 @@ export function AiChatPanel({
             onPointerDown={startResize}
             className={cn("absolute inset-y-0 left-0 z-10 hidden w-1.5 -translate-x-1/2 cursor-col-resize hover:bg-accent/30", !expanded && "md:block")}
           />
-          <header className="flex items-center justify-between gap-2 px-4 pb-2 pt-4">
+          <header className="flex shrink-0 items-center justify-between gap-2 px-4 pb-2 pt-4">
             {consented && provider ? (
               <Dropdown onOpenChange={(isOpen) => isOpen && void refreshConversations()}>
                 <Button
@@ -752,7 +757,7 @@ export function AiChatPanel({
             </div>
           ) : (
             <>
-              <div className="flex flex-1 flex-col overflow-y-auto px-4 text-sm">
+              <div ref={viewportRef} className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 text-sm">
                 {turns.length === 0 ? (
                   <div className={cn(column, "mt-auto flex flex-col gap-3 pb-4")}>
                     <h2 className="text-base font-semibold text-foreground">{t("emptyTitle")}</h2>
@@ -764,7 +769,7 @@ export function AiChatPanel({
                         className="group flex items-center justify-between gap-3 rounded-xl border border-ink-200 px-3.5 py-2.5 text-left text-sm transition-colors hover:border-ink-300 hover:bg-ink-100"
                         onClick={() => {
                           setDraft(t(`examples.${key}`));
-                          inputRef.current?.focus();
+                          inputRef.current?.focus({ preventScroll: true });
                         }}
                       >
                         <span>{t(`examples.${key}`)}</span>
@@ -869,12 +874,11 @@ export function AiChatPanel({
                   {busy ? (
                     <p className="animate-pulse text-ink-400">{t("thinking")}</p>
                   ) : null}
-                  <div ref={endRef} />
                   </div>
                 )}
               </div>
               <form
-                className={cn(column, "px-4 pb-3 pt-2")}
+                className={cn(column, "shrink-0 px-4 pb-3 pt-2")}
                 onSubmit={(event) => {
                   event.preventDefault();
                   void send();

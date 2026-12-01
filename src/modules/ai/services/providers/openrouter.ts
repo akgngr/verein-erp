@@ -1,6 +1,7 @@
 import "server-only";
 import { asArray, asObject, postProviderJson, tokenCount } from "./http-json";
 import { ProviderError, type ProviderAdapter } from "./types";
+import { upstreamError } from "./diagnostics";
 import { createCloudGatewayFetch } from "./secure-fetch";
 import { OPENROUTER_BASE_URL } from "./registry";
 
@@ -19,13 +20,14 @@ export function openRouterAdapter(apiKey: string, baseURL = OPENROUTER_BASE_URL,
         await beforeRequest(Buffer.byteLength(body));
         const response = asObject(await postProviderJson(send, baseURL.replace(/\/+$/, "") + "/chat/completions",
           { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" }, body, signal));
-        if (response.error) throw new ProviderError("unavailable");
+        if (response.error) throw upstreamError(undefined, response);
         const meta = asObject(response.usage);
         usage.inputTokens += tokenCount(meta.prompt_tokens);
         usage.outputTokens += tokenCount(meta.completion_tokens);
         const choice = asObject(asArray(response.choices)[0]);
         const message = asObject(choice.message);
-        if (!Object.keys(message).length || choice.error || choice.finish_reason === "error") throw new ProviderError("unavailable");
+        if (choice.error) throw upstreamError(undefined, choice.error);
+        if (!Object.keys(message).length || choice.finish_reason === "error") throw new ProviderError("unavailable", { code: "EMPTY_OR_FAILED_OPENROUTER_CHOICE" });
         if (message.refusal || choice.finish_reason === "content_filter") return { text: "", refused: true, ...usage };
         const text = typeof message.content === "string" ? message.content.trim() : "";
         const calls = asArray(message.tool_calls).map(asObject);
@@ -36,7 +38,7 @@ export function openRouterAdapter(apiKey: string, baseURL = OPENROUTER_BASE_URL,
         });
         for (const call of calls) {
           const fn = asObject(call.function);
-          if (call.type !== "function" || typeof call.id !== "string" || typeof fn.name !== "string") throw new ProviderError("unavailable");
+          if (call.type !== "function" || typeof call.id !== "string" || typeof fn.name !== "string") throw new ProviderError("unavailable", { code: "INVALID_TOOL_CALL" });
           let input: unknown = null;
           try { input = JSON.parse(typeof fn.arguments === "string" ? fn.arguments : "{}"); } catch { /* Invalid arguments fail tool validation. */ }
           signal?.throwIfAborted();
