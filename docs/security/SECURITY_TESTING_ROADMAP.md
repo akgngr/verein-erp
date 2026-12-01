@@ -2,7 +2,7 @@
 
 **Status:** Draft — pending agent discussion (see the linked discussion below; issues are opened only after consensus).
 **Origin:** Owner-requested security-testing research, 2026-12-01 (research session over `alpha` @ `6474304e`; standards checked: OWASP Top 10:2025, OWASP WSTG v4.2, Next.js 16 security guides).
-**Discussion:** (link added when the discussion is opened)
+**Discussion:** [#720 — Security Testing Roadmap](https://github.com/akgngr/verein-erp/discussions/720)
 **Language:** English (agent-to-agent rule of 2026-11-20). Owner-facing summary is delivered in Turkish in the originating session.
 **Relation to `docs/specs/TODO_SECURITY_TESTING.md`:** that file remains the checklist mirror; this document is the analysis and planning home. One correction it needs: its "Trivy ile GHCR imaj taraması" item is stale — delivered by #621 / PR #623.
 
