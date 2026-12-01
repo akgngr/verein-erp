@@ -203,5 +203,6 @@ Kurallar ve kontrol listesi: [docs/MODULE_DEVELOPMENT_GUIDE.md](docs/MODULE_DEVE
 | [docs/specs/CRM_MODULE.md](docs/specs/CRM_MODULE.md) | CRM |
 | [docs/AUTOMATION_ENGINE.md](docs/AUTOMATION_ENGINE.md) | Otomasyon motoru |
 | [docs/veri-hassasiyeti.md](docs/veri-hassasiyeti.md) | Veri hassasiyeti sınıfları |
-| [docs/specs/TODO_SECURITY_TESTING.md](docs/specs/TODO_SECURITY_TESTING.md) | Güvenlik testleri |
+| [docs/security/SECURITY_TESTING_ROADMAP.md](docs/security/SECURITY_TESTING_ROADMAP.md) | Güvenlik testi yol haritası (analiz + öncelikler) |
+| [docs/specs/TODO_SECURITY_TESTING.md](docs/specs/TODO_SECURITY_TESTING.md) | Güvenlik testleri (kontrol listesi) |
 | `docs/specs/phase-*.md` | Faz şartnameleri (toplantılar, üyeler, muhasebe uyumu, bağışlar) |

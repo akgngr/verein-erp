@@ -24,7 +24,7 @@ export type ProviderAdapter = { run: (args: ProviderRunArgs) => Promise<Provider
 
 /** Sağlayıcı kaynaklı hata (anahtar yok/geçersiz, hız sınırı, erişilemiyor); ayrıntı istemciye sızmaz. */
 export class ProviderError extends Error {
-  constructor(public readonly kind: "auth" | "rateLimit" | "unavailable") {
+  constructor(public readonly kind: "auth" | "rateLimit" | "unavailable", public readonly diagnostic?: { status?: number; code: string; reason?: string }) {
     super(kind);
   }
 }
