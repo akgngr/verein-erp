@@ -2,6 +2,21 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security.",
   "releases": [
     {
+      "version": "1.0.15",
+      "date": "2026-12-04",
+      "title": {
+        "tr": "Ordvexa Life imzalı bağlantı testi",
+        "de": "Signierter Verbindungstest für Ordvexa Life"
+      },
+      "changes": [
+        {
+          "type": "feature",
+          "tr": "ERP bağlantısı, yapılandırıldığında imzalı test olayını kişisel veri kaydetmeden doğrular.",
+          "de": "Die ERP-Anbindung prüft nach Konfiguration signierte Testereignisse, ohne personenbezogene Daten zu protokollieren."
+        }
+      ]
+    },
+    {
       "version": "1.0.14",
       "date": "2026-11-28",
       "title": {
