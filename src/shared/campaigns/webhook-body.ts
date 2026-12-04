@@ -8,9 +8,14 @@ import { timingSafeEqual } from "node:crypto";
 export const WEBHOOK_MAX_BYTES = 64 * 1024;
 
 export async function readWebhookBody(request: Request, maxBytes = WEBHOOK_MAX_BYTES): Promise<string | null> {
+  const body = await readWebhookBytes(request, maxBytes);
+  return body?.toString("utf8") ?? null;
+}
+
+export async function readWebhookBytes(request: Request, maxBytes = WEBHOOK_MAX_BYTES): Promise<Buffer | null> {
   const declared = Number(request.headers.get("content-length") ?? "");
   if (Number.isFinite(declared) && declared > maxBytes) return null;
-  if (!request.body) return "";
+  if (!request.body) return Buffer.alloc(0);
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;
@@ -24,7 +29,7 @@ export async function readWebhookBody(request: Request, maxBytes = WEBHOOK_MAX_B
     }
     chunks.push(value);
   }
-  return Buffer.concat(chunks).toString("utf8");
+  return Buffer.concat(chunks, size);
 }
 
 /** Sabit zamanlı karşılaştırma için bayt uzunlukları eşit olmalı (UTF-8; `string.length` değil). */
