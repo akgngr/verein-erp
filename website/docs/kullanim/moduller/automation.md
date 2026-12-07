@@ -13,7 +13,7 @@ Kalıcı arka plan görevleri ve iş akışları.
 |---|---|
 | Anahtar | `automation` |
 | Tür | Eklenti |
-| Sürüm | 0.10.22 |
+| Sürüm | 0.10.23 |
 | Sayfalar | `/automation`, `/automation/workflows` |
 
 ## Diğer modüllere erişim
@@ -35,6 +35,12 @@ Roller ve izinler **Ayarlar → Roller** ekranından değiştirilebilir; tablo k
 | Otomasyon | görüntüleme, oluşturma, düzenleme, silme, onay | görüntüleme, oluşturma, düzenleme | görüntüleme, oluşturma, düzenleme | görüntüleme | görüntüleme | — | — | görüntüleme |
 
 ## Sürüm notları
+
+### 0.10.23 — Modül bağımlılığı güncellendi
+
+_2026-12-07_
+
+- **İyileştirme:** pg-boss 12.41.0 ile eşitlendi.
 
 ### 0.10.22 — Otomasyon bağımlılıkları güncellendi
 
@@ -81,10 +87,4 @@ _2026-11-24_
 
 - **İyileştirme:** Kullanıcı bazlı sol menü gruplama ve alt modül hiyerarşisi için nav.json eklendi.
 
-### 0.10.15 — TAX_ADVISOR rolü izin tanımı
-
-_2026-11-23_
-
-- **Güvenlik:** TAX_ADVISOR sistem rolü için varsayılan kapalı (erişimsiz) izin kaydı eklendi.
-
-Daha eski 34 herkese açık sürüm notu.
+Daha eski 35 herkese açık sürüm notu.
