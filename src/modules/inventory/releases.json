@@ -2,6 +2,21 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security. appVersion: uygulama sürümü (isteğe bağlı).",
   "releases": [
     {
+      "version": "1.4.2",
+      "date": "2026-12-07",
+      "title": {
+        "tr": "Modül bağımlılığı güncellendi",
+        "de": "Modulabhängigkeit aktualisiert"
+      },
+      "changes": [
+        {
+          "type": "improvement",
+          "tr": "sharp 0.35.6 ile eşitlendi.",
+          "de": "An sharp 0.35.6 angeglichen."
+        }
+      ]
+    },
+    {
       "version": "1.4.1",
       "date": "2026-11-29",
       "title": {
