@@ -2,6 +2,21 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security. appVersion: uygulama sürümü (isteğe bağlı).",
   "releases": [
     {
+      "version": "1.16.5",
+      "date": "2026-12-07",
+      "title": {
+        "tr": "Modül bağımlılığı güncellendi",
+        "de": "Modulabhängigkeit aktualisiert"
+      },
+      "changes": [
+        {
+          "type": "improvement",
+          "tr": "Mistral SDK 4.1.0 ile eşitlendi.",
+          "de": "An das Mistral SDK 4.1.0 angeglichen."
+        }
+      ]
+    },
+    {
       "version": "1.16.4",
       "date": "2026-11-30",
       "title": {
