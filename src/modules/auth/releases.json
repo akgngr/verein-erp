@@ -2,6 +2,21 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security. appVersion: uygulama sürümü (isteğe bağlı).",
   "releases": [
     {
+      "version": "1.6.0",
+      "date": "2026-12-08",
+      "title": {
+        "tr": "İlk kurulum rotası",
+        "de": "Route für die Ersteinrichtung"
+      },
+      "changes": [
+        {
+          "type": "feature",
+          "tr": "İlk kurulum rotası oturum açmadan erişilebilir ve sunucuda kurulum durumuyla korunur.",
+          "de": "Die Ersteinrichtungsroute ist ohne Anmeldung erreichbar und wird serverseitig durch den Installationsstatus geschützt."
+        }
+      ]
+    },
+    {
       "version": "1.5.0",
       "date": "2026-11-26",
       "title": {

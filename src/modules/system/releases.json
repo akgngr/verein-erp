@@ -2,6 +2,21 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security | internal. appVersion: uygulama sürümü (isteğe bağlı).",
   "releases": [
     {
+      "version": "1.22.0",
+      "date": "2026-12-08",
+      "title": {
+        "tr": "Tek kullanımlık ilk kurulum",
+        "de": "Einmalige Ersteinrichtung"
+      },
+      "changes": [
+        {
+          "type": "feature",
+          "tr": "İlk yönetici ve kurum profili bir işlemde oluşturulur. Kurulum tamamlandığında rota kalıcı olarak kapanır.",
+          "de": "Das erste Administratorkonto und das Organisationsprofil werden in einer Transaktion angelegt. Nach Abschluss wird die Route dauerhaft gesperrt."
+        }
+      ]
+    },
+    {
       "version": "1.21.2",
       "date": "2026-11-29",
       "title": {

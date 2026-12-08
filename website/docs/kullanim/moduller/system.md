@@ -13,7 +13,7 @@ Sistemde yüklü çekirdek, resmi ve eklenti modüllerin yönetimi.
 |---|---|
 | Anahtar | `system` |
 | Tür | Çekirdek (her zaman açık) |
-| Sürüm | 1.21.2 |
+| Sürüm | 1.22.0 |
 | Sayfalar | `/ayarlar`, `/ayarlar/widgetlar`, `/ayarlar/moduller`, `/ayarlar/moduller/saglik`, `/ayarlar/moduller/paketler`, `/ayarlar/kurulum`, `/ayarlar/lisans`, `/ayarlar/gizlilik`, `/ayarlar/veri-cikisi`, `/ayarlar/menu`, `/ayarlar/yedekleme`, `/ayarlar/surum-notlari` |
 
 ## Diğer modüllere erişim
@@ -23,7 +23,9 @@ Yönetici, modülü açarken bu erişimleri onaylar (bkz. [Modül yönetimi](/yo
 | Modül | İşlem | Gerekçe |
 |---|---|---|
 | [Muhasebe](./accounting) | okuma, yazma | Kurulum sihirbazı, seçilen kurum türüne göre muhasebe kategorilerini, hesaplarını ve vergi ayarlarını oluşturur. |
-| [Dernek Bilgileri](./organization) | okuma | Lisans doğrulaması için kurum adı ve sicil/vergi numarası okunur (lisans bu kuruma bağlıdır). |
+| [Evrak Kayıt](./documents) | yazma | İlk kurulumda varsayılan evrak kategorilerini oluşturur. |
+| [Üyeler](./members) | yazma | İlk kurulumda varsayılan üyelik türlerini oluşturur. |
+| [Dernek Bilgileri](./organization) | okuma, yazma | Lisans doğrulaması için kurum adı ve sicil/vergi numarası okunur (lisans bu kuruma bağlıdır). |
 | [Kullanıcılar](./users) | okuma, yazma | Modül ve iş akışı sağlığı kokpitinde yönetici kullanıcısının varlığı denetlenir. |
 | [Yapay zekâ asistanı](./ai) | okuma | Gizlilik ön ayarları ve aylık veri çıkışı raporu için yapılandırılmış yapay zekâ sağlayıcılarının durumu okunur. |
 | [Widget Platformu](./widgets) | okuma, yazma | Widget tercihlerini gösterir ve kullanıcının değişikliklerini kaydeder. |
@@ -40,6 +42,12 @@ Roller ve izinler **Ayarlar → Roller** ekranından değiştirilebilir; tablo k
 | Modül Yönetimi | görüntüleme, düzenleme, silme | görüntüleme | — | — | — | — | — | — |
 
 ## Sürüm notları
+
+### 1.22.0 — Tek kullanımlık ilk kurulum
+
+_2026-12-08_
+
+- **Yeni:** İlk yönetici ve kurum profili bir işlemde oluşturulur. Kurulum tamamlandığında rota kalıcı olarak kapanır.
 
 ### 1.21.2 — Yeni yapay zekâ sağlayıcılarının gizlilik ve veri çıkışı kaydı
 
@@ -89,10 +97,4 @@ _2026-11-25_
 - **Düzeltme:** Kurulum sihirbazı açık modülleri yalnız açık onayla kapatır, zorunlu bağımlılıkları (örn. otomasyon) açar, dernek ön ayarına SEPA, CRM, toplu e-posta ve hibeleri ekler ve muhasebe varsayılan eşlemelerini doldurur.
 - **Düzeltme:** 'settings' izni tek tanıma indirildi; Menü düzeni sayfası sunucuda yetki ister; yöneticiler widget'ları herkes için açıp kapatabilir.
 
-### 1.18.5 — Menü grubu kimlik çakışması düzeltmesi
-
-_2026-11-25_
-
-- **Düzeltme:** Yeni özel grup kimlikleri mevcut gruplarla çakışmayacak şekilde benzersiz üretilir.
-
-Daha eski 35 herkese açık sürüm notu.
+Daha eski 36 herkese açık sürüm notu.
