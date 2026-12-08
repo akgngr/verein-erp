@@ -87,6 +87,29 @@ pnpm automation:worker          # .env: AUTOMATION_ENABLED=true, AUTOMATION_WORK
 `pnpm dev:full` web sunucusunu ve worker'ı birlikte başlatır. İlk yönetici ilk girişte (`/giris`)
 parolasını değiştirmek zorundadır. Kurulum sihirbazı dernek/işletme türüne göre modül önerir.
 
+### VPS üzerinde tarayıcıdan ilk kurulum
+
+1. Yeni bir PostgreSQL veritabanı hazırlayın. Web uygulamasına `DATABASE_URL`,
+   `AUTH_SECRET` ve `AUTH_TRUST_HOST=true` değerlerini verin. Üretimde HTTPS ve
+   yüklemeler için kalıcı `UPLOAD_DIR` kullanın.
+2. Sunucuda `openssl rand -hex 32` çalıştırın. Çıkan değeri web servisinin
+   `FIRST_RUN_SETUP_TOKEN` ortam değişkenine ekleyin.
+3. Kaynak koddan dağıtıyorsanız `pnpm db:deploy` ile migration’ları uygulayın ve
+   `pnpm build` ardından `pnpm start` çalıştırın. Hazır imajla
+   dağıtıyorsanız [Coolify dağıtım akışındaki](docs/DEPLOYMENT_GITHUB_COOLIFY.md)
+   migration ve web servisi adımlarını izleyin. İmaj migration’ları açılışta uygular.
+   Her iki yöntemde de `pnpm db:seed` çalıştırmayın.
+4. HTTPS üzerinden `/kurulum` adresini açın. Kurulum anahtarını ve yönetici
+   hesabını girin, kullanım amacını seçin, kurum bilgilerini tamamlayın ve onaylayın.
+5. `/giris` üzerinden yeni yönetici hesabıyla giriş yapın. `/kurulum` artık
+   404 döner. `FIRST_RUN_SETUP_TOKEN` değerini servis ayarından kaldırıp web
+   servisini yeniden başlatın.
+
+Mevcut kullanıcı veya kurum profili olan veritabanlarında ilk kurulum kapalıdır.
+Kurulum kilidi veritabanında saklanır ve sunucu yeniden başlatıldığında korunur.
+Kurum türü ve uygun modüller ilk kurulumda kaydedilir. Muhasebe ve vergi ayarları
+için giriş yaptıktan sonra **Ayarlar → Kurulum** ekranını kullanabilirsiniz.
+
 ## 3. Ortam değişkenleri
 
 | Değişken | Açıklama |
@@ -98,6 +121,7 @@ parolasını değiştirmek zorundadır. Kurulum sihirbazı dernek/işletme tür�
 | `UPLOAD_DIR` / `MAX_UPLOAD_MB` | Yüklenen dosyaların klasörü (üretimde kalıcı volume) ve dosya başına sınır. |
 | `ORGANIZATION_NAME` | Dernek bilgileri girilene kadar kullanılan ad. |
 | `DOCUMENT_LANGUAGE` | Resmî PDF'lerin varsayılan dili: `de` (varsayılan) veya `tr`. PDF uçlarında `?lang=` ile değiştirilebilir. |
+| `FIRST_RUN_SETUP_TOKEN` | Tarayıcıdan ilk kurulum için isteğe bağlı tek kullanımlık anahtar. `openssl rand -hex 32` ile üretin. |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_NAME` | İlk yönetici (seed). Parola: en az 10 karakter, büyük/küçük harf ve rakam. |
 
 Eksik veya geçersiz değişkende uygulama açıklayıcı bir hatayla durur (`src/shared/env.ts`).

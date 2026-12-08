@@ -8,7 +8,7 @@ import {
 export const moduleConfig: ModuleConfig = {
   key: "system",
   // Modül sürümü: releases.json en üstteki sürümle aynı olmalı (modülde her değişiklikte artırın).
-  version: "1.21.2",
+  version: "1.22.0",
   label: "Modül Yönetimi",
   description: "Sistemde yüklü çekirdek, resmi ve eklenti modüllerin yönetimi.",
   category: "CORE",
@@ -18,7 +18,7 @@ export const moduleConfig: ModuleConfig = {
   access: [
     { module: "accounting", operations: ["read", "write"] },
     // Lisans (RFC-002): kurum adı ve sicil numarası lisansla eşleştirilir.
-    { module: "organization", operations: ["read"] },
+    { module: "organization", operations: ["read", "write"] },
     // Sağlık kokpiti (F3) ve kullanıcı bazlı menü düzeni (/ayarlar/menu).
     { module: "users", operations: ["read", "write"] },
     // Gizlilik ön ayarları ve veri çıkışı raporu (F2a): AI sağlayıcı durumu okunur.

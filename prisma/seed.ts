@@ -18,6 +18,7 @@ import { z } from "zod";
 
 import { hashPassword } from "../src/shared/security/password";
 import { createPrismaClient } from "../src/shared/db-client";
+import { FIRST_RUN_COMPLETED_KEY, lockFirstRun, seedInitialDefaults } from "../src/shared/first-run-initialization";
 import { maskEmail } from "../src/shared/automation/trace";
 
 const seedEnvSchema = z.object({
@@ -45,66 +46,30 @@ const seedEnv = loadSeedEnv();
 
 const prisma = createPrismaClient();
 
-/** Evrak kategorileri (Faz 1): idempotent upsert ile oluşur; ad benzersizdir. */
-const DOCUMENT_CATEGORIES = [
-  "Resmi Yazı",
-  "Dilekçe",
-  "Fatura/Belge",
-  "Sözleşme",
-  "Davet/Duyuru",
-  "Bildirim",
-  "Diğer",
-] as const;
-
 async function main() {
   const { ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_NAME } = seedEnv;
   const email = ADMIN_EMAIL.toLowerCase();
+  const created = await prisma.$transaction(async (tx) => {
+    await lockFirstRun(tx);
+    const completed = await tx.systemSetting.findUnique({ where: { key: FIRST_RUN_COMPLETED_KEY } });
+    const existing = await tx.user.findUnique({ where: { email } });
+    if (!completed && !existing) {
+      await tx.user.create({
+        data: {
+          name: ADMIN_NAME,
+          email,
+          passwordHash: await hashPassword(ADMIN_PASSWORD),
+          role: "ADMIN",
+          mustChangePassword: true,
+        },
+      });
+    }
+    await seedInitialDefaults(tx);
+    return !completed && !existing;
+  });
 
-  const existing = await prisma.user.findUnique({ where: { email } });
-  if (existing) {
-    console.log(`Yönetici zaten mevcut (${maskEmail(email)}); seed değişiklik yapmadı.`);
-  } else {
-    await prisma.user.create({
-      data: {
-        name: ADMIN_NAME,
-        email,
-        passwordHash: await hashPassword(ADMIN_PASSWORD),
-        role: "ADMIN",
-        mustChangePassword: true,
-      },
-    });
-
-    console.log(`İlk yönetici oluşturuldu: ${maskEmail(email)}`);
-    console.log("İlk girişte parola değişikliği istenecek (mustChangePassword = true).");
-  }
-
-  for (const name of DOCUMENT_CATEGORIES) {
-    await prisma.documentCategory.upsert({
-      where: { name },
-      update: {},
-      create: { name },
-    });
-  }
-  console.log(`Evrak kategorileri hazır (${DOCUMENT_CATEGORIES.length} adet).`);
-
-  // Üyelik türü konfigürasyonları (Faz 3 eklemeleri): idempotent upsert.
-  // KARAR: ASIL ve DESTEKCI için aidat tutarı null bırakılır (yönetici türler
-  // ekranından belirler; null iken tür aidat üretimine dahil edilmez). ONURSAL
-  // ve FAHRI 0 = aidat yok (iş emri seed kuralı: onursal/fahri aidatsızdır).
-  const membershipTypeConfigs = [
-    { type: "ASIL", annualDue: null, isActive: true },
-    { type: "ONURSAL", annualDue: "0", isActive: true },
-    { type: "FAHRI", annualDue: "0", isActive: true },
-    { type: "DESTEKCI", annualDue: null, isActive: true },
-  ] as const;
-  for (const config of membershipTypeConfigs) {
-    await prisma.membershipTypeConfig.upsert({
-      where: { type: config.type },
-      update: {},
-      create: config,
-    });
-  }
-  console.log(`Üyelik türü konfigürasyonları hazır (${membershipTypeConfigs.length} adet).`);
+  console.log(created ? `İlk yönetici oluşturuldu: ${maskEmail(email)}` : "Yönetici oluşturma adımı atlandı.");
+  console.log("Evrak kategorileri ve üyelik türleri hazır.");
 }
 
 main()

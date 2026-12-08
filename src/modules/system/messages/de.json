@@ -617,5 +617,55 @@
       "deleted": "Sicherungsarchiv gelöscht.",
       "deleteFailed": "Sicherungsarchiv konnte nicht gelöscht werden."
     }
+  },
+  "firstRun": {
+    "title": "Ersteinrichtung",
+    "description": "Richten Sie Ihr ERP-System ein.",
+    "administrator": "Administratorkonto",
+    "purpose": "Verwendungszweck",
+    "profile": "Organisationsdaten",
+    "review": "Überprüfen",
+    "adminName": "Name des Administrators",
+    "adminEmail": "Administrator-E-Mail",
+    "password": "Passwort",
+    "passwordConfirmation": "Passwort wiederholen",
+    "passwordHint": "Verwenden Sie mindestens 10 Zeichen, einen Großbuchstaben, einen Kleinbuchstaben und eine Ziffer.",
+    "passwordMismatch": "Die Passwörter stimmen nicht überein.",
+    "token": "Einrichtungsschlüssel",
+    "tokenHint": "Geben Sie den 64-stelligen Schlüssel ein, den Sie auf dem Server erstellt haben.",
+    "tokenError": "Der Einrichtungsschlüssel ist ungültig. Prüfen Sie den Schlüssel im ersten Schritt.",
+    "invalid": "Prüfen Sie E-Mail, Passwort, Organisationsname und Land. Das Passwort darf höchstens 72 Byte lang sein.",
+    "failed": "Die Einrichtung ist fehlgeschlagen. Prüfen Sie den Server und versuchen Sie es erneut.",
+    "language": "Sprache des Administratorkontos",
+    "street": "Straße und Hausnummer",
+    "postalCode": "Postleitzahl",
+    "city": "Ort",
+    "country": "Land",
+    "email": "Kontakt-E-Mail",
+    "phone": "Telefon",
+    "registerCourt": "Registergericht",
+    "registerNumber": "Registernummer",
+    "taxNumber": "Steuernummer",
+    "taxOffice": "Finanzamt",
+    "reviewHint": "Die empfohlenen Module mit vorhandener Zugriffsfreigabe werden aktiviert. Danach wird diese Einrichtungsseite gesperrt.",
+    "back": "Zurück",
+    "next": "Weiter",
+    "install": "Einrichtung abschließen",
+    "installing": "Einrichtung läuft…",
+    "done": "Die Einrichtung ist abgeschlossen. Melden Sie sich mit dem neuen Administratorkonto an.",
+    "types": {
+      "VEREIN": "Verein",
+      "KLEINGEWERBE": "Kleines Unternehmen",
+      "MITTELSTAND": "Mittleres oder großes Unternehmen",
+      "FREELANCER": "Freiberuflich",
+      "NACHHILFE": "Nachhilfe oder Bildungseinrichtung"
+    },
+    "names": {
+      "VEREIN": "Rechtlicher Vereinsname",
+      "KLEINGEWERBE": "Rechtlicher Unternehmensname",
+      "MITTELSTAND": "Rechtlicher Firmenname",
+      "FREELANCER": "Name oder Geschäftsname",
+      "NACHHILFE": "Name der Bildungseinrichtung"
+    }
   }
 }
