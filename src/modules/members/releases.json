@@ -2,6 +2,21 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security. appVersion: uygulama sürümü (isteğe bağlı).",
   "releases": [
     {
+      "version": "1.19.5",
+      "date": "2026-12-08",
+      "title": {
+        "tr": "İlk kurulum varsayılanları",
+        "de": "Standardwerte der Ersteinrichtung"
+      },
+      "changes": [
+        {
+          "type": "internal",
+          "tr": "İlk kurulum varsayılan üyelik türlerini ekler.",
+          "de": "Die Ersteinrichtung legt Standard-Mitgliedschaftstypen an."
+        }
+      ]
+    },
+    {
       "version": "1.19.4",
       "date": "2026-11-30",
       "title": { "tr": "Açık aidat ek ücreti hatırlatmaları", "de": "Mahnungen für offene Beitragsgebühren" },

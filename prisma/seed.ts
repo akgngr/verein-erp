@@ -18,7 +18,9 @@ import { z } from "zod";
 
 import { hashPassword } from "../src/shared/security/password";
 import { createPrismaClient } from "../src/shared/db-client";
-import { FIRST_RUN_COMPLETED_KEY, lockFirstRun, seedInitialDefaults } from "../src/shared/first-run-initialization";
+import { createDefaultDocumentCategories } from "../src/modules/documents/services/seed-default-categories";
+import { createDefaultMembershipTypes } from "../src/modules/members/services/seed-default-membership-types";
+import { FIRST_RUN_COMPLETED_KEY, lockFirstRun } from "../src/shared/first-run-initialization";
 import { maskEmail } from "../src/shared/automation/trace";
 
 const seedEnvSchema = z.object({
@@ -64,7 +66,8 @@ async function main() {
         },
       });
     }
-    await seedInitialDefaults(tx);
+    await createDefaultDocumentCategories(tx);
+    await createDefaultMembershipTypes(tx);
     return !completed && !existing;
   });
 

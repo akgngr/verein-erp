@@ -10509,6 +10509,8 @@
       "syncFailed": "Schemas konnten nicht synchronisiert werden. Details im Server-Log."
     },
     "access": {
+      "documents": "Legt bei der Ersteinrichtung Standard-Dokumentkategorien an.",
+      "members": "Legt bei der Ersteinrichtung Standard-Mitgliedschaftstypen an.",
       "pending": "Freigabe ausstehend",
       "approved": "Zugriff freigegeben",
       "review": "Prüfen und freigeben",

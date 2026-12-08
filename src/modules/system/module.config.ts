@@ -17,6 +17,9 @@ export const moduleConfig: ModuleConfig = {
   // Kurulum sihirbazı muhasebe hazır ayarlarını (kategori/hesap/vergi) yazar.
   access: [
     { module: "accounting", operations: ["read", "write"] },
+    // İlk kurulum varsayılanları.
+    { module: "documents", operations: ["write"] },
+    { module: "members", operations: ["write"] },
     // Lisans (RFC-002): kurum adı ve sicil numarası lisansla eşleştirilir.
     { module: "organization", operations: ["read", "write"] },
     // Sağlık kokpiti (F3) ve kullanıcı bazlı menü düzeni (/ayarlar/menu).

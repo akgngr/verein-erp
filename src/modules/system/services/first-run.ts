@@ -8,7 +8,9 @@ import { createFirstOrganizationProfile, hasOrganizationProfile } from "@/module
 import { createFirstAdmin, hasAnyUser } from "@/modules/users/server";
 import { allModules } from "@/registry";
 import { getDb } from "@/shared/db";
-import { FIRST_RUN_COMPLETED_KEY, lockFirstRun, seedInitialDefaults } from "@/shared/first-run-initialization";
+import { createDefaultDocumentCategories } from "@/modules/documents/server";
+import { createDefaultMembershipTypes } from "@/modules/members/server";
+import { FIRST_RUN_COMPLETED_KEY, lockFirstRun } from "@/shared/first-run-initialization";
 import { withRequirements } from "@/shared/modules/dependencies";
 import { isAccessApproved } from "@/shared/modules/module-access";
 import { hashPassword, passwordSchema } from "@/shared/security/password";
@@ -81,7 +83,8 @@ export async function installFirstRun(input: unknown, suppliedToken: unknown) {
 
     const admin = await createFirstAdmin(tx, { name: adminName, email: adminEmail, passwordHash, locale });
     await createFirstOrganizationProfile(tx, profile, admin);
-    await seedInitialDefaults(tx);
+    await createDefaultDocumentCategories(tx);
+    await createDefaultMembershipTypes(tx);
     for (const entry of modules) {
       await tx.systemModuleState.upsert({
         where: { moduleKey: entry.key },

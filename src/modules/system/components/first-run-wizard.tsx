@@ -54,7 +54,7 @@ export function FirstRunWizard({ locale, types }: { locale: "de" | "tr"; types: 
   }
 
   return (
-    <main className="w-full max-w-2xl rounded-2xl border border-default-200 bg-background p-5 text-foreground shadow-sm sm:p-8">
+    <main className="mx-auto w-full max-w-2xl rounded-2xl border border-default-200 bg-background p-5 text-foreground shadow-sm sm:p-8">
       <h1 className="text-2xl font-semibold">{t("title")}</h1>
       <p className="mt-2 text-sm text-default-600">{t("description")}</p>
       <ol className="my-6 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">

@@ -10509,6 +10509,8 @@
       "syncFailed": "Şemalar senkronize edilemedi. Ayrıntılar sunucu günlüğünde."
     },
     "access": {
+      "documents": "İlk kurulumda varsayılan evrak kategorilerini oluşturur.",
+      "members": "İlk kurulumda varsayılan üyelik türlerini oluşturur.",
       "pending": "İzin bekliyor",
       "approved": "Erişim onaylı",
       "review": "İncele ve izin ver",
