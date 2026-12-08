@@ -11,3 +11,4 @@ export {
   uploadOrganizationLogoHandler,
   deleteOrganizationLogoHandler,
 } from "./handlers/logo";
+export { createFirstOrganizationProfile, hasOrganizationProfile } from "./services/first-profile";

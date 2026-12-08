@@ -87,6 +87,8 @@ export const authConfig = {
       // #603: Şifre sıfırlama (oturumsuz): istek formu ve tek kullanımlık bağlantı sayfası.
       if (path === "/sifremi-unuttum" || path.startsWith("/sifre-sifirla/")) return true;
 
+      if (path === "/kurulum") return true;
+
       if (path === "/giris" && !isPassiveNotice) {
         return sessionUser ? NextResponse.redirect(new URL("/", nextUrl)) : true;
       }

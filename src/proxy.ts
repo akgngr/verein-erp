@@ -43,6 +43,14 @@ export async function proxy(request: NextRequest, event: unknown) {
     );
   }
 
+  // Ordvexa Life authenticates this exact public POST with HMAC; the generated CRM
+  // route still applies the module gate. Never exempt the rest of the CRM API.
+  if (pathname === "/api/webhooks/ordvexa-saas" && request.method === "POST") {
+    const target = request.nextUrl.clone();
+    target.pathname = "/api/crm/ordvexa-saas";
+    return NextResponse.rewrite(target);
+  }
+
   // Admin routes never accept the portal cookie as authentication.
   return (authMiddleware as unknown as (req: NextRequest, ctx: unknown) => Promise<Response>)(request, event);
 }

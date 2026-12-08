@@ -98,6 +98,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: "/kurulum",
+        headers: [{ key: "Cache-Control", value: "private, no-store" }],
+      },
+      {
         source: "/:path*",
         headers: [
           { key: "X-Frame-Options", value: "DENY" },
