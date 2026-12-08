@@ -13,9 +13,15 @@ Kullanıcı girişi, oturum yönetimi ve parola güvenliği.
 |---|---|
 | Anahtar | `auth` |
 | Tür | Çekirdek (her zaman açık) |
-| Sürüm | 1.5.0 |
+| Sürüm | 1.6.0 |
 
 ## Sürüm notları
+
+### 1.6.0 — İlk kurulum rotası
+
+_2026-12-08_
+
+- **Yeni:** İlk kurulum rotası oturum açmadan erişilebilir ve sunucuda kurulum durumuyla korunur.
 
 ### 1.5.0 — Güvenli harici hesap bağlama
 
@@ -63,10 +69,4 @@ _2026-11-23_
 
 - **Güvenlik:** TAX_ADVISOR rolü için oturum, modül kapsamı ve süre sonu denetimi sunucu tarafında zorunlu hale getirildi ve her görünüm denetim kaydına yazıldı.
 
-### 1.0.6 — Ortak UI bileşenleri (iç değişiklik)
-
-_2026-11-17_
-
-- **İyileştirme:** Form alanları, pencereler, sekmeler, rozetler ve yükleme göstergeleri ortak UI kitine taşındı; görünüm ve davranış değişmez.
-
-Daha eski 6 herkese açık sürüm notu.
+Daha eski 7 herkese açık sürüm notu.

@@ -10509,6 +10509,8 @@
       "syncFailed": "Şemalar senkronize edilemedi. Ayrıntılar sunucu günlüğünde."
     },
     "access": {
+      "documents": "İlk kurulumda varsayılan evrak kategorilerini oluşturur.",
+      "members": "İlk kurulumda varsayılan üyelik türlerini oluşturur.",
       "pending": "İzin bekliyor",
       "approved": "Erişim onaylı",
       "review": "İncele ve izin ver",
@@ -11046,6 +11048,56 @@
         "deleteConfirm": "Bu şifreli yedek arşivi diskten ve geçmişten kalıcı olarak silinsin mi?",
         "deleted": "Yedek arşivi silindi.",
         "deleteFailed": "Yedek arşivi silinemedi."
+      }
+    },
+    "firstRun": {
+      "title": "İlk kurulum",
+      "description": "ERP sistemini kullanıma hazırlayın.",
+      "administrator": "Yönetici hesabı",
+      "purpose": "Kullanım amacı",
+      "profile": "Kurum bilgileri",
+      "review": "Gözden geçir",
+      "adminName": "Yöneticinin adı soyadı",
+      "adminEmail": "Yönetici e-postası",
+      "password": "Parola",
+      "passwordConfirmation": "Parolayı tekrar yazın",
+      "passwordHint": "En az 10 karakter, bir büyük harf, bir küçük harf ve bir rakam kullanın.",
+      "passwordMismatch": "Parolalar eşleşmiyor.",
+      "token": "Kurulum anahtarı",
+      "tokenHint": "Sunucuda oluşturduğunuz 64 karakterlik anahtarı girin.",
+      "tokenError": "Kurulum anahtarı geçersiz. Yönetici hesabı adımına dönüp anahtarı kontrol edin.",
+      "invalid": "Bilgileri kontrol edin. E-posta, parola, kurum adı ve ülke geçerli olmalıdır. Parola en fazla 72 bayt olabilir.",
+      "failed": "Kurulum tamamlanamadı. Sunucu durumunu kontrol edip tekrar deneyin.",
+      "language": "Yönetici arayüz dili",
+      "street": "Sokak ve kapı numarası",
+      "postalCode": "Posta kodu",
+      "city": "Şehir",
+      "country": "Ülke",
+      "email": "İletişim e-postası",
+      "phone": "Telefon",
+      "registerCourt": "Sicil mahkemesi",
+      "registerNumber": "Sicil numarası",
+      "taxNumber": "Vergi numarası",
+      "taxOffice": "Vergi dairesi",
+      "reviewHint": "Kullanım amacınıza göre modül ön ayarı uygulanır. Önerilen modüller erişim onayı varsa açılır. Ön ayar grubundaki diğer modüller kapatılır. İlk kurulum tamamlandıktan sonra bu adres kapanır.",
+      "back": "Geri",
+      "next": "İleri",
+      "install": "Kurulumu tamamla",
+      "installing": "Kuruluyor…",
+      "done": "Kurulum tamamlandı. Oluşturduğunuz yönetici hesabıyla giriş yapın.",
+      "types": {
+        "VEREIN": "Dernek",
+        "KLEINGEWERBE": "Küçük işletme",
+        "MITTELSTAND": "Orta veya büyük ölçekli işletme",
+        "FREELANCER": "Serbest çalışan",
+        "NACHHILFE": "Etüt veya eğitim kurumu"
+      },
+      "names": {
+        "VEREIN": "Derneğin yasal adı",
+        "KLEINGEWERBE": "İşletmenin yasal adı",
+        "MITTELSTAND": "Şirketin yasal adı",
+        "FREELANCER": "Ad soyad veya işletme adı",
+        "NACHHILFE": "Eğitim kurumunun adı"
       }
     }
   },

@@ -18,3 +18,4 @@ export {
   saveUserNavPreference,
   resetUserNavPreference,
 } from "./services/nav-preferences";
+export { createFirstAdmin, hasAnyUser } from "./services/first-admin";

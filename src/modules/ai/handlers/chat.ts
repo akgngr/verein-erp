@@ -103,10 +103,12 @@ export async function aiChatHandler(request: Request): Promise<Response> {
     }
     if (error instanceof ActionError) return fail(error.message, 403);
     if (error instanceof ProviderError) {
-      console.error(`[ai] Sağlayıcı hatası (${provider}): ${error.kind}`);
-      if (error.kind === "rateLimit") return fail("ai.errors.rateLimited", 429);
-      if (error.kind === "auth") return fail("ai.errors.providerAuth", 502, "providerAuth");
-      return fail("ai.errors.unavailable", 502);
+      const diagnostic = error.diagnostic;
+      console.error("[ai] provider failure", { provider, kind: error.kind, ...diagnostic }); // Safe structured codes only.
+      const key = error.kind === "rateLimit" ? "ai.errors.rateLimited" : error.kind === "auth" ? "ai.errors.providerAuth" : "ai.errors.unavailable";
+      const code = error.kind === "auth" ? "providerAuth" : error.kind === "rateLimit" ? "providerRateLimit" : "providerUnavailable";
+      const suffix = diagnostic ? [provider, diagnostic.status ? "HTTP " + diagnostic.status : null, diagnostic.code, diagnostic.reason && diagnostic.reason !== diagnostic.code ? diagnostic.reason : null].filter(Boolean).join(" · ") : provider;
+      return NextResponse.json({ ok: false, code, error: (await translateMessage(key)) + " (" + suffix + ")", providerError: { provider, kind: error.kind, ...diagnostic } }, { status: error.kind === "rateLimit" ? 429 : 502 });
     }
     throw error;
   }

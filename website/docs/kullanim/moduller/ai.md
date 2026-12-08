@@ -13,7 +13,7 @@ Sağ panelde sohbet eden, yalnızca izin verilen modüllerin toplu verisini okuy
 |---|---|
 | Anahtar | `ai` |
 | Tür | Eklenti |
-| Sürüm | 1.16.2 |
+| Sürüm | 1.16.4 |
 | Sayfalar | `/ayarlar/yapay-zeka` |
 
 ## Diğer modüllere erişim
@@ -40,6 +40,18 @@ Roller ve izinler **Ayarlar → Roller** ekranından değiştirilebilir; tablo k
 | Yapay zekâ asistanı | görüntüleme, düzenleme | görüntüleme | görüntüleme | görüntüleme | — | — | — | — |
 
 ## Sürüm notları
+
+### 1.16.4 — Sohbet paneli bağımsız kaydırma
+
+_2026-11-30_
+
+- **Düzeltme:** Yeni sohbet mesajları yalnız sohbet alanını kaydırır; ana sayfa konumu ve eski mesajlar yüklenirken görünür konum korunur (#716).
+
+### 1.16.3 — Sağlayıcı hata teşhisi
+
+_2026-11-30_
+
+- **Düzeltme:** API hatalarında sağlayıcı, HTTP durumu ve güvenli hata kodları sohbet ekranında ve sunucu kayıtlarında gösterilir; ham hata metinleri ve kişisel veriler kaydedilmez (#714).
 
 ### 1.16.2 — Bağımsız Gemini ve OpenRouter bağlayıcıları
 
@@ -77,16 +89,4 @@ _2026-11-25_
 
 - **Güvenlik:** Uygulanan gizlilik ön ayarının izin vermediği sağlayıcı seçilemez ve kullanılmaz (örn. 'Yalnız yerel' ön ayarında bulut sağlayıcı kapalıdır).
 
-### 1.15.10 — TAX_ADVISOR rolü izin tanımı
-
-_2026-11-23_
-
-- **Güvenlik:** TAX_ADVISOR sistem rolü için varsayılan kapalı (erişimsiz) izin kaydı eklendi.
-
-### 1.15.8 — Asistan araçları yalnız v2 sözleşmesiyle
-
-_2026-11-23_
-
-- **Güvenlik:** Eski (v1) araç sözleşmesi kaldırıldı; asistan yalnız veri politikası kayıtlı v2 araçlarını yükler. Öğrenci ve veli verisi yapay zekâya yalnız sayı olarak gider.
-
-Daha eski 36 herkese açık sürüm notu.
+Daha eski 38 herkese açık sürüm notu.

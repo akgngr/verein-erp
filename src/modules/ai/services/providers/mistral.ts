@@ -3,7 +3,8 @@ import "server-only";
 import { Mistral } from "@mistralai/mistralai";
 import type { ChatCompletionRequestMessage as Messages } from "@mistralai/mistralai/models/components";
 
-import { ProviderError, type ProviderAdapter } from "./types";
+import { type ProviderAdapter } from "./types";
+import { upstreamError, transportError } from "./diagnostics";
 
 const textOf = (content: unknown): string =>
   typeof content === "string"
@@ -51,9 +52,8 @@ export function mistralAdapter(apiKey: string): ProviderAdapter {
         }
       } catch (error) {
         const status = (error as { statusCode?: number }).statusCode;
-        if (status === 401 || status === 403) throw new ProviderError("auth");
-        if (status === 429) throw new ProviderError("rateLimit");
-        if (status !== undefined || (error as Error).name?.includes("Connection")) throw new ProviderError("unavailable");
+        if (status !== undefined) throw upstreamError(status, error);
+        if ((error as Error).name?.includes("Connection")) throw transportError(error);
         throw error;
       }
     },

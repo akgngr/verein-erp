@@ -42,3 +42,4 @@ export {
   type CreateDocumentWithFilesResult,
   type ProgrammaticDocumentFileInput,
 } from "./services/programmatic-document";
+export { createDefaultDocumentCategories } from "./services/seed-default-categories";

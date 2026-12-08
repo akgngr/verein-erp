@@ -2,7 +2,8 @@ import "server-only";
 
 import Anthropic from "@anthropic-ai/sdk";
 
-import { ProviderError, type ProviderAdapter } from "./types";
+import { type ProviderAdapter } from "./types";
+import { upstreamError, transportError } from "./diagnostics";
 
 /** Claude (Anthropic Messages API; anahtar ayarlardan) — reddedilen isteklerde sunucu tarafı yedek model açık. */
 export function anthropicAdapter(apiKey: string): ProviderAdapter {
@@ -69,15 +70,8 @@ export function anthropicAdapter(apiKey: string): ProviderAdapter {
           messages.push({ role: "user", content: results });
         }
       } catch (error) {
-        if (
-          error instanceof Anthropic.AuthenticationError ||
-          error instanceof Anthropic.PermissionDeniedError
-        )
-          throw new ProviderError("auth");
-        if (error instanceof Anthropic.RateLimitError)
-          throw new ProviderError("rateLimit");
-        if (error instanceof Anthropic.APIError)
-          throw new ProviderError("unavailable");
+        if (error instanceof Anthropic.APIConnectionError) throw transportError(error);
+        if (error instanceof Anthropic.APIError) throw upstreamError(error.status, error);
         throw error;
       }
     },
