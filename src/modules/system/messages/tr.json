@@ -649,7 +649,7 @@
     "registerNumber": "Sicil numarası",
     "taxNumber": "Vergi numarası",
     "taxOffice": "Vergi dairesi",
-    "reviewHint": "Seçtiğiniz kullanım için önerilen ve erişim izni olan modüller açılır. İlk kurulum tamamlandıktan sonra bu adres kapanır.",
+    "reviewHint": "Kullanım amacınıza göre modül ön ayarı uygulanır. Önerilen modüller erişim onayı varsa açılır. Ön ayar grubundaki diğer modüller kapatılır. İlk kurulum tamamlandıktan sonra bu adres kapanır.",
     "back": "Geri",
     "next": "İleri",
     "install": "Kurulumu tamamla",

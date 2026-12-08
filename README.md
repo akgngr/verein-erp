@@ -107,7 +107,8 @@ parolasını değiştirmek zorundadır. Kurulum sihirbazı dernek/işletme tür�
 
 Mevcut kullanıcı veya kurum profili olan veritabanlarında ilk kurulum kapalıdır.
 Kurulum kilidi veritabanında saklanır ve sunucu yeniden başlatıldığında korunur.
-Kurum türü ve uygun modüller ilk kurulumda kaydedilir. Muhasebe ve vergi ayarları
+Kurum türü ve modül ön ayarı ilk kurulumda kaydedilir. Ön ayar grubundaki
+modüller seçilen kullanım amacına göre açılır veya kapanır. Muhasebe ve vergi ayarları
 için giriş yaptıktan sonra **Ayarlar → Kurulum** ekranını kullanabilirsiniz.
 
 ## 3. Ortam değişkenleri

@@ -16,7 +16,7 @@ import { isAccessApproved } from "@/shared/modules/module-access";
 import { hashPassword, passwordSchema } from "@/shared/security/password";
 
 import { getAccessRecords } from "./module-access-store";
-import { MODULE_PRESETS, ORGANIZATION_TYPES, SETUP_KEYS, type OrganizationType } from "./setup";
+import { MODULE_PRESETS, ORGANIZATION_TYPES, PRESET_MANAGED_MODULES, SETUP_KEYS, type OrganizationType } from "./setup";
 
 const tokenPattern = /^[a-f0-9]{64}$/;
 const optionalText = z.string().trim().max(200).optional().transform((value) => value || null);
@@ -72,10 +72,11 @@ export async function installFirstRun(input: unknown, suppliedToken: unknown) {
   const { type, adminName, adminEmail, password, locale, passwordConfirmation, ...profile } = parsed.data;
   void passwordConfirmation;
   const passwordHash = await hashPassword(password);
-  const desired = withRequirements(MODULE_PRESETS[type], allModules);
+  const desired = new Set(withRequirements(MODULE_PRESETS[type], allModules));
+  const managed = new Set([...PRESET_MANAGED_MODULES, ...desired]);
   const approvals = await getAccessRecords();
-  const modules = allModules.filter((module) => desired.includes(module.key)
-    && module.category !== "CORE" && !module.isProtected && isAccessApproved(module, approvals[module.key]));
+  const modules = allModules.filter((module) => managed.has(module.key)
+    && module.category !== "CORE" && !module.isProtected);
 
   return getDb().$transaction(async (tx) => {
     await lockFirstRun(tx);
@@ -86,10 +87,11 @@ export async function installFirstRun(input: unknown, suppliedToken: unknown) {
     await createDefaultDocumentCategories(tx);
     await createDefaultMembershipTypes(tx);
     for (const entry of modules) {
+      const isEnabled = desired.has(entry.key) && isAccessApproved(entry, approvals[entry.key]);
       await tx.systemModuleState.upsert({
         where: { moduleKey: entry.key },
-        create: { moduleKey: entry.key, isEnabled: true },
-        update: { isEnabled: true },
+        create: { moduleKey: entry.key, isEnabled },
+        update: { isEnabled },
       });
     }
     await tx.systemSetting.upsert({

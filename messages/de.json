@@ -11079,7 +11079,7 @@
       "registerNumber": "Registernummer",
       "taxNumber": "Steuernummer",
       "taxOffice": "Finanzamt",
-      "reviewHint": "Die empfohlenen Module mit vorhandener Zugriffsfreigabe werden aktiviert. Danach wird diese Einrichtungsseite gesperrt.",
+      "reviewHint": "Die Modulauswahl richtet sich nach dem Verwendungszweck. Empfohlene Module mit Zugriffsfreigabe werden aktiviert. Die übrigen Module der Voreinstellung werden deaktiviert. Danach wird diese Einrichtungsseite gesperrt.",
       "back": "Zurück",
       "next": "Weiter",
       "install": "Einrichtung abschließen",
