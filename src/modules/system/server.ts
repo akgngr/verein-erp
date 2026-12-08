@@ -74,3 +74,4 @@ export {
   type BackupManifest,
   type BackupVerificationResult,
 } from "./services/backup-bundle";
+export { isFirstRunAvailable } from "./services/first-run";

@@ -39,6 +39,8 @@ const PUBLIC_OR_CREDENTIAL_ACTIONS = new Set([
   "src/modules/events/actions/public-registration-actions.ts",
   // #603: "Forgot password" request and reset (pre-login); guarded by rate limits and one-time hashed tokens.
   "src/modules/users/actions/password-reset.ts",
+  // First administrator: guarded by the deploy-time token and transaction-locked empty database.
+  "src/modules/system/actions/first-run-actions.ts",
 ]);
 
 test("SEC2: role × page & server-action authorization matrix is generated from permissionResources and enforces least privilege", () => {

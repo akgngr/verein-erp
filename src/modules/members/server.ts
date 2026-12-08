@@ -307,3 +307,4 @@ export {
 export { exportMemberCertificatePdfHandler } from "./handlers/certificate-pdf";
 
 export { listDueChargePaymentsForAccounting } from "./services/due-charge-ledger";
+export { createDefaultMembershipTypes } from "./services/seed-default-membership-types";

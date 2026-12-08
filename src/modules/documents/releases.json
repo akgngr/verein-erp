@@ -2,6 +2,21 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security. appVersion: uygulama sürümü (isteğe bağlı).",
   "releases": [
     {
+      "version": "1.12.1",
+      "date": "2026-12-08",
+      "title": {
+        "tr": "İlk kurulum varsayılanları",
+        "de": "Standardwerte der Ersteinrichtung"
+      },
+      "changes": [
+        {
+          "type": "internal",
+          "tr": "İlk kurulum varsayılan evrak kategorilerini ekler.",
+          "de": "Die Ersteinrichtung legt Standard-Dokumentkategorien an."
+        }
+      ]
+    },
+    {
       "version": "1.12.0",
       "date": "2026-11-28",
       "title": {
