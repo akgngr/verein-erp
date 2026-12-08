@@ -12,7 +12,7 @@ import { aiPermissions } from "./permissions";
 export const moduleConfig: ModuleConfig = {
   key: "ai",
   // Modül sürümü: releases.json en üstteki sürümle aynı olmalı (modülde her değişiklikte artırın).
-  version: "1.16.4",
+  version: "1.16.5",
   label: "Yapay zekâ asistanı",
   description:
     "Sağ panelde sohbet eden, yalnızca izin verilen modüllerin toplu verisini okuyan asistan.",
@@ -25,7 +25,7 @@ export const moduleConfig: ModuleConfig = {
   // Yapay zekâ sağlayıcı SDK'ları (`pnpm module:deps` kök package.json'a ekler).
   dependencies: {
     "@anthropic-ai/sdk": "^1.3.0",
-    "@mistralai/mistralai": "^3.4.0",
+    "@mistralai/mistralai": "^4.1.0",
     openai: "^7.45.1",
   },
   access: [
