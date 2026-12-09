@@ -55,6 +55,12 @@ Create a separate Coolify **Docker Image** service using:
 
 The web service should retain `AUTOMATION_ENABLED=true` and `AUTOMATION_WORKER_ENABLED=false`. Do not enable the worker flag on the web service.
 
+For scheduled backups and worker-generated downloads, mount the **same persistent upload storage** in both services at `/app/storage/uploads`. If you use a host bind mount, use the same host directory and grant the container user (UID/GID `1001:1001`) write access. Set `UPLOAD_DIR=/app/storage/uploads` in both services and keep `AUTH_SECRET` the same so the worker and web can read the same encrypted files.
+
+### Invitation links
+
+Set the web service's runtime `APP_URL` to the public HTTPS address that users use to sign in, for example `https://erp.example.de` with your own domain. Configure that domain on the Coolify web resource and verify that it resolves from outside the server. Redeploy after editing `APP_URL`, then send a new invitation. URLs in previously sent emails keep the old hostname.
+
 ### Coolify deployment token and webhook
 
 1. Enable API access in Coolify under **Settings → Advanced**.
