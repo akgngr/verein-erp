@@ -13,7 +13,7 @@ Tüm modüller için ortak e-posta gönderim altyapısı, SMTP ayarları ve gön
 |---|---|
 | Anahtar | `mail` |
 | Tür | Çekirdek (her zaman açık) |
-| Sürüm | 1.6.3 |
+| Sürüm | 1.6.4 |
 | Sayfalar | `/mail`, `/mail/gelen-kutusu`, `/mail/kayitlar` |
 
 ## Diğer modüllere erişim
@@ -39,6 +39,12 @@ Roller ve izinler **Ayarlar → Roller** ekranından değiştirilebilir; tablo k
 | E-posta altyapısı | görüntüleme, oluşturma, düzenleme | — | — | — | görüntüleme | — | — | — |
 
 ## Sürüm notları
+
+### 1.6.4 — Otomasyon işçisi uyumluluğu
+
+_2026-12-09_
+
+- **Düzeltme:** Zamanlanmış IMAP sorgusu web arayüzü bağımlılıklarını yüklemez.
 
 ### 1.6.3 — Kişisel veri içermeyen gönderim kaydı
 
@@ -84,10 +90,4 @@ _2026-11-23_
 
 - **Güvenlik:** TAX_ADVISOR sistem rolü için varsayılan kapalı (erişimsiz) izin kaydı eklendi.
 
-### 1.5.1 — Merkezi bildirimler
-
-_2026-11-20_
-
-- **Yeni:** Sınıflamaya rıza veren kullanıcılar, öneri yapılabilecek yeni e-postalar için bildirim alır (gönderen ve konu olmadan).
-
-Daha eski 16 herkese açık sürüm notu.
+Daha eski 17 herkese açık sürüm notu.

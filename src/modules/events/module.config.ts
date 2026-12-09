@@ -5,7 +5,7 @@ import { eventsPermissions } from "./permissions";
 export const moduleConfig: ModuleConfig = {
   key: "events",
   // Modül sürümü: releases.json en üstteki sürümle aynı olmalı (modülde her değişiklikte artırın).
-  version: "1.4.2",
+  version: "1.4.3",
   dependencies: { qrcode: "^1.5.4" },
   label: "Etkinlikler",
   description:

@@ -13,7 +13,7 @@ Dernek etkinlikleri, seminerler, atölyeler ve katılımcı yönetimi.
 |---|---|
 | Anahtar | `events` |
 | Tür | Resmî modül |
-| Sürüm | 1.4.2 |
+| Sürüm | 1.4.3 |
 | Sayfalar | `/events`, `/events?filter.timeFilter=upcoming`, `/events?filter.timeFilter=past` |
 
 ## Diğer modüllere erişim
@@ -43,6 +43,12 @@ Asistanın bu modülde kullanabildiği araçlar (bkz. [Yapay zekâ asistanı](/k
 `list_upcoming_events` · `propose_event`
 
 ## Sürüm notları
+
+### 1.4.3 — Otomasyon işçisi uyumluluğu
+
+_2026-12-09_
+
+- **Düzeltme:** Etkinlik kayıt e-postaları otomasyon işçisinde çalışır.
 
 ### 1.4.2 — Kayıtlar kapandıktan sonra bilet onayı
 
@@ -90,10 +96,4 @@ _2026-11-25_
 - **Düzeltme:** Kontenjan ve aynı üyenin ikinci kaydı eşzamanlı isteklerde de engellenir; katılımcı formuna üye seçici eklendi.
 - **Düzeltme:** Etkinlik sayfaları görüntüleme yetkisi ister; oluşturma, düzenleme ve katılımcı yönetimi yetkiye göre gösterilir.
 
-### 1.2.12 — nav.json kategori ve alt modül tanımı
-
-_2026-11-24_
-
-- **İyileştirme:** Kullanıcı bazlı sol menü gruplama ve alt modül hiyerarşisi için nav.json eklendi.
-
-Daha eski 13 herkese açık sürüm notu.
+Daha eski 14 herkese açık sürüm notu.

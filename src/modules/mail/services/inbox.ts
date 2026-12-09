@@ -4,10 +4,8 @@ import { createHash } from "node:crypto";
 
 import { ImapFlow } from "imapflow";
 
-import { importPayableFile } from "@/modules/accounting/server";
-import { createDocumentWithFiles } from "@/modules/documents/server";
 import { importMessageToDocumentsWith, type ImportMessageToDocumentsResult } from "./inbox-documents";
-import { listUsableModuleKeys } from "@/modules/system/server";
+import { listUsableModuleKeys } from "@/modules/system/automation";
 import { getDb } from "@/shared/db";
 import { makeStoredName, readFile, removeFile, saveFile } from "@/shared/files";
 
@@ -228,6 +226,7 @@ export async function importAttachmentToAccounting(attachmentId: string, actor: 
   const db = getDb();
   const attachment = await db.mailInboxAttachment.findUniqueOrThrow({ where: { id: attachmentId } });
   const buffer = await readFile(attachment.storagePath);
+  const { importPayableFile } = await import("@/modules/accounting/server");
   const result = await importPayableFile({ buffer, originalName: attachment.fileName, extension: attachment.extension === "jpeg" ? "jpg" : attachment.extension, mimeType: attachment.mimeType, size: attachment.size, actor, channel: "email" });
   const payableId = result.id;
   await db.mailInboxAttachment.update({ where: { id: attachmentId }, data: { importedTo: `accounting.payable:${payableId}`, importedAt: new Date() } });
@@ -239,10 +238,11 @@ export async function importAttachmentToAccounting(attachmentId: string, actor: 
 /**
  * Gelen e-postayı Evrak Kayıt'a gelen evrak olarak aktarır (ayrıntılar: `inbox-documents.ts`).
  */
-export function importMessageToDocuments(
+export async function importMessageToDocuments(
   messageId: string,
   actor: { id: string; label: string },
 ): Promise<ImportMessageToDocumentsResult> {
+  const { createDocumentWithFiles } = await import("@/modules/documents/server");
   return importMessageToDocumentsWith({ createDocumentWithFiles }, messageId, actor);
 }
 
