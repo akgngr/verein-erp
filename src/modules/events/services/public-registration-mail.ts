@@ -2,7 +2,7 @@ import "server-only";
 
 import type { Prisma } from "@prisma/client";
 
-import { isMailConfigured, sendMail } from "@/modules/mail/server";
+import { isMailConfigured, sendMail } from "@/modules/mail/automation";
 import { getModuleAvailability } from "@/modules/system/automation";
 import { getDb } from "@/shared/db";
 import { getEnv } from "@/shared/env";

@@ -69,6 +69,10 @@ COPY --from=worker-builder --chown=nextjs:nodejs /app/src ./src
 COPY --from=worker-builder --chown=nextjs:nodejs /app/tsconfig.json ./tsconfig.json
 COPY --from=worker-builder --chown=nextjs:nodejs /app/package.json ./package.json
 
+RUN mkdir -p /app/storage/uploads \
+  && chown -R nextjs:nodejs /app/storage
+ENV UPLOAD_DIR=/app/storage/uploads
+
 USER nextjs
 CMD ["./node_modules/.bin/tsx", "src/modules/automation/worker/main.ts"]
 

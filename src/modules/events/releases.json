@@ -2,6 +2,21 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security. appVersion: uygulama sürümü (isteğe bağlı).",
   "releases": [
     {
+      "version": "1.4.3",
+      "date": "2026-12-09",
+      "title": {
+        "tr": "Otomasyon işçisi uyumluluğu",
+        "de": "Kompatibilität mit dem Automatisierungs-Worker"
+      },
+      "changes": [
+        {
+          "type": "fix",
+          "tr": "Etkinlik kayıt e-postaları otomasyon işçisinde çalışır.",
+          "de": "Anmelde-E-Mails funktionieren im Automatisierungs-Worker."
+        }
+      ]
+    },
+    {
       "version": "1.4.2",
       "date": "2026-11-30",
       "title": { "tr": "Kayıtlar kapandıktan sonra bilet onayı", "de": "Ticketbestätigung nach Anmeldeschluss" },

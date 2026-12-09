@@ -2,6 +2,21 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security. appVersion: uygulama sürümü (isteğe bağlı).",
   "releases": [
     {
+      "version": "1.6.4",
+      "date": "2026-12-09",
+      "title": {
+        "tr": "Otomasyon işçisi uyumluluğu",
+        "de": "Kompatibilität mit dem Automatisierungs-Worker"
+      },
+      "changes": [
+        {
+          "type": "fix",
+          "tr": "Zamanlanmış IMAP sorgusu web arayüzü bağımlılıklarını yüklemez.",
+          "de": "Der geplante IMAP-Abruf lädt keine Abhängigkeiten der Weboberfläche."
+        }
+      ]
+    },
+    {
       "version": "1.6.3",
       "date": "2026-11-28",
       "title": {
