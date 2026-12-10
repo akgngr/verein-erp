@@ -13,7 +13,7 @@ Harici kimlik sağlayıcıları ve bağlı hesaplar.
 |---|---|
 | Anahtar | `social-login` |
 | Tür | Resmî modül |
-| Sürüm | 1.0.0 |
+| Sürüm | 1.1.0 |
 | Sayfalar | `/ayarlar/sosyal-giris` |
 | Gerektirir | [Kimlik Doğrulama](./auth) (1.5.0) |
 
@@ -34,6 +34,12 @@ Roller ve izinler **Ayarlar → Roller** ekranından değiştirilebilir; tablo k
 | Sosyal giriş | görüntüleme, düzenleme | görüntüleme | görüntüleme | görüntüleme | görüntüleme | görüntüleme | görüntüleme | — |
 
 ## Sürüm notları
+
+### 1.1.0 — Bağlama arayüzü profile taşındı
+
+_2026-12-10_
+
+- **İyileştirme:** Kullanıcıya özel hesap bağlama/kaldırma arayüzü ayarlar sayfasından kaldırıldı; artık profil sayfasındaki 'Bağlı hesaplarım' kartında (auth modülü). Ayarlar sayfası yalnızca sağlayıcı yapılandırmasını içerir.
 
 ### 1.0.0 — Sosyal giriş
 

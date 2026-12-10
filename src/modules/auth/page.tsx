@@ -6,6 +6,8 @@ export async function generateMetadata() {
   return { title: t("profile") };
 }
 
-export default function ProfilPage() {
-  return <ProfileView />;
+export default async function ProfilPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const params = await searchParams;
+  const oauthLink = typeof params.oauthLink === "string" ? params.oauthLink : undefined;
+  return <ProfileView oauthLink={oauthLink} />;
 }

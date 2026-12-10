@@ -2,6 +2,21 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security. appVersion: uygulama sürümü (isteğe bağlı).",
   "releases": [
     {
+      "version": "1.7.0",
+      "date": "2026-12-10",
+      "title": {
+        "tr": "Profilde bağlı hesaplar",
+        "de": "Verknüpfte Konten im Profil"
+      },
+      "changes": [
+        {
+          "type": "feature",
+          "tr": "Kullanıcı bağlı sosyal hesaplarını /profil sayfasındaki 'Bağlı hesaplarım' kartından yönetir: parola doğrulamasıyla yeni hesap bağlar, bağlantıyı kaldırır.",
+          "de": "Benutzer verwalten ihre verknüpften externen Konten auf der Profilseite: neue Konten nach Passwortbestätigung verknüpfen, Verknüpfungen entfernen."
+        }
+      ]
+    },
+    {
       "version": "1.6.0",
       "date": "2026-12-08",
       "title": {
