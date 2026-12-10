@@ -96,7 +96,8 @@ const nextConfig: NextConfig = {
   },
   // KARAR (Faz 2, 9. bölüm): @react-pdf/renderer Next bundler'ıyla sorun
   // çıkarabildiği için sunucu paketinin dışında tutulur (serverExternalPackages).
-  serverExternalPackages: ["@react-pdf/renderer", "tesseract.js", "@napi-rs/canvas"],
+  // ExcelJS reads local workbooks in Node; do not bundle unzipper’s unused S3 adapter.
+  serverExternalPackages: ["@react-pdf/renderer", "tesseract.js", "@napi-rs/canvas", "exceljs"],
   async headers() {
     return [
       {

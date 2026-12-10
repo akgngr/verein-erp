@@ -33,3 +33,6 @@ overrides:
   # #602: @workflowbuilder/sdk declares i18next ^24 itself. Force the single patched copy (deepExtend fix)
   # so the editor and sdk-i18n.ts share one default instance and the TR/DE editor strings keep working.
   i18next: 26.7.2
+  # Patched versions for the release-gate dependency findings.
+  cross-spawn: 7.1.1
+  "exceljs@4.4.0>unzipper": 0.12.4
