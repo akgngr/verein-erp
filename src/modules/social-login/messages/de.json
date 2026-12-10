@@ -36,21 +36,8 @@
   "saved": "Gespeichert",
   "errors": {
     "invalid": "Bitte prüfen Sie die Einstellungen.",
-    "unavailable": "Modul nicht verfügbar.",
-    "applicationImmutable": "Die bestehende OAuth-Anwendungskennung kann nicht geändert werden."
+    "applicationImmutable": "Die bestehende OAuth-Anwendungskennung kann nicht geändert werden.",
+    "unavailable": "Modul nicht verfügbar."
   },
-  "linkedAccounts": "Meine verknüpften Konten",
-  "noLinkedAccounts": "Keine verknüpften externen Konten.",
-  "confirmUnlink": "Verknüpfung entfernen? Alle Sitzungen werden beendet.",
-  "unlink": "Verknüpfung entfernen",
-  "cancel": "Abbrechen",
-  "unlinked": "Verknüpfung entfernt.",
-  "link": "{provider}-Konto verknüpfen",
-  "password": "Aktuelles ERP-Passwort",
-  "linkHint": "Sie bestätigen Ihr Konto beim Anbieter. Bei aktiver Zwei-Faktor-Anmeldung ist die externe Anmeldung nicht verfügbar.",
-  "continue": "Weiter",
-  "linkSuccess": "Konto verknüpft.",
-  "linkDenied": "Konto konnte nicht verknüpft werden. Bitte erneut versuchen.",
-  "otp": "Bestätigungscode (bei aktiver Zwei-Faktor-Anmeldung)",
   "applicationLocked": "Zum Schutz der Kontoverknüpfungen bleibt die gespeicherte Anwendungskennung unverändert; der geheime Schlüssel kann erneuert werden."
 }

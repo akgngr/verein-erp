@@ -34,7 +34,23 @@
       "submit": "Auf allen anderen Geräten abmelden",
       "done": "Die Sitzungen auf allen anderen Geräten wurden beendet."
     },
-    "twoFactor": "Zwei-Faktor-Anmeldung"
+    "twoFactor": "Zwei-Faktor-Anmeldung",
+    "socialAccounts": {
+      "title": "Meine verknüpften Konten",
+      "none": "Keine verknüpften externen Konten.",
+      "confirmUnlink": "Verknüpfung entfernen? Alle Sitzungen werden beendet.",
+      "password": "Aktuelles ERP-Passwort",
+      "otp": "Bestätigungscode (bei aktiver Zwei-Faktor-Anmeldung)",
+      "unlink": "Verknüpfung entfernen",
+      "cancel": "Abbrechen",
+      "link": "{provider}-Konto verknüpfen",
+      "linkHint": "Sie bestätigen Ihr Konto beim Anbieter. Bei aktiver Zwei-Faktor-Anmeldung ist die externe Anmeldung nicht verfügbar.",
+      "continue": "Weiter",
+      "unlinked": "Verknüpfung entfernt.",
+      "linkSuccess": "Konto verknüpft.",
+      "linkDenied": "Konto konnte nicht verknüpft werden. Bitte erneut versuchen.",
+      "invalid": "Bitte Einstellungen prüfen."
+    }
   },
   "errors": {
     "sessionInvalid": "Ihre Sitzung ist ungültig. Bitte melden Sie sich erneut an.",
