@@ -11,6 +11,8 @@
 // Düz Node.js (ESM); bağımlılık yok. Kullanım: `node scripts/check-standalone.mjs [--max-mb=360]`.
 
 import fs from "node:fs";
+import { createRequire } from "node:module";
+import { Readable } from "node:stream";
 import path from "node:path";
 
 const root = process.cwd();
@@ -81,6 +83,38 @@ if (problems.length) {
   console.error(`[check-standalone] Standalone paket beklenmeyen içerik taşıyor (${problems.length}):\n  - ${shown.join("\n  - ")}`);
   if (problems.length > shown.length) console.error(`  … ve ${problems.length - shown.length} tane daha`);
   console.error("[check-standalone] Olası neden: dinamik bir fs/path çağrısı Turbopack'e projenin tamamını izletti. Çağrıya /* turbopackIgnore: true */ ekleyin.");
+  process.exit(1);
+}
+// The standalone image must not fall back to the development node_modules when exercising XLSX.
+const requireFromServer = createRequire(path.join(standalone, "server.js"));
+const packaged = (entry) => {
+  const relative = path.relative(fs.realpathSync(standalone), fs.realpathSync(entry));
+  if (relative.split(path.sep)[0] === ".." || path.isAbsolute(relative)) {
+    throw new Error(`Module escaped standalone output: ${relative}`);
+  }
+  return entry;
+};
+try {
+  const excelEntry = packaged(requireFromServer.resolve("exceljs"));
+  packaged(createRequire(excelEntry).resolve("unzipper"));
+  const ExcelJS = requireFromServer(excelEntry);
+  const workbook = new ExcelJS.Workbook();
+  workbook.addWorksheet("Regression").addRow(["Beiträge", 42]);
+  const bytes = Buffer.from(await workbook.xlsx.writeBuffer());
+  const imported = new ExcelJS.Workbook();
+  await imported.xlsx.load(bytes);
+  if (imported.worksheets[0]?.getCell("A1").value !== "Beiträge") {
+    throw new Error("Buffered XLSX import failed");
+  }
+  const reader = new ExcelJS.stream.xlsx.WorkbookReader(Readable.from([bytes]), { worksheets: "emit" });
+  let value;
+  for await (const worksheet of reader) {
+    for await (const row of worksheet) value = row.getCell(2).value;
+  }
+  if (value !== 42) throw new Error("Streaming XLSX import failed");
+  console.info("[check-standalone] Packaged XLSX export and import OK");
+} catch (error) {
+  console.error("[check-standalone] XLSX runtime verification failed:", error);
   process.exit(1);
 }
 console.info("[check-standalone] OK");

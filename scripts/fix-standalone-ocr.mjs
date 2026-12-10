@@ -10,9 +10,9 @@
 //    eksik kalan tesseract.js paketi tamamlanır ve kardeş bağımlılıkları
 //    (tesseract.js-core, bmp-js, zlibjs, idb-keyval, wasm-feature-detect, …) gerçek dizin
 //    olarak eklenir.
-// 2. `@tesseract.js-data/{deu,eng,tur}` → `standalone/node_modules/@tesseract.js-data/<dil>`:
-//    ocr.ts iki yol kullanır — require.resolve ve process.cwd()/node_modules; ikisi de üst
-//    düzey gerçek dizin bekler (Turbopack yalnızca .pnpm derinliğine kopyaladığı için bulamaz).
+// 2. Yalnız kullanılan `4.0.0_best_int/<dil>.traineddata.gz` modelleri ve paket bilgisi
+//    `standalone/node_modules/@tesseract.js-data/<dil>` altında bulunur. OCR'ın kullanmadığı
+//    büyük `4.0.0` modellerini ya da OCR_LANG_DIR dizininin tamamını paketlemeyiz.
 //
 // Düz Node.js (ESM); bağımlılık yok. `pnpm build` sonunda check-standalone'den önce çalışır.
 
@@ -54,9 +54,11 @@ if (tesseractSource) {
 // 2) OCR dil paketleri: üst düzey gerçek dizin olarak (ocr.ts çözümleme yollarına uygun).
 const ocrLangDir = process.env.OCR_LANG_DIR;
 for (const lang of ["deu", "eng", "tur"]) {
+  const packageDir = path.join(root, "node_modules", "@tesseract.js-data", lang);
+  const modelPath = path.join("4.0.0_best_int", `${lang}.traineddata.gz`);
   const candidates = [
     ocrLangDir ? path.join(ocrLangDir, `${lang}.traineddata.gz`) : null,
-    path.join(root, "node_modules", "@tesseract.js-data", lang, "4.0.0_best_int", `${lang}.traineddata.gz`),
+    path.join(packageDir, modelPath),
   ].filter(Boolean);
   let source = null;
   for (const candidate of candidates) {
@@ -66,10 +68,16 @@ for (const lang of ["deu", "eng", "tur"]) {
     problems.push(`OCR_LANGUAGE_DATA_MISSING:${lang}`);
     continue;
   }
-  const dataDir = path.dirname(path.dirname(source)); // .../<lang>/4.0.0_best_int/.. → paket kökü
   const target = path.join(standalone, "node_modules", "@tesseract.js-data", lang);
-  await fs.cp(dataDir, target, { recursive: true, dereference: true, force: true })
-    .catch((error) => problems.push(`COPY_FAILED:@tesseract.js-data/${lang}:${String(error.message).split("\n")[0]}`));
+  try {
+    await fs.mkdir(path.dirname(path.join(target, modelPath)), { recursive: true });
+    await fs.copyFile(source, path.join(target, modelPath));
+    // Keep require.resolve(.../package.json) and the bundled model attribution working.
+    await fs.copyFile(path.join(packageDir, "package.json"), path.join(target, "package.json"));
+    await fs.copyFile(path.join(packageDir, "README.md"), path.join(target, "README.md"));
+  } catch (error) {
+    problems.push(`COPY_FAILED:@tesseract.js-data/${lang}:${String(error.message).split("\n")[0]}`);
+  }
 }
 
 // Doğrulama: kritik dosyalar gerçekten yerinde mi?
