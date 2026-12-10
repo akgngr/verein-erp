@@ -23,7 +23,9 @@ function envList(name: string): string[] {
 const isProduction = process.env.NODE_ENV === "production";
 
 /** Evrak OCR (docs/specs/DOCUMENTS_AI.md): tesseract.js çalışanı, WASM çekirdeği ve dil paketleri çalışma anında
- * dosya sisteminden yüklenir; standalone çıktıya açıkça dahil edilir. */
+ * dosya sisteminden yüklenir. NOT: Next 16 Turbopack derlemesi outputFileTracingIncludes'i uygulamaz (webpack'e
+ * özgü collect-build-traces adımıdır); bu liste webpack derlemeleri için kalır, Turbopack için eksik dosyalar
+ * scripts/fix-standalone-ocr.mjs ile kopyalanır. */
 const OCR_RUNTIME_FILES = [
   // PDF sayfasını görüntüye çevirme (taranmış/vektör sayfalar): yerel ikili dosyalar.
   "./node_modules/@napi-rs/**",
