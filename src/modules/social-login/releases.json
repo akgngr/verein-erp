@@ -1,6 +1,21 @@
 {
   "releases": [
     {
+      "version": "1.1.0",
+      "date": "2026-12-10",
+      "title": {
+        "tr": "Bağlama arayüzü profile taşındı",
+        "de": "Verknüpfungsoberfläche ins Profil verschoben"
+      },
+      "changes": [
+        {
+          "type": "improvement",
+          "tr": "Kullanıcıya özel hesap bağlama/kaldırma arayüzü ayarlar sayfasından kaldırıldı; artık profil sayfasındaki 'Bağlı hesaplarım' kartında (auth modülü). Ayarlar sayfası yalnızca sağlayıcı yapılandırmasını içerir.",
+          "de": "Die benutzerbezogene Verknüpfungs- und Entfernungs Oberfläche wurde aus der Einstellungsseite entfernt; sie befindet sich jetzt in der Karte 'Meine verknüpften Konten' auf der Profilseite (Auth-Modul). Die Einstellungsseite enthält nur die Anbieterkonfiguration."
+        }
+      ]
+    },
+    {
       "version": "1.0.0",
       "date": "2026-11-26",
       "title": {
