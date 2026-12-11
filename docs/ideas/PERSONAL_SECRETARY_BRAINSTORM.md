@@ -250,3 +250,7 @@ MVP önceliği: **P1 + P2**, ardından **P3**. P4’ü erken eklemek maliyet, ve
 ---
 
 **Sonuç:** En yüksek değerli başlangıç ürününün “sabah öncelikleri + onaylı öneriler” olduğunu düşünüyorum. Mevcut AI v2, Automation, DataTable ve modüler izin sistemi tekrar kullanılmalı; yeni bir otonom agent framework'ü veya ağır motion paketi eklenmemeli. P0 (prototip + ADR) hemen başlayabilir; ürün ekranları W6 kilidi ve AI v2 kabul kapılarından sonra geliştirilir.
+
+## 13. İleride yapılacaklar: iş akışlarından uzman ajanlar
+
+[Sekreter uzman ajanları yol haritası ve ekran tasarımları](./PERSONAL_SECRETARY_AGENT_ROADMAP.md), 11 Aralık 2026 görüşmesini ve Evrak, Toplantı, Aidat, Nahilfe örneklerini içerir. Mevcut uygulama planını değiştirmez; ayrı bir gelecek çalışma paketidir.
