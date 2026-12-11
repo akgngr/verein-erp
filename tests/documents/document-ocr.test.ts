@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { PDFDocument } from "pdf-lib";
+import { createCanvas, loadImage } from "@napi-rs/canvas";
+import { degrees, PDFDocument } from "pdf-lib";
 
 import { analyzeDocumentBytes } from "@/modules/documents/services/document-analysis";
 import { rawImageToBmp } from "@/shared/files/ocr";
@@ -39,5 +40,32 @@ test("metin katmanı olmayan (taranmış) PDF OCR ile okunur", { timeout: 120_00
   const result = await analyzeDocumentBytes(await pdf.save(), "application/pdf");
   assert.equal(result.source, "ocr");
   assert.equal(result.suggestions.referenceNumber, "RE-2026-4711");
+  assert.equal(result.suggestions.amountCents, 123456);
+});
+
+test("PDF sayfa dönüşümü: ters yönde gömülmüş JPEG, görünür sayfadan doğru okunur", { timeout: 120_000 }, async () => {
+  const image = await loadImage(png);
+  const turned = createCanvas(image.height, image.width);
+  const context = turned.getContext("2d");
+  context.translate(image.height, 0);
+  context.rotate(Math.PI / 2);
+  context.drawImage(image, 0, 0);
+
+  const pdf = await PDFDocument.create();
+  const embedded = await pdf.embedJpg(turned.toBuffer("image/jpeg", 90));
+  const page = pdf.addPage([image.width, image.height]);
+  page.drawImage(embedded, {
+    x: image.width,
+    y: 0,
+    width: image.height,
+    height: image.width,
+    rotate: degrees(90),
+  });
+
+  const result = await analyzeDocumentBytes(await pdf.save(), "application/pdf");
+  assert.equal(result.source, "ocr");
+  assert.ok((result.confidence ?? 0) >= 70, `confidence ${result.confidence}`);
+  assert.equal(result.suggestions.referenceNumber, "RE-2026-4711");
+  assert.equal(result.suggestions.dueDate, "2026-11-30");
   assert.equal(result.suggestions.amountCents, 123456);
 });
