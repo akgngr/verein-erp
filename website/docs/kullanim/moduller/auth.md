@@ -13,9 +13,15 @@ Kullanıcı girişi, oturum yönetimi ve parola güvenliği.
 |---|---|
 | Anahtar | `auth` |
 | Tür | Çekirdek (her zaman açık) |
-| Sürüm | 1.6.0 |
+| Sürüm | 1.7.0 |
 
 ## Sürüm notları
+
+### 1.7.0 — Profilde bağlı hesaplar
+
+_2026-12-10_
+
+- **Yeni:** Kullanıcı bağlı sosyal hesaplarını /profil sayfasındaki 'Bağlı hesaplarım' kartından yönetir: parola doğrulamasıyla yeni hesap bağlar, bağlantıyı kaldırır.
 
 ### 1.6.0 — İlk kurulum rotası
 
@@ -63,10 +69,4 @@ _2026-11-24_
 
 - **İyileştirme:** Davet bağlantısı sayfası (/davet/…) oturum açmadan açılabilir; belirteç sunucuda doğrulanır.
 
-### 1.1.0 — Zaman sınırlı harici erişim doğrulaması
-
-_2026-11-23_
-
-- **Güvenlik:** TAX_ADVISOR rolü için oturum, modül kapsamı ve süre sonu denetimi sunucu tarafında zorunlu hale getirildi ve her görünüm denetim kaydına yazıldı.
-
-Daha eski 7 herkese açık sürüm notu.
+Daha eski 8 herkese açık sürüm notu.
