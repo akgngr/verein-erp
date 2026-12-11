@@ -4,7 +4,7 @@ import { socialLoginPermissions } from "./permissions";
 
 export const moduleConfig: ModuleConfig = {
   key: "social-login",
-  version: "1.0.0",
+  version: "1.1.0",
   label: "Sosyal Giriş",
   description: "Harici kimlik sağlayıcıları ve bağlı hesaplar.",
   category: "OFFICIAL",
