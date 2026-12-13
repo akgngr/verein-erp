@@ -132,8 +132,9 @@ export async function ocrImage(bytes: Uint8Array): Promise<OcrResult> {
   return recognizeImages([await prepareImageForOcr(bytes)]);
 }
 
-/** Sayfa başına bundan az karakter okunursa sonuç zayıf sayılır ve sayfa görüntüye çevrilerek yeniden okunur. */
+/** Zayıf veya eksik gömülü OCR, PDF sayfası düzgün biçimde çizilerek tekrar denenir. */
 const WEAK_TEXT_PER_PAGE = 40;
+const MIN_EMBEDDED_OCR_CONFIDENCE = 70;
 /** Sayfa görüntüsü çözünürlüğü (PDF birimi başına piksel): ~144 dpi, OCR için yeterli ve bellek dostu. */
 const RENDER_SCALE = 2;
 
@@ -152,12 +153,29 @@ export async function ocrScannedPdf(bytes: Uint8Array): Promise<OcrResult> {
     if (largest && largest.width >= 200 && largest.height >= 200) images.push(rawImageToBmp(largest));
   }
   const embedded = images.length ? await recognizeImages(images) : { text: "", confidence: 0, pages: 0 };
-  if (embedded.text.replace(/\s/g, "").length >= WEAK_TEXT_PER_PAGE * pages) return embedded;
+  const embeddedLength = embedded.text.replace(/\s/g, "").length;
+  const hasAllEmbeddedPages = embedded.pages === pages;
+  // A rotated JPEG can yield plenty of gibberish. Text length alone does not
+  // prove that reading the raw image respected the PDF's page transform.
+  if (hasAllEmbeddedPages && embedded.confidence >= MIN_EMBEDDED_OCR_CONFIDENCE && embeddedLength >= WEAK_TEXT_PER_PAGE * pages) {
+    return embedded;
+  }
   const rendered = await ocrRenderedPages(bytes, pages).catch((error: unknown) => {
     console.error("[shared/files] OCR_RENDER_FAILED", error instanceof Error ? error.message.split("\n")[0].slice(0, 200) : typeof error);
     return null;
   });
-  return rendered && rendered.text.replace(/\s/g, "").length > embedded.text.replace(/\s/g, "").length ? rendered : embedded;
+  if (!rendered) return embedded;
+  const renderedLength = rendered.text.replace(/\s/g, "").length;
+  if (renderedLength === 0) return embedded;
+  if (
+    embeddedLength === 0 ||
+    (!hasAllEmbeddedPages && rendered.confidence >= MIN_EMBEDDED_OCR_CONFIDENCE) ||
+    rendered.confidence > embedded.confidence ||
+    (rendered.confidence === embedded.confidence && renderedLength > embeddedLength)
+  ) {
+    return rendered;
+  }
+  return embedded;
 }
 
 /** PDF sayfalarını görüntüye çevirip OCR'lar (@napi-rs/canvas ile; tarayıcı/sistem bağımlılığı yok). */
