@@ -13,7 +13,7 @@ Kişiler ve kurumlarla ilişki yönetimi: aşamalar, fırsatlar, zaman akışı 
 |---|---|
 | Anahtar | `crm` |
 | Tür | Resmî modül |
-| Sürüm | 1.0.15 |
+| Sürüm | 1.0.16 |
 | Sayfalar | `/crm` |
 | Önerir | [Üyeler](./members), [Muhasebe](./accounting) |
 
@@ -24,7 +24,7 @@ Yönetici, modülü açarken bu erişimleri onaylar (bkz. [Modül yönetimi](/yo
 | Modül | İşlem | Gerekçe |
 |---|---|---|
 | [Üyeler](./members) | okuma | CRM kişilerinin adını ve iletişim bilgisini üye kaydından okur (kopyalamaz). |
-| [Muhasebe](./accounting) | okuma | Cari hesap adını ve iletişim bilgisini muhasebeden okur (kopyalamaz). |
+| [Muhasebe](./accounting) | okuma, yazma | Cari hesap adını ve iletişim bilgisini muhasebeden okur (kopyalamaz); Ordvexa Life müşterileri için müşteri carisini oluşturur, günceller ve silme talebinde anonimleştirir. |
 | [Modül Yönetimi](./system) | okuma | Hangi kaynak modüllerin açık olduğunu kontrol eder. |
 
 ## Varsayılan yetkiler
@@ -42,6 +42,13 @@ Asistanın bu modülde kullanabildiği araçlar (bkz. [Yapay zekâ asistanı](/k
 `get_crm_pipeline`
 
 ## Sürüm notları
+
+### 1.0.16 — Ordvexa Life müşteri senkronizasyonu
+
+_2026-12-17_
+
+- **Yeni:** Ordvexa Life abonelik olayları (kayıt, deneme, güncelleme, ödeme hatası, iptal, silme) muhasebede müşteri carisi ve CRM kişisi olarak tekrarsız işlenir; silme talebinde kişi anonimleştirilir.
+- **Yeni:** Yeni otomasyon tetikleyicisi ve Ordvexa Life müşteri segmentleri (deneme, aktif, gecikmiş, iptal, plan, ödeme aralığı) ile hoş geldin, deneme bitişi ve ödeme hatırlatma e-postaları kurulabilir.
 
 ### 1.0.15 — Ordvexa Life imzalı bağlantı testi
 
@@ -88,10 +95,4 @@ _2026-11-23_
 
 - **Güvenlik:** TAX_ADVISOR sistem rolü için varsayılan kapalı (erişimsiz) izin kaydı eklendi.
 
-### 1.0.8 — Arayüz altyapısı
-
-_2026-11-18_
-
-- **İyileştirme:** Düğme ve bağlantılar ortak arayüz kitine taşındı. Görünüm ve davranış değişmedi.
-
-Daha eski 7 herkese açık sürüm notu.
+Daha eski 8 herkese açık sürüm notu.

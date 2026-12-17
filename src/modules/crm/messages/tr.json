@@ -97,7 +97,7 @@
   },
   "access": {
     "members": "CRM kişilerinin adını ve iletişim bilgisini üye kaydından okur (kopyalamaz).",
-    "accounting": "Cari hesap adını ve iletişim bilgisini muhasebeden okur (kopyalamaz).",
+    "accounting": "Cari hesap adını ve iletişim bilgisini muhasebeden okur (kopyalamaz); Ordvexa Life müşterileri için müşteri carisini oluşturur, günceller ve silme talebinde anonimleştirir.",
     "system": "Hangi kaynak modüllerin açık olduğunu kontrol eder."
   },
   "automation": {
@@ -127,8 +127,71 @@
           "title": "Fırsat başlığı",
           "amount": "Tutar"
         }
+      },
+      "ordvexa_lifecycle": {
+        "label": "Ordvexa Life müşterisinde abonelik olayı olduğunda",
+        "fields": {
+          "partyId": "CRM kişi kimliği",
+          "eventType": "Olay",
+          "status": "Abonelik durumu",
+          "planTier": "Plan",
+          "billingInterval": "Ödeme aralığı"
+        },
+        "options": {
+          "eventType": {
+            "SAAS_USER_SIGNUP": "Kayıt",
+            "SAAS_TRIAL_STARTED": "Deneme süresi başladı",
+            "SAAS_SUBSCRIPTION_UPDATED": "Abonelik güncellendi",
+            "SAAS_PAYMENT_FAILED": "Ödeme başarısız",
+            "SAAS_SUBSCRIPTION_CANCELED": "Abonelik iptal edildi"
+          },
+          "status": {
+            "TRIALING": "Deneme",
+            "ACTIVE": "Aktif",
+            "PAST_DUE": "Ödeme gecikmiş",
+            "CANCELED": "İptal",
+            "NONE": "Bilgi yok"
+          },
+          "planTier": {
+            "FREE": "Ücretsiz",
+            "PLUS": "Plus",
+            "FAMILY": "Family",
+            "NONE": "Bilgi yok"
+          },
+          "billingInterval": {
+            "MONTHLY": "Aylık",
+            "YEARLY": "Yıllık",
+            "NONE": "Bilgi yok"
+          }
+        },
+        "variables": {
+          "name": "Müşteri adı",
+          "email": "Müşteri e-postası",
+          "number": "Cari numarası"
+        }
       }
     }
   },
-  "restricted": "Kısıtlı (kaynak modülü görme yetkiniz yok)"
+  "restricted": "Kısıtlı (kaynak modülü görme yetkiniz yok)",
+  "recipients": {
+    "ordvexaCustomers": {
+      "label": "Ordvexa Life müşterileri",
+      "filters": {
+        "segment": {
+          "label": "Segment",
+          "options": {
+            "trialing": "Deneme süresinde",
+            "active": "Aktif abonelik",
+            "pastDue": "Ödemesi gecikmiş",
+            "canceled": "İptal edilmiş",
+            "monthly": "Aylık ödeme",
+            "yearly": "Yıllık ödeme",
+            "free": "Ücretsiz plan",
+            "plus": "Plus planı",
+            "family": "Family planı"
+          }
+        }
+      }
+    }
+  }
 }

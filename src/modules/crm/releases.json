@@ -2,6 +2,26 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security.",
   "releases": [
     {
+      "version": "1.0.16",
+      "date": "2026-12-17",
+      "title": {
+        "tr": "Ordvexa Life müşteri senkronizasyonu",
+        "de": "Kundensynchronisation mit Ordvexa Life"
+      },
+      "changes": [
+        {
+          "type": "feature",
+          "tr": "Ordvexa Life abonelik olayları (kayıt, deneme, güncelleme, ödeme hatası, iptal, silme) muhasebede müşteri carisi ve CRM kişisi olarak tekrarsız işlenir; silme talebinde kişi anonimleştirilir.",
+          "de": "Abonnement-Ereignisse aus Ordvexa Life (Registrierung, Testphase, Aktualisierung, Zahlungsfehler, Kündigung, Löschung) werden ohne Dubletten als Debitor in der Buchhaltung und als CRM-Kontakt verarbeitet; bei Löschanfragen wird der Kontakt anonymisiert."
+        },
+        {
+          "type": "feature",
+          "tr": "Yeni otomasyon tetikleyicisi ve Ordvexa Life müşteri segmentleri (deneme, aktif, gecikmiş, iptal, plan, ödeme aralığı) ile hoş geldin, deneme bitişi ve ödeme hatırlatma e-postaları kurulabilir.",
+          "de": "Neuer Automatisierungs-Auslöser und Ordvexa-Life-Kundensegmente (Testphase, aktiv, überfällig, gekündigt, Tarif, Zahlungsintervall) ermöglichen Willkommens-, Testphasenende- und Zahlungserinnerungs-E-Mails."
+        }
+      ]
+    },
+    {
       "version": "1.0.15",
       "date": "2026-12-04",
       "title": {

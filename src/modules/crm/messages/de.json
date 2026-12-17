@@ -97,7 +97,7 @@
   },
   "access": {
     "members": "Liest Name und Kontaktdaten der CRM-Kontakte aus dem Mitgliedsdatensatz (ohne Kopie).",
-    "accounting": "Liest Name und Kontaktdaten von Geschäftspartnern aus der Buchhaltung (ohne Kopie).",
+    "accounting": "Liest Name und Kontaktdaten von Geschäftspartnern aus der Buchhaltung (ohne Kopie); legt für Ordvexa-Life-Kunden Debitoren an, aktualisiert sie und anonymisiert sie bei Löschanfragen.",
     "system": "Prüft, welche Quellmodule aktiv sind."
   },
   "automation": {
@@ -127,8 +127,71 @@
           "title": "Titel der Chance",
           "amount": "Betrag"
         }
+      },
+      "ordvexa_lifecycle": {
+        "label": "Bei einem Abonnement-Ereignis eines Ordvexa-Life-Kunden",
+        "fields": {
+          "partyId": "CRM-Kontakt-ID",
+          "eventType": "Ereignis",
+          "status": "Abonnementstatus",
+          "planTier": "Tarif",
+          "billingInterval": "Zahlungsintervall"
+        },
+        "options": {
+          "eventType": {
+            "SAAS_USER_SIGNUP": "Registrierung",
+            "SAAS_TRIAL_STARTED": "Testphase gestartet",
+            "SAAS_SUBSCRIPTION_UPDATED": "Abonnement aktualisiert",
+            "SAAS_PAYMENT_FAILED": "Zahlung fehlgeschlagen",
+            "SAAS_SUBSCRIPTION_CANCELED": "Abonnement gekündigt"
+          },
+          "status": {
+            "TRIALING": "Testphase",
+            "ACTIVE": "Aktiv",
+            "PAST_DUE": "Zahlung überfällig",
+            "CANCELED": "Gekündigt",
+            "NONE": "Keine Angabe"
+          },
+          "planTier": {
+            "FREE": "Kostenlos",
+            "PLUS": "Plus",
+            "FAMILY": "Family",
+            "NONE": "Keine Angabe"
+          },
+          "billingInterval": {
+            "MONTHLY": "Monatlich",
+            "YEARLY": "Jährlich",
+            "NONE": "Keine Angabe"
+          }
+        },
+        "variables": {
+          "name": "Kundenname",
+          "email": "E-Mail des Kunden",
+          "number": "Kontonummer"
+        }
       }
     }
   },
-  "restricted": "Eingeschränkt (keine Berechtigung für das Quellmodul)"
+  "restricted": "Eingeschränkt (keine Berechtigung für das Quellmodul)",
+  "recipients": {
+    "ordvexaCustomers": {
+      "label": "Ordvexa-Life-Kunden",
+      "filters": {
+        "segment": {
+          "label": "Segment",
+          "options": {
+            "trialing": "In der Testphase",
+            "active": "Aktives Abonnement",
+            "pastDue": "Zahlung überfällig",
+            "canceled": "Gekündigt",
+            "monthly": "Monatliche Zahlung",
+            "yearly": "Jährliche Zahlung",
+            "free": "Kostenloser Tarif",
+            "plus": "Plus-Tarif",
+            "family": "Family-Tarif"
+          }
+        }
+      }
+    }
+  }
 }

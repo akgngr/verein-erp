@@ -2,6 +2,21 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security. appVersion: uygulama sürümü (isteğe bağlı).",
   "releases": [
     {
+      "version": "1.29.9",
+      "date": "2026-12-17",
+      "title": {
+        "tr": "Entegrasyon carileri",
+        "de": "Integrationskontakte"
+      },
+      "changes": [
+        {
+          "type": "feature",
+          "tr": "Cari kartlara dış sistem anahtarı eklendi; entegrasyonlar (Ordvexa Life) müşteri carisini idempotent oluşturup güncelleyebilir ve silme talebinde anonimleştirebilir.",
+          "de": "Kontakte erhalten einen externen Schlüssel; Integrationen (Ordvexa Life) legen Debitoren idempotent an, aktualisieren sie und anonymisieren sie bei Löschanfragen."
+        }
+      ]
+    },
+    {
       "version": "1.29.8",
       "date": "2026-11-29",
       "title": {
