@@ -39,3 +39,22 @@ Recipes:
 1. **Welcome:** trigger with event = Registration → send e-mail.
 2. **Trial ending:** trigger with event = Trial started → wait 11 days → send e-mail about the trial ending.
 3. **Payment reminder:** trigger with event = Payment failed → send e-mail. The CRM follow-up from the same event stays with the team.
+
+### Message templates
+
+Create these as drafts in the campaign editor. Use the existing **Ordvexa Life customers**
+source and review the recipient preview with a test contact before enabling a workflow.
+For the trial reminder, recheck that the contact is still in the `ordvexa-trialing` segment
+at send time. For payment reminders, require `ordvexa-past-due`. Leave a workflow
+disabled if it cannot check the current status immediately before sending.
+Link customers to Ordvexa Life using the configured product URL.
+
+| Draft | Subject (German) | Body (German) |
+| --- | --- | --- |
+| Welcome | Willkommen bei Ordvexa Life | Dein Konto ist bereit. Melde dich an, um Dokumente abzulegen und Fristen im Blick zu behalten. |
+| Trial reminder | Deine Ordvexa-Life-Testphase endet bald | Öffne die Abrechnungseinstellungen in Ordvexa Life. Dort findest du das genaue Enddatum und deine Tarifoptionen. |
+| Payment reminder | Bitte prüfe deine Zahlungsdaten | Eine Zahlung für Ordvexa Life ist fehlgeschlagen. Prüfe deine Zahlungsdaten in den Abrechnungseinstellungen. |
+| Monthly updates | Neues bei Ordvexa Life | Diesen Monat neu: [Funktion und Nutzen]. In Arbeit: [Ausblick]. Deine Einstellungen für Produkt-E-Mails kannst du jederzeit ändern. |
+
+For monthly updates, keep the draft separate from transactional workflows and select only
+contacts with recorded marketing consent. Include the approved unsubscribe footer.

@@ -39,23 +39,15 @@ const PAYMENT_FOLLOW_UP_NOTE = "Ordvexa Life: Zahlung fehlgeschlagen – Zahlung
 
 export const ordvexaExternalRef = (householdId: string) => `${ORDVEXA_SOURCE}:${householdId}`;
 
-function isUniqueViolation(error: unknown): boolean {
-  return typeof error === "object" && error !== null && (error as { code?: unknown }).code === "P2002";
-}
-
 export type OrdvexaSyncResult = { duplicate: boolean; partyId: string | null };
 
 async function claimEvent(tx: Prisma.TransactionClient, event: OrdvexaLifecycleEvent): Promise<string | null> {
-  try {
-    const row = await tx.crmInboundEvent.create({
-      data: { source: ORDVEXA_SOURCE, eventId: event.eventId, eventType: event.eventType },
-      select: { id: true },
-    });
-    return row.id;
-  } catch (error) {
-    if (isUniqueViolation(error)) return null;
-    throw error;
-  }
+  const [row] = await tx.crmInboundEvent.createManyAndReturn({
+    data: [{ source: ORDVEXA_SOURCE, eventId: event.eventId, eventType: event.eventType }],
+    select: { id: true },
+    skipDuplicates: true,
+  });
+  return row?.id ?? null;
 }
 
 /**
@@ -80,77 +72,71 @@ export async function applyOrdvexaLifecycleEvent(
   });
   if (preclaimed) return { duplicate: true, partyId: preclaimed.partyId };
 
-  try {
-    return await db.$transaction(async (tx) => {
-      const claimId = await claimEvent(tx, event);
-      if (!claimId) return { duplicate: true, partyId: null };
-      const externalRef = ordvexaExternalRef(event.householdId);
+  return db.$transaction(async (tx) => {
+    const claimId = await claimEvent(tx, event);
+    if (!claimId) return { duplicate: true, partyId: null };
+    const externalRef = ordvexaExternalRef(event.householdId);
 
-      if (event.eventType === "SAAS_HOUSEHOLD_ERASED") {
-        // Silme hakkı: CRM ilişki kaydı (zaman akışı ve takipler dahil) silinir, cari anonimleşir.
-        const contactId = await anonymizeExternalCustomer(externalRef, tx);
-        if (contactId) {
-          const parties = await tx.crmParty.findMany({ where: { sourceModule: "accounting", sourceId: contactId }, select: { id: true } });
-          const partyIds = parties.map((party) => party.id);
-          await tx.crmInboundEvent.updateMany({ where: { partyId: { in: partyIds } }, data: { partyId: null } });
-          await tx.crmParty.deleteMany({ where: { id: { in: partyIds } } });
-        }
-        return { duplicate: false, partyId: null };
+    if (event.eventType === "SAAS_HOUSEHOLD_ERASED") {
+      // Silme hakkı: CRM ilişki kaydı (zaman akışı ve takipler dahil) silinir, cari anonimleşir.
+      const contactId = await anonymizeExternalCustomer(externalRef, tx);
+      if (contactId) {
+        const parties = await tx.crmParty.findMany({ where: { sourceModule: "accounting", sourceId: contactId }, select: { id: true } });
+        const partyIds = parties.map((party) => party.id);
+        await tx.crmInboundEvent.updateMany({ where: { partyId: { in: partyIds } }, data: { partyId: null } });
+        await tx.crmParty.deleteMany({ where: { id: { in: partyIds } } });
       }
+      return { duplicate: false, partyId: null };
+    }
 
-      const contact = await upsertExternalCustomer(
-        { externalRef, name: event.householdName?.trim() || `Ordvexa ${event.householdId.slice(0, 12)}`, email: event.userEmail },
-        tx,
-      );
-      const current = await tx.crmParty.findUnique({
-        where: { sourceModule_sourceId: { sourceModule: "accounting", sourceId: contact.id } },
-        select: { id: true, tags: true, stage: true },
-      });
-      const stage = stageFor(event);
-      const tags = mergeOrdvexaTags(current?.tags ?? [], event);
-      const party = current
-        ? await tx.crmParty.update({ where: { id: current.id }, data: { tags, ...(stage ? { stage } : {}) }, select: { id: true } })
-        : await tx.crmParty.create({
-            data: { sourceModule: "accounting", sourceId: contact.id, stage: stage ?? "LEAD", tags, createdById: ACTOR.id },
-            select: { id: true },
-          });
+    const contact = await upsertExternalCustomer(
+      { externalRef, name: event.householdName?.trim() || `Ordvexa ${event.householdId.slice(0, 12)}`, email: event.userEmail },
+      tx,
+    );
+    const current = await tx.crmParty.findUnique({
+      where: { sourceModule_sourceId: { sourceModule: "accounting", sourceId: contact.id } },
+      select: { id: true, tags: true, stage: true },
+    });
+    const stage = stageFor(event);
+    const tags = mergeOrdvexaTags(current?.tags ?? [], event);
+    const party = current
+      ? await tx.crmParty.update({ where: { id: current.id }, data: { tags, ...(stage ? { stage } : {}) }, select: { id: true } })
+      : await tx.crmParty.create({
+          data: { sourceModule: "accounting", sourceId: contact.id, stage: stage ?? "LEAD", tags, createdById: ACTOR.id },
+          select: { id: true },
+        });
 
-      await tx.crmActivity.create({
+    await tx.crmActivity.create({
+      data: {
+        partyId: party.id,
+        kind: "OTHER",
+        summary: ACTIVITY_SUMMARY[event.eventType],
+        occurredAt: event.occurredAt,
+        createdById: ACTOR.id,
+        createdByLabel: ACTOR.label,
+      },
+    });
+    if (event.eventType === "SAAS_PAYMENT_FAILED") {
+      await tx.crmFollowUp.create({
         data: {
           partyId: party.id,
-          kind: "OTHER",
-          summary: ACTIVITY_SUMMARY[event.eventType],
-          occurredAt: event.occurredAt,
-          createdById: ACTOR.id,
-          createdByLabel: ACTOR.label,
+          dueAt: new Date(event.occurredAt.getTime() + PAYMENT_FOLLOW_UP_DAYS * 86_400_000),
+          note: PAYMENT_FOLLOW_UP_NOTE,
         },
       });
-      if (event.eventType === "SAAS_PAYMENT_FAILED") {
-        await tx.crmFollowUp.create({
-          data: {
-            partyId: party.id,
-            dueAt: new Date(event.occurredAt.getTime() + PAYMENT_FOLLOW_UP_DAYS * 86_400_000),
-            note: PAYMENT_FOLLOW_UP_NOTE,
-          },
-        });
-      }
-      await tx.crmInboundEvent.update({ where: { id: claimId }, data: { partyId: party.id } });
-      await emitAutomationEvent(
-        crmOrdvexaLifecycleEvent,
-        {
-          partyId: party.id,
-          eventType: event.eventType,
-          status: event.status ?? "NONE",
-          planTier: event.planTier ?? "NONE",
-          billingInterval: event.billingInterval ?? "NONE",
-        },
-        tx,
-      );
-      return { duplicate: false, partyId: party.id };
-    });
-  } catch (error) {
-    // İki eşzamanlı teslim: kaybeden taraf kazananın kaydını görür.
-    if (isUniqueViolation(error)) return { duplicate: true, partyId: null };
-    throw error;
-  }
+    }
+    await tx.crmInboundEvent.update({ where: { id: claimId }, data: { partyId: party.id } });
+    await emitAutomationEvent(
+      crmOrdvexaLifecycleEvent,
+      {
+        partyId: party.id,
+        eventType: event.eventType,
+        status: event.status ?? "NONE",
+        planTier: event.planTier ?? "NONE",
+        billingInterval: event.billingInterval ?? "NONE",
+      },
+      tx,
+    );
+    return { duplicate: false, partyId: party.id };
+  });
 }

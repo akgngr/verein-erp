@@ -48,8 +48,9 @@ test("Ordvexa life-cycle sync: idempotent upsert, segments, payment follow-up an
   const ids = Array.from({ length: 4 }, () => `evt-${randomUUID()}`);
   let contactId: string | null = null;
   try {
-    const signup = await send(ids[0], {});
-    assert.equal(signup.duplicate, false);
+    const concurrent = await Promise.all([send(ids[0], {}), send(ids[0], {})]);
+    assert.deepEqual(concurrent.map(result => result.duplicate).sort(), [false, true]);
+    const signup = concurrent.find(result => !result.duplicate)!;
     assert.deepEqual(await send(ids[0], {}), { duplicate: true, partyId: signup.partyId });
 
     const contact = await db.accountingContact.findUniqueOrThrow({ where: { externalRef } });
