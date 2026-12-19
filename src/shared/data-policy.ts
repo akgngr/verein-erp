@@ -120,6 +120,7 @@ export const DATA_POLICY = {
   CrmParty: { owner: "crm", category: "K1", reason: "Kişiye bağlı ilişki kaydı (aşama, etiket); ad/iletişim kaynakta", sensitiveFields: ["tags", "sourceId"] },
   CrmActivity: { owner: "crm", category: "K1", reason: "Görüşme/arama notları", sensitiveFields: ["summary", "createdByLabel"] },
   CrmFollowUp: { owner: "crm", category: "K1", reason: "Kişiye bağlı takip notları", sensitiveFields: ["note"] },
+  CrmInboundEvent: { owner: "crm", category: "K1", reason: "Entegrasyon olay idempotens kaydı (dış teslim kimliği, olay türü, ilişki kaydı bağı)", sensitiveFields: ["eventId", "partyId"] },
   OnlineFormDocument: { owner: "online-forms", category: "K2", reason: "Kurumsal form belgeleri (kişi verisi yok)", sensitiveFields: ["updatedById"] },
   OnlineFormRequest: { owner: "online-forms", category: "K1", reason: "Form bağlantısı kanıtı: maskeli alıcı, imzalayan adı, imza (şifreli), onaylar", sensitiveFields: ["sentTo", "signerName", "signatureEnc", "evidenceEnc", "documentEnc", "documentKey", "tokenHash", "evidenceHash", "textVersion"] },
   SepaDebitRun: { owner: "sepa", category: "K1", reason: "Tahsilat dosyası (IBAN içeren XML şifreli)", sensitiveFields: ["xmlEnc", "createdByLabel"] },

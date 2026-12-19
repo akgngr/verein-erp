@@ -49,6 +49,13 @@ export { bookingVoucherPdfHandler, bookingListPdfHandler } from "./handlers/book
 export { uploadBookingFileHandler } from "./handlers/upload-file";
 export { downloadBookingFileHandler } from "./handlers/download-file";
 export { berlinToday } from "./utils";
+// Entegrasyon carileri (CRM ← Ordvexa Life): dış anahtarla idempotent upsert ve anonimleştirme.
+export {
+  upsertExternalCustomer,
+  findExternalCustomerId,
+  anonymizeExternalCustomer,
+  type ExternalCustomerInput,
+} from "./services/external-contacts";
 export { AccountingListView } from "./views/booking-list-view";
 export { AccountingCreateView } from "./views/booking-create-view";
 export { AccountingDetailView } from "./views/booking-detail-view";

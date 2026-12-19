@@ -357,6 +357,8 @@ model AccountingContact {
   paymentTermDays Int?
   notes           String?
   isActive        Boolean     @default(true)
+  /// Dış sistem anahtarı (ör. "ordvexa:<householdId>"); entegrasyonların idempotent upsert'i için.
+  externalRef     String?     @unique
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 

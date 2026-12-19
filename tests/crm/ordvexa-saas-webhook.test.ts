@@ -82,11 +82,13 @@ test("Ordvexa Life sender contract", async (t) => {
     assert.equal((await POST(request("x".repeat(65537)))).status, 413);
   });
 
-  await t.test("does not acknowledge unprocessed life-cycle events", async (st) => {
+  await t.test("rejects life-cycle events outside the contract before storing anything", async (st) => {
     const log = st.mock.method(console, "info", () => {});
     const eventType = "SAAS_USER_SIGNUP";
-    const raw = JSON.stringify({ ...adminPayload, eventType });
-    assert.equal((await POST(request(raw, { "X-Ordvexa-Event": eventType }))).status, 503);
+    for (const extra of [{ planTier: "GOLD" }, { status: "PAUSED" }, { userEmail: "not-an-email" }, { householdName: 42 }]) {
+      const raw = JSON.stringify({ ...adminPayload, eventType, ...extra });
+      assert.equal((await POST(request(raw, { "X-Ordvexa-Event": eventType }))).status, 400);
+    }
     assert.equal(log.mock.callCount(), 0);
   });
 });

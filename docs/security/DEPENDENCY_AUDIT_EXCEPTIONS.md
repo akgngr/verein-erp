@@ -2,23 +2,15 @@
 
 Bu dosya, güvenlik audit kapısında kullanılan **geçici ve dar kapsamlı** istisnaları belgeler.
 
-## GHSA-fc5q-39xc-vjpf — picomatch ReDoS
+Şu anda aktif istisna yok: `pnpm audit --prod --audit-level high` istisnasız çalışır.
 
-- **Severity:** High
-- **Etkilenen:** picomatch <= 4.0.7
-- **Repo içindeki yol:** transitive dependency (`@parcel/watcher`, `tinyglobby` / `fdir`)
-- **Doğrudan dependency:** Hayır
-- **Başlangıç:** 2026-11-17
-- **Son tarih:** 2026-12-15
-- **Upstream durum:** npm'de 4.0.7'den yeni yamalı sürüm yok; upstream fix PR `micromatch/picomatch#254` açık.
-- **CI davranışı:** yalnız bu GHSA `pnpm audit --ignore` ile geçici olarak toleranslıdır. Diğer high/critical advisory'ler CI'yi kırmaya devam eder. Son tarihten sonra workflow bilinçli olarak fail olur.
+## Geçmiş
 
-## Kaldırma koşulu
+- **GHSA-fc5q-39xc-vjpf — picomatch ReDoS** (2026-11-17 – 2026-12-15): transitive (`@parcel/watcher`, `tinyglobby` / `fdir`). Son tarihte audit bu advisory'yi high olarak raporlamadığı için istisna kaldırıldı.
+- **GHSA-2756-j7rr-9464 — unzipper** (high, `exceljs > unzipper`): istisna verilmedi; `pnpm-workspace.yaml` override'ı yamalı 0.12.5'e yükseltildi.
 
-Aşağıdakilerden ilki gerçekleştiğinde istisna kaldırılır:
+## Yeni istisna kuralları
 
-1. picomatch yamalı sürüm yayımlar ve transitive dependency zinciri onu doğal olarak kullanır;
-2. üst dependency (`tinyglobby`, `@parcel/watcher` vb.) picomatch'in etkilenmeyen sürümüne geçer;
-3. ilgili transitive dependency üretim ağacından çıkar.
+Yeni bir istisna yalnızca yamalı sürüm yoksa, tek bir GHSA için ve bir son tarihle eklenir. Workflow son tarihten sonra bilinçli olarak fail olur.
 
 Yayınlanmamış bir fork/PR commit'i production dependency olarak pinlenmez; upstream'in resmi paketi tercih edilir.

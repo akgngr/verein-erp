@@ -92,3 +92,19 @@ model CrmFollowUp {
   @@index([dueAt, doneAt])
   @@map("crm_follow_ups")
 }
+
+/// Entegrasyonlardan (Ordvexa Life) alınan imzalı olayların idempotens kaydı; kişi verisi tutmaz.
+model CrmInboundEvent {
+  id         String   @id @default(cuid())
+  /// "ordvexa"
+  source     String
+  /// Gönderenin teslim kimliği (yeniden denemelerde aynı)
+  eventId    String
+  eventType  String
+  partyId    String?
+  receivedAt DateTime @default(now())
+
+  @@unique([source, eventId])
+  @@index([receivedAt])
+  @@map("crm_inbound_events")
+}

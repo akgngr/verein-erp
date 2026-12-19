@@ -35,4 +35,4 @@ overrides:
   i18next: 26.7.2
   # Patched versions for the release-gate dependency findings.
   cross-spawn: 7.1.1
-  "exceljs@4.4.0>unzipper": 0.12.4
+  "exceljs@4.4.0>unzipper": 0.12.5
