@@ -2,6 +2,21 @@
   "_comment": "Modül sürüm notları. Modülde her değişiklikte yeni sürümü EN ÜSTE ekleyin; module.config.ts 'version' ile aynı olmalı (pnpm module:check ve CI denetler). type: feature | improvement | fix | security.",
   "releases": [
     {
+      "version": "1.0.17",
+      "date": "2026-12-19",
+      "title": {
+        "tr": "Ordvexa Life kampanya alıcı kontrolü",
+        "de": "Empfängerprüfung für Ordvexa-Life-Kampagnen"
+      },
+      "changes": [
+        {
+          "type": "fix",
+          "tr": "Gecikmeli deneme ve ödeme hatırlatmaları gönderim sırasında güncel CRM durumunu, hesabın etkinliğini ve e-posta tercihini kontrol eder.",
+          "de": "Verzögerte Erinnerungen zur Testphase und Zahlung prüfen beim Versand den aktuellen CRM-Status, die Aktivität des Kontakts und seine E-Mail-Präferenz."
+        }
+      ]
+    },
+    {
       "version": "1.0.16",
       "date": "2026-12-17",
       "title": {
