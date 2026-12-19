@@ -4,14 +4,11 @@ import { getDb } from "@/shared/db";
 import { defineRecipients } from "@/shared/mailings/define";
 
 import { crmPermissions } from "./permissions";
-import { ORDVEXA_SEGMENT_TAGS, ORDVEXA_TAG } from "./services/ordvexa-segments";
+import { ORDVEXA_MAIL_OPT_OUT_TAG, ORDVEXA_SEGMENT_TAGS, ORDVEXA_TAG } from "./services/ordvexa-segments";
 
 /** Segment seçenekleri (#38); etiketleri mesajlarda: crm.recipients.ordvexaCustomers.filters.segment.options.<değer>. */
 export const ORDVEXA_SEGMENTS = ["trialing", "active", "pastDue", "canceled", "monthly", "yearly", "free", "plus", "family"] as const;
 type Segment = (typeof ORDVEXA_SEGMENTS)[number];
-
-/** CRM'de bu etiketi taşıyan müşteri toplu e-postalarda itiraz etmiş sayılır (UWG § 7, DSGVO Art. 21). */
-export const ORDVEXA_MAIL_OPT_OUT_TAG = "ordvexa-mail-optout";
 
 const PLAN_LABEL: Record<string, string> = {
   [ORDVEXA_SEGMENT_TAGS.free]: "Free",

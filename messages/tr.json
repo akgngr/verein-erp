@@ -4424,7 +4424,10 @@
           "variables": {
             "name": "Müşteri adı",
             "email": "Müşteri e-postası",
-            "number": "Cari numarası"
+            "number": "Cari numarası",
+            "welcomeEmail": "Hoş geldin e-postası alıcısı",
+            "trialReminderEmail": "Deneme bitişi hatırlatma alıcısı",
+            "paymentReminderEmail": "Ödeme hatırlatma alıcısı"
           }
         }
       }

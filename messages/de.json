@@ -4424,7 +4424,10 @@
           "variables": {
             "name": "Kundenname",
             "email": "E-Mail des Kunden",
-            "number": "Kontonummer"
+            "number": "Kontonummer",
+            "welcomeEmail": "Empfänger der Willkommens-E-Mail",
+            "trialReminderEmail": "Empfänger der Testphasen-Erinnerung",
+            "paymentReminderEmail": "Empfänger der Zahlungserinnerung"
           }
         }
       }

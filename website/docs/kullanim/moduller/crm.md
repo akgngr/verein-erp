@@ -13,7 +13,7 @@ Kişiler ve kurumlarla ilişki yönetimi: aşamalar, fırsatlar, zaman akışı 
 |---|---|
 | Anahtar | `crm` |
 | Tür | Resmî modül |
-| Sürüm | 1.0.16 |
+| Sürüm | 1.0.17 |
 | Sayfalar | `/crm` |
 | Önerir | [Üyeler](./members), [Muhasebe](./accounting) |
 
@@ -42,6 +42,12 @@ Asistanın bu modülde kullanabildiği araçlar (bkz. [Yapay zekâ asistanı](/k
 `get_crm_pipeline`
 
 ## Sürüm notları
+
+### 1.0.17 — Ordvexa Life kampanya alıcı kontrolü
+
+_2026-12-19_
+
+- **Düzeltme:** Gecikmeli deneme ve ödeme hatırlatmaları gönderim sırasında güncel CRM durumunu, hesabın etkinliğini ve e-posta tercihini kontrol eder.
 
 ### 1.0.16 — Ordvexa Life müşteri senkronizasyonu
 
@@ -89,10 +95,4 @@ _2026-11-24_
 
 - **İyileştirme:** Kullanıcı bazlı sol menü gruplama ve alt modül hiyerarşisi için nav.json eklendi.
 
-### 1.0.9 — TAX_ADVISOR rolü izin tanımı
-
-_2026-11-23_
-
-- **Güvenlik:** TAX_ADVISOR sistem rolü için varsayılan kapalı (erişimsiz) izin kaydı eklendi.
-
-Daha eski 8 herkese açık sürüm notu.
+Daha eski 9 herkese açık sürüm notu.

@@ -3,6 +3,7 @@ import "server-only";
 import { z } from "zod";
 
 import { defineEvent } from "@/shared/automation/define";
+import { ordvexaCampaignAddresses } from "./services/ordvexa-segments";
 
 const STAGE = z.enum(["OPEN", "PROPOSAL", "WON", "LOST"]);
 
@@ -47,14 +48,19 @@ export const crmOrdvexaLifecycleEvent = defineEvent({
   }).strict(),
   variables: {
     namespace: "customer",
-    fields: ["name", "email", "number"],
+    fields: ["name", "email", "number", "welcomeEmail", "trialReminderEmail", "paymentReminderEmail"],
     load: async (payload): Promise<Record<string, string | number | null>> => {
       const { getDb } = await import("@/shared/db");
       const { getContactSummaries } = await import("@/modules/accounting/server");
-      const party = await getDb().crmParty.findUnique({ where: { id: payload.partyId }, select: { sourceModule: true, sourceId: true } });
+      const party = await getDb().crmParty.findUnique({ where: { id: payload.partyId }, select: { sourceModule: true, sourceId: true, tags: true, stage: true } });
       if (!party || party.sourceModule !== "accounting") return {};
       const contact = (await getContactSummaries([party.sourceId])).get(party.sourceId);
-      return contact ? { name: contact.name, email: contact.email, number: contact.number } : {};
+      return contact ? {
+        name: contact.name,
+        email: contact.email,
+        number: contact.number,
+        ...ordvexaCampaignAddresses(payload.eventType, party.tags, contact, party.stage),
+      } : {};
     },
   },
 });

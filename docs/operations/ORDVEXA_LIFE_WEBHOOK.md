@@ -36,17 +36,22 @@ Segment tags are derived from the subscription state on each event. Manually add
 
 Recipes:
 
-1. **Welcome:** trigger with event = Registration → send e-mail.
-2. **Trial ending:** trigger with event = Trial started → wait 11 days → send e-mail about the trial ending.
-3. **Payment reminder:** trigger with event = Payment failed → send e-mail. The CRM follow-up from the same event stays with the team.
+1. **Welcome:** trigger with event = Registration → send to `{{customer.welcomeEmail}}`.
+2. **Trial ending:** trigger with event = Trial started → wait 11 days → send to `{{customer.trialReminderEmail}}`.
+3. **Payment reminder:** trigger with event = Payment failed → send to `{{customer.paymentReminderEmail}}`. The CRM follow-up from the same event stays with the team.
+
+The workflow resolves these addresses when the mail step runs. Inactive contacts and contacts
+tagged `ordvexa-mail-optout` cannot be mailed through these variables. A trial reminder requires
+the customer to still be trialing, and a payment reminder requires the current past-due segment.
+An ineligible address leaves the e-mail action without a valid recipient, so it records
+`MAIL_RECIPIENT_INVALID` without attempting SMTP. Use the guarded recipient variables in the
+drafts and confirm both eligible and ineligible test contacts before enabling the workflows.
 
 ### Message templates
 
-Create these as drafts in the campaign editor. Use the existing **Ordvexa Life customers**
-source and review the recipient preview with a test contact before enabling a workflow.
-For the trial reminder, recheck that the contact is still in the `ordvexa-trialing` segment
-at send time. For payment reminders, require `ordvexa-past-due`. Leave a workflow
-disabled if it cannot check the current status immediately before sending.
+Create these as drafts in the campaign editor. For the monthly newsletter, use
+**Ordvexa Life customers** as the recipient source and preview the list with a test contact.
+
 Link customers to Ordvexa Life using the configured product URL.
 
 | Draft | Subject (German) | Body (German) |
