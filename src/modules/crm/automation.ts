@@ -52,14 +52,14 @@ export const crmOrdvexaLifecycleEvent = defineEvent({
     load: async (payload): Promise<Record<string, string | number | null>> => {
       const { getDb } = await import("@/shared/db");
       const { getContactSummaries } = await import("@/modules/accounting/server");
-      const party = await getDb().crmParty.findUnique({ where: { id: payload.partyId }, select: { sourceModule: true, sourceId: true, tags: true } });
+      const party = await getDb().crmParty.findUnique({ where: { id: payload.partyId }, select: { sourceModule: true, sourceId: true, tags: true, stage: true } });
       if (!party || party.sourceModule !== "accounting") return {};
       const contact = (await getContactSummaries([party.sourceId])).get(party.sourceId);
       return contact ? {
         name: contact.name,
         email: contact.email,
         number: contact.number,
-        ...ordvexaCampaignAddresses(payload.eventType, party.tags, contact),
+        ...ordvexaCampaignAddresses(payload.eventType, party.tags, contact, party.stage),
       } : {};
     },
   },

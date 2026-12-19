@@ -102,11 +102,12 @@ export function ordvexaCampaignAddresses(
   eventType: OrdvexaLifecycleEventType,
   tags: readonly string[],
   contact: { email: string | null; isActive: boolean },
+  stage: CrmStage,
 ) {
-  const email = contact.isActive && tags.includes(ORDVEXA_TAG)
-    && !tags.includes(ORDVEXA_MAIL_OPT_OUT_TAG) ? contact.email?.trim() || null : null;
+  const email = contact.isActive && stage !== "INACTIVE" && tags.includes(ORDVEXA_TAG)
+    && !tags.includes(ORDVEXA_SEGMENT_TAGS.canceled) && !tags.includes(ORDVEXA_MAIL_OPT_OUT_TAG) ? contact.email?.trim() || null : null;
   return {
-    welcomeEmail: eventType === "SAAS_USER_SIGNUP" && !tags.includes(ORDVEXA_SEGMENT_TAGS.canceled) ? email : null,
+    welcomeEmail: eventType === "SAAS_USER_SIGNUP" ? email : null,
     trialReminderEmail: eventType === "SAAS_TRIAL_STARTED" && tags.includes(ORDVEXA_SEGMENT_TAGS.trialing) ? email : null,
     paymentReminderEmail: eventType === "SAAS_PAYMENT_FAILED" && tags.includes(ORDVEXA_SEGMENT_TAGS.pastDue) ? email : null,
   };
