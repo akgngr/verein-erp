@@ -6,6 +6,7 @@ import type { CrmStage } from "@prisma/client";
  */
 export const ORDVEXA_SOURCE = "ordvexa";
 export const ORDVEXA_TAG = "ordvexa";
+export const ORDVEXA_MAIL_OPT_OUT_TAG = "ordvexa-mail-optout";
 export const ORDVEXA_LIFECYCLE_EVENTS = [
   "SAAS_USER_SIGNUP",
   "SAAS_TRIAL_STARTED",
@@ -94,4 +95,19 @@ export function mergeOrdvexaTags(
 export function stageFor(event: Pick<OrdvexaLifecycleEvent, "eventType" | "status">): CrmStage | null {
   if (event.eventType === "SAAS_SUBSCRIPTION_CANCELED") return "INACTIVE";
   return event.status ? STATUS_STAGE[event.status] : null;
+}
+
+/** Resolve conditional addresses from the current CRM tags, including after a workflow delay. */
+export function ordvexaCampaignAddresses(
+  eventType: OrdvexaLifecycleEventType,
+  tags: readonly string[],
+  contact: { email: string | null; isActive: boolean },
+) {
+  const email = contact.isActive && tags.includes(ORDVEXA_TAG)
+    && !tags.includes(ORDVEXA_MAIL_OPT_OUT_TAG) ? contact.email?.trim() || null : null;
+  return {
+    welcomeEmail: eventType === "SAAS_USER_SIGNUP" && !tags.includes(ORDVEXA_SEGMENT_TAGS.canceled) ? email : null,
+    trialReminderEmail: eventType === "SAAS_TRIAL_STARTED" && tags.includes(ORDVEXA_SEGMENT_TAGS.trialing) ? email : null,
+    paymentReminderEmail: eventType === "SAAS_PAYMENT_FAILED" && tags.includes(ORDVEXA_SEGMENT_TAGS.pastDue) ? email : null,
+  };
 }
